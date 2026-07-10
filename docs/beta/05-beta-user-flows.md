@@ -6,6 +6,8 @@
 >
 > **Purpose:** Describe the primary user journeys through the Beta Prototype.
 >
+> **Last Updated:** 2026-07-10
+>
 > These flows define how users interact with the application from entry to exit. They should serve as the foundation for UI design, backend APIs, and implementation planning.
 
 ---

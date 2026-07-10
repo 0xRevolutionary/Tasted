@@ -6,6 +6,8 @@
 >
 > **Purpose:** Define the functional requirements for the Beta Prototype.
 >
+> **Last Updated:** 2026-07-10
+>
 > These stories describe the minimum user experience required to validate the technical architecture and core product concept.
 
 ---

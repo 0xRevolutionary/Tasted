@@ -8,7 +8,7 @@
 >
 > **Document Owner:** Product Team
 >
-> **Last Updated:** YYYY-MM-DD
+> **Last Updated:** 2026-07-10
 
 ---
 
@@ -72,11 +72,11 @@ The product documentation is organized as follows.
 
 These documents define **what** we are building and **why**.
 
-| Document | Purpose |
-|----------|---------|
-| `docs/01-product-vision.md` | Defines the long-term vision and product philosophy. |
-| `docs/02-problem-statement.md` | Describes the problems the platform aims to solve. |
-| `docs/03-user-personas.md` | Defines the primary users and their needs. |
+| Document                       | Purpose                                              |
+| ------------------------------ | ---------------------------------------------------- |
+| `docs/01-product-vision.md`    | Defines the long-term vision and product philosophy. |
+| `docs/02-problem-statement.md` | Describes the problems the platform aims to solve.   |
+| `docs/03-user-personas.md`     | Defines the primary users and their needs.           |
 
 ---
 
@@ -84,13 +84,13 @@ These documents define **what** we are building and **why**.
 
 These documents describe **what will be implemented** during the 1337 project.
 
-| Document | Purpose |
-|----------|---------|
+| Document                            | Purpose                                                                 |
+| ----------------------------------- | ----------------------------------------------------------------------- |
 | `docs/beta/04-beta-user-stories.md` | Functional requirements and development backlog for the Beta Prototype. |
+| `docs/beta/05-beta-user-flows.md`   |  Defines how users interact with the application from entry to exit.    |
 
 Future beta documentation may include:
 
-- User Flows
 - Wireframes
 - Feature Specifications
 - Database Design
@@ -229,5 +229,6 @@ If the answer to any of these questions is "no," the feature should be reconside
 ## Beta Prototype
 
 - 📄 `docs/beta/04-beta-user-stories.md`
+- 📄 `docs/beta/05-beta-user-flows.md`
 
 Additional documentation will be added as the project evolves.
