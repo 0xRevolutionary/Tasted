@@ -1,234 +1,230 @@
 # Product Requirements Document (PRD)
 
-> **Project:** _(Working Name)_
->
-> **Version:** 0.1 (Draft)
->
+> **Project:** *(Working Name)*
+> **Version:** 1.1 (Draft)
 > **Status:** In Progress
->
 > **Document Owner:** Product Team
->
-> **Last Updated:** 2026-07-10
+> **Last Updated:** 2026-07-14
 
 ---
 
-# 1. Overview
+# 1. Purpose
 
-This Product Requirements Document (PRD) serves as the central reference for the product.
+This Product Requirements Document (PRD) serves as the primary entry point for the project's documentation.
 
-Rather than containing every detail itself, it acts as an index to the project's product documentation and defines the current development stage, product vision, and implementation scope.
+Rather than duplicating information across multiple files, this document provides an overview of the product, defines the current development stage, and links to the detailed specifications maintained throughout the repository.
 
-The project is being developed in multiple stages:
-
-1. **Beta Prototype** (1337 Common Core)
-2. **Market MVP**
-3. **Long-Term Product**
-
-This repository currently focuses on the **Beta Prototype**, while keeping the architecture and documentation flexible enough to support future iterations.
+The documentation is organized to separate **Product**, **Design**, and **Engineering**, allowing each discipline to evolve independently while remaining aligned around a shared vision.
 
 ---
 
-# 2. Product Summary
+# 2. Project Overview
 
-## Vision
+The project aims to build a social platform where food discovery naturally leads to ordering.
 
-Create a community-driven platform where food discovery naturally leads to ordering.
+Unlike traditional delivery platforms, users explore meals through creators, restaurants, recipes, and community-driven content before deciding what to order.
 
-Users discover meals through creators, restaurants, and their community instead of searching restaurant menus directly.
-
-The platform combines:
-
-- Social food discovery
-- Community interaction
-- Restaurant content
-- Recipes
-- Personalized recommendations
-- Direct ordering
-
-into one seamless experience.
+The initial goal is to deliver a polished prototype for the **1337 Common Core – Transcendence** project while establishing a scalable foundation that can evolve into a commercial product.
 
 ---
 
-## Core Philosophy
+# 3. Development Stages
 
-The platform is guided by several principles:
+The project is intentionally divided into multiple stages.
 
-- Food First
-- Inspiration Before Search
-- Community Before Commerce
-- Authentic User-Generated Content
-- Personalization
-- Simplicity
+## Stage 1 — Beta Prototype (Current)
 
-Every product decision should reinforce these principles.
+Developed as part of the 1337 Common Core.
 
----
+Focus:
 
-# 3. Documentation Structure
-
-The product documentation is organized as follows.
-
-## Vision Documents
-
-These documents define **what** we are building and **why**.
-
-| Document                       | Purpose                                              |
-| ------------------------------ | ---------------------------------------------------- |
-| `docs/01-product-vision.md`    | Defines the long-term vision and product philosophy. |
-| `docs/02-problem-statement.md` | Describes the problems the platform aims to solve.   |
-| `docs/03-user-personas.md`     | Defines the primary users and their needs.           |
+* Core user experience
+* Clean architecture
+* Modular backend
+* Extensible frontend
+* Complete end-to-end user journeys
 
 ---
 
-## Beta Prototype Documentation
-
-These documents describe **what will be implemented** during the 1337 project.
-
-| Document                            | Purpose                                                                 |
-| ----------------------------------- | ----------------------------------------------------------------------- |
-| `docs/beta/04-beta-user-stories.md` | Functional requirements and development backlog for the Beta Prototype. |
-| `docs/beta/05-beta-user-flows.md`   |  Defines how users interact with the application from entry to exit.    |
-
-Future beta documentation may include:
-
-- Wireframes
-- Feature Specifications
-- Database Design
-- API Specification
-- Architecture
-
----
-
-# 4. Product Evolution
-
-The project intentionally separates the technical prototype from the actual startup MVP.
-
-## Stage 1 — Beta Prototype
-
-**Goal**
-
-Prove that the core experience can be built.
-
-Success is measured by:
-
-- Technical quality
-- Architecture
-- Modularity
-- Maintainability
-- Complete user flows
-
-This stage corresponds to the 1337 Common Core project.
-
----
-
-## Stage 2 — Market MVP
-
-**Goal**
+## Stage 2 — Market MVP (if the team see fit)
 
 Validate the product with real users.
 
-The objective becomes answering one question:
+Success is measured by answering a single question:
 
-> **Do people enjoy discovering food through social content and ordering directly from it?**
-
-Features are prioritized according to how much they help answer this question.
+> **Do users enjoy discovering food through social content and ordering directly from it?**
 
 ---
 
-## Stage 3 — Long-Term Product
+## Stage 3 — Product Expansion (if the team see fit)
 
-Expand the platform into a complete food ecosystem featuring:
+Expand the platform into a complete food ecosystem with advanced AI capabilities, creator tools, restaurant analytics, and additional commerce features.
 
-- AI-powered recommendations
-- Nutrition guidance
-- Creator monetization
-- Sponsored restaurant campaigns
-- Meal planning
-- Grocery integration
-- Personalized recipe generation
-- Collaborative collections
+---
+
+# 4. Documentation Structure
+
+The project documentation is organized into four domains.
+
+---
+
+## Product
+
+Defines **what** we are building and **why**.
+
+| Document                              | Description                             |
+| ------------------------------------- | --------------------------------------- |
+| `product/01-product-vision.md`        | Long-term product vision and philosophy |
+| `product/02-problem-statement.md`     | Problems the platform aims to solve     |
+| `product/03-user-personas.md`         | Primary user groups                     |
+| `product/04-user-stories.md`          | User goals and interactions             |
+| `product/05-user-flows.md`            | User journeys through the application   |
+| `product/06-feature-specification.md` | Functional capabilities of the platform |
+| `product/07-mvp-scope.md`             | Defines the Beta Prototype scope        |
+| `product/startup-roadmap.md`          | Long-term product evolution             |
+
+---
+
+## Design
+
+Defines **how users interact with the product**.
+
+Contains:
+
+* Sitemap
+* Wireframes
+* Interactive Prototype
+* Design System
+* UI Components
+
+---
+
+## Engineering
+
+Defines **how the system is implemented**.
+
+Contains:
+
+* Database Design
+* API Specification
+* Architecture
+* Deployment
+* Coding Standards
+* Git Workflow
+
+---
+
+## Decisions
+
+Architecture Decision Records (ADRs) documenting important technical decisions made throughout development.
+
+Examples:
+
+* Technology stack
+* Authentication strategy
+* Database selection
+* Recommendation engine architecture
 
 ---
 
 # 5. Current Scope
 
-The current repository focuses exclusively on the Beta Prototype.
+The repository currently focuses exclusively on the **Beta Prototype**.
 
-Included:
+## Included
 
-- Authentication
-- User Profiles
-- Feed
-- Posts
-- Restaurant Profiles
-- Meal Information
-- Social Interactions
-- Ordering
-- Basic Recommendations
-- Real-Time Features
+* Authentication
+* User Profiles
+* Social Feed
+* Posts
+* Restaurants
+* Meals
+* Recipes
+* Search
+* Collections
+* Ordering
+* Messaging
+* Notifications
+* Basic Recommendation System
+* Real-Time Features
 
-Explicitly excluded:
+---
 
-- Payments
-- Delivery
-- Loyalty Programs
-- Sponsored Ads
-- Creator Economy
-- Advanced AI Features
-- Meal Planning
-- Grocery Integration
+## Out of Scope
 
-These belong to later iterations.
+The following features belong to future iterations:
+
+* Online Payments
+* Delivery Fleet
+* Grocery Shopping
+* Creator Monetization
+* Sponsored Advertising
+* Loyalty Programs
+* Advanced AI Features
+* Nutrition Planning
+* Meal Planning
 
 ---
 
 # 6. Success Criteria
 
-The Beta Prototype is considered successful when it demonstrates the complete user journey:
+The Beta Prototype is considered successful when users can complete the platform's core journey:
 
 ```text
 Create Account
-        ↓
+      ↓
 Browse Feed
-        ↓
-Discover Meal
-        ↓
-Interact
-        ↓
+      ↓
+Discover Food
+      ↓
+Interact with Content
+      ↓
 Order Meal
 ```
 
-This validates that the platform's core experience can be implemented using a scalable architecture.
+Success is measured primarily by:
 
-The Market MVP will later validate whether this experience provides enough value for users to repeatedly return to the platform.
+* Complete user flows
+* Modular architecture
+* Maintainable codebase
+* Extensible design
+* Stable real-time functionality
 
 ---
 
-# 7. Guiding Principle
+# 7. Guiding Principles
 
-Whenever uncertainty arises during development, the following questions should guide decision-making:
+Every product and technical decision should satisfy the following questions:
 
-1. Does this feature support the product vision?
+1. Does this support the product vision?
 2. Does it solve a real user problem?
-3. Is it necessary for the Beta Prototype?
-4. Does it preserve a community-first experience?
-5. Can it scale into the long-term product?
+3. Is it required for the current MVP?
+4. Does it keep the product simple?
+5. Can it scale into the long-term vision?
 
-If the answer to any of these questions is "no," the feature should be reconsidered or postponed.
+If the answer to any of these questions is **no**, the feature should be reconsidered or postponed.
 
 ---
 
-# 8. Related Documents
+# 8. Repository Navigation
 
-## Vision
+```
+docs/
+│
+├── PRD.md
+│
+├── product/
+│
+├── design/
+│
+├── engineering/
+│
+├── diagrams/
+│
+└── decisions/
+```
 
-- 📄 `docs/01-product-vision.md`
-- 📄 `docs/02-problem-statement.md`
-- 📄 `docs/03-user-personas.md`
+This document should always remain the first point of entry for anyone joining the project.
 
-## Beta Prototype
+Detailed information belongs in the individual documents referenced throughout this repository.
 
-- 📄 `docs/beta/04-beta-user-stories.md`
-- 📄 `docs/beta/05-beta-user-flows.md`
-
-Additional documentation will be added as the project evolves.
