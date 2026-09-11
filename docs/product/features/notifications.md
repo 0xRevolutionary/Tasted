@@ -49,8 +49,7 @@ Notifications may originate from any feature within the platform.
 
 Examples include:
 
-- Reviews
-- Collections
+- Posts
 - Restaurants
 - Messaging
 - Ordering
@@ -65,18 +64,18 @@ Examples include:
 Users may receive notifications when:
 
 - Someone follows them.
-- Someone shares one of their collections.
+- Someone messages them.
 - Someone mentions them. *(Future)*
 
 ---
 
-## Reviews
+## Posts
 
 Users may receive notifications when:
 
-- Their review receives a restaurant reply. *(Future)*
-- Their review is reported.
-- Their review is removed by moderation.
+- Their post receives a like.
+- Their post receives a comment.
+- Their post is removed by moderation.
 
 Restaurant accounts may receive notifications when:
 
@@ -91,23 +90,6 @@ Restaurant accounts may receive notifications when:
 - Their restaurant submission is approved.
 - Their restaurant submission is rejected.
 - Administrative action requires their attention.
-
----
-
-## Collections
-
-Users may receive notifications when:
-
-- A collection is shared with them.
-- They are invited to collaborate on a collection. *(Future)*
-
----
-
-## Messaging
-
-Users receive notifications when:
-
-- A new message is received.
 
 ---
 
@@ -172,16 +154,6 @@ Future:
 
 Every notification should link to the content that generated it.
 
-Examples:
-
-| Notification | Destination |
-|--------------|-------------|
-| New Review | Review |
-| Collection Shared | Collection |
-| New Message | Conversation |
-| Restaurant Approved | Restaurant Dashboard |
-| Order Request Received | Order Request Details |
-
 ---
 
 # Business Rules
@@ -233,8 +205,7 @@ Administrators may generate platform-wide notifications when required.
 
 - Users
 - Restaurants
-- Reviews
-- Collections
+- Posts
 
 ---
 
@@ -243,8 +214,7 @@ Administrators may generate platform-wide notifications when required.
 - Authentication
 - Messaging
 - Ordering
-- Reviews
-- Collections
+- Posts
 - Restaurant Management
 
 ---

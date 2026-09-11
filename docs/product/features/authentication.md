@@ -181,7 +181,7 @@ Unauthenticated users may:
 
 - Browse public restaurants.
 - Browse public menu items.
-- Browse public reviews.
+- Browse public posts.
 
 Authenticated users may access protected features according to their account type.
 

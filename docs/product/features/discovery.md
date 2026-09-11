@@ -10,7 +10,7 @@
 
 # Purpose
 
-The Discovery feature helps users find restaurants, menu items, reviews, and collections they may not have actively searched for.
+The Discovery feature helps users find restaurants, menu items, and posts, they may not have actively searched for.
 
 Unlike Search, which is intent-driven, Discovery is exploration-driven. It encourages users to browse, discover new experiences, and be inspired by food shared by the community.
 
@@ -36,12 +36,12 @@ Discovery may surface content from:
 
 - Restaurants
 - Menu Items
-- Reviews
-- Public Collections
+- Food Business Posts
+- Food Lovers Posts
 
 Future:
 
-- Restaurant Posts
+- Public Collections
 - Seasonal Content
 - Local Events
 

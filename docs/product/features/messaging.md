@@ -33,12 +33,12 @@ It does **not** define real-time infrastructure or notification delivery.
 
 A conversation may exist between:
 
-- User ↔ Restaurant
+- Food Lover ↔ Food Business
+- Food Lover ↔ Food Lover
+- Food Business ↔ Food Business
 
 Future:
 
-- User ↔ User
-- Restaurant ↔ Restaurant
 - Group Conversations
 
 ---
@@ -115,7 +115,7 @@ Future:
 
 ## Start Conversation
 
-1. User opens a restaurant profile.
+1. User opens a user profile.
 2. User selects **Message Restaurant**.
 3. A new conversation is created if one does not already exist.
 4. The chat interface opens.
@@ -145,7 +145,7 @@ Future:
 
 Only authenticated users may create conversations.
 
-A conversation is unique per User ↔ Restaurant pair.
+A conversation is unique per User pair.
 
 Subsequent messages reuse the existing conversation.
 
@@ -182,12 +182,8 @@ Users can:
 - Start conversations
 - Send messages
 - Read their own conversations
-
-Restaurant Accounts can:
-
 - Reply to users
 - Manage conversations
-- Archive conversations
 
 Administrators can:
 

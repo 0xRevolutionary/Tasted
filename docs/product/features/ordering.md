@@ -2,7 +2,7 @@
 
 > **Category:** Commerce
 >
-> **Status:** Planned
+> **Status:** MVP
 >
 > **Owner:** Product Team
 
@@ -10,120 +10,143 @@
 
 # Purpose
 
-The Ordering feature enables users to express their intent to purchase a menu item directly from the platform.
+The Ordering feature allows Food Lovers to submit **Order Requests** for Menu Items directly from the platform.
 
-Rather than handling payments, delivery logistics, or fulfillment, the platform acts as a bridge between customers and restaurants by collecting order information and forwarding it to the restaurant.
+The platform acts as a bridge between Food Lovers and Food Businesses.
 
-This lightweight approach validates the commerce experience while keeping operational complexity outside the platform.
+It collects the information required to communicate the request and forwards it to the restaurant. The restaurant then handles payment, preparation, fulfillment, delivery, and completion outside the platform.
+
+The platform does **not** manage the actual order lifecycle.
 
 ---
 
 # Goals
 
-- Allow users to order menu items they discover.
-- Minimize friction between discovery and purchase.
-- Allow restaurants to receive order requests.
-- Avoid managing payments and delivery during the MVP.
+* Allow users to request Menu Items they discover.
+* Minimize the distance between food discovery and ordering.
+* Provide restaurants with incoming order requests.
+* Keep the commerce experience lightweight.
+* Avoid payment and fulfillment complexity.
 
 ---
 
-# Order Sources
+# Order Request Sources
 
-An order may be initiated from any feature that references a Menu Item.
+An Order Request can be initiated wherever an orderable Menu Item is exposed.
 
 Examples include:
 
-- Restaurant Page
-- Menu Item Page
-- Review
-- Collection
-- Restaurant Post
-- Home Feed
+* Restaurant Page
+* Menu Item Page
+* Business Post
+* Home Feed
+* Discovery Results
 
-The ordering flow is always tied to the selected Menu Item.
+Food Lover Posts may also reference Menu Items, but the availability of ordering from them depends on whether the referenced item is currently orderable.
+
+The request is always associated with a specific Menu Item and Restaurant.
 
 ---
 
-# User Flow
+# Order Request Flow
 
-## Place Order
+## Submit Order Request
 
-1. User selects a Menu Item.
-2. User clicks **Order**.
-3. User provides:
-   - Delivery Address
-   - Phone Number
-   - Quantity
-   - Additional Notes (Optional)
-4. User confirms the request.
-5. The platform creates an Order Request.
-6. The restaurant is notified.
-7. The user receives confirmation.
+1. Food Lover selects an orderable Menu Item.
+2. Food Lover selects **Order**.
+3. The platform presents the required request information.
+4. Food Lover provides the necessary details.
+5. Food Lover confirms the request.
+6. The platform creates an Order Request.
+7. The request is forwarded to the Food Business.
+8. The Food Lover receives confirmation that the request was submitted.
+
+The request represents **intent to order**, not a confirmed order.
 
 ---
 
 # Order Request
 
-Each order request contains:
+An Order Request contains the information required for the restaurant to process the request.
 
-- Order ID
-- User
-- Restaurant
-- Menu Item
-- Quantity
-- Delivery Address
-- Phone Number
-- Notes
-- Created At
-- Current Status
+Possible information includes:
+
+* Order Request ID
+* User ID
+* Restaurant ID
+* Menu Item ID
+* Quantity
+* Contact Information
+* Delivery or Pickup Information, if required
+* Additional Notes
+* Created At
+
+The exact request fields may evolve based on restaurant requirements.
 
 ---
 
-# Order Status
+# Request Lifecycle
 
-Possible states include:
+The platform only guarantees the lifecycle necessary to submit and record a request.
 
-- Pending
-- Sent to Restaurant
-- Accepted *(Future)*
-- Rejected *(Future)*
-- Completed
-- Cancelled
+### Platform States
 
-During the MVP, restaurants may manage fulfillment outside the platform.
+* **Submitted**
+* **Forwarded**
+
+After the request has been forwarded, the restaurant handles the actual ordering process outside the platform.
+
+The platform does not currently manage:
+
+* Accepted
+* Rejected
+* Preparing
+* Ready
+* Out for Delivery
+* Completed
+* Cancelled
+
+These states belong to the restaurant's external ordering and fulfillment process.
 
 ---
 
 # Restaurant Experience
 
-Restaurants receive incoming order requests.
+Food Businesses receive incoming Order Requests for their Menu Items.
 
-Depending on implementation, notifications may be delivered through:
+The restaurant is responsible for handling the request after it has been received.
 
-- In-App Messaging
-- Email
+This may include:
 
-Restaurants are responsible for:
+* Contacting the Food Lover
+* Confirming availability
+* Confirming the final order
+* Collecting payment
+* Preparing the food
+* Arranging pickup or delivery
+* Completing the order
 
-- Contacting the customer if necessary.
-- Preparing the order.
-- Managing delivery or pickup.
-- Handling payment externally.
+These operations happen outside the platform.
+
+The restaurant may communicate with the Food Lover through the platform's Messaging feature when appropriate.
 
 ---
 
 # User Experience
 
-Users can:
+Food Lovers can:
 
-- Place an order request.
-- View previous order requests.
-- View the current request status.
+* Initiate an Order Request.
+* Provide the required request information.
+* Submit the request.
+* Receive confirmation that the request was submitted.
 
 Future:
 
-- Cancel pending requests.
-- Reorder previous meals.
+* View submitted requests.
+* Withdraw a request before restaurant processing.
+* Reorder previously requested items.
+* Receive restaurant responses through the platform.
 
 ---
 
@@ -131,106 +154,161 @@ Future:
 
 ## Authentication
 
-Only authenticated users may place orders.
+Only authenticated Food Lovers may submit Order Requests.
 
 ---
 
-## Availability
+## Menu Item Availability
 
-Only available Menu Items may be ordered.
+Only orderable Menu Items may be requested.
 
-Unavailable or archived items cannot be ordered.
+Unavailable, archived, or otherwise non-orderable Menu Items cannot receive new requests.
 
 ---
 
-## Restaurant Approval
+## Restaurant Availability
 
-Only approved restaurants may receive order requests.
+Only approved and active restaurants may receive Order Requests.
+
+---
+
+## Restaurant Ownership
+
+A Menu Item must belong to the Restaurant associated with the Order Request.
 
 ---
 
 ## Order Integrity
 
-Every order request references exactly:
+Every Order Request references exactly:
 
-- One User
-- One Restaurant
-- One Menu Item
+* One Food Lover
+* One Restaurant
+* One Menu Item
+
+A request may contain a quantity greater than one where supported by the Menu Item.
 
 ---
 
-## Persistence
+## Request Persistence
 
-Every submitted order request is stored by the platform.
+Submitted Order Requests are persisted by the platform.
 
-This allows users and restaurants to maintain a history of interactions even if communication occurs outside the platform.
+Persistence provides a record of the request and allows the platform to support future features such as request history or restaurant responses.
+
+Persistence does **not** imply that the platform owns the actual order lifecycle.
+
+---
+
+## No Payment Processing
+
+The platform does not process payments.
+
+Any payment arrangement is handled directly between the Food Lover and the Food Business.
+
+---
+
+## No Fulfillment Management
+
+The platform does not manage:
+
+* Food preparation
+* Delivery
+* Pickup
+* Fulfillment
+* Completion
+
+These responsibilities belong to the Food Business.
 
 ---
 
 # Permissions
 
-Users can:
+### Food Lovers
 
-- Place order requests.
-- View their own order history.
+Can:
 
-Restaurant Accounts can:
+* Submit Order Requests.
+* View confirmation of submitted requests.
 
-- View incoming requests.
-- Manage request status.
-- Contact customers.
+### Food Businesses
 
-Administrators can:
+Can:
 
-- View all order requests.
-- Resolve disputes.
-- Moderate abuse.
+* Receive Order Requests for their Menu Items.
+* View request information.
+* Contact Food Lovers when necessary.
+
+### Administrators
+
+Can:
+
+* View Order Requests when required for platform administration.
+* Investigate abuse or disputes related to Order Requests.
+
+Administrators do not manage restaurant fulfillment.
 
 ---
 
 # Related Domains
 
-- Users
-- Restaurants
-- Menu Items
+* Users
+* Restaurants
+* Menu Items
 
 ---
 
 # Related Features
 
-- Messaging
-- Notifications
-- Discovery
-- Reviews
+* Discovery
+* Search
+* Restaurant Management
+* Messaging
+* Notifications
+* Posts
 
 ---
 
 # Out of Scope
 
-This document does not define:
+The Ordering feature does not currently provide:
 
-- Online payments.
-- Delivery tracking.
-- Driver management.
-- Refunds.
-- Coupons.
-- Taxes.
-- Shopping carts.
-- Multi-item checkout.
+* Online payments
+* Shopping carts
+* Multi-item checkout
+* Delivery tracking
+* Driver management
+* Restaurant fulfillment management
+* Order status tracking
+* Refunds
+* Coupons
+* Taxes
+* Digital receipts
+* In-app order completion
+* Full order lifecycle management
 
-These capabilities may be introduced in future iterations.
+These capabilities may be introduced if the platform later evolves into a full commerce system.
 
 ---
 
 # Future Enhancements
 
-- Online Payments
-- Shopping Cart
-- Multiple Menu Items per Order
-- Delivery Tracking
-- Restaurant Order Dashboard
-- Estimated Preparation Time
-- Scheduled Orders
-- Order Notifications
-- Digital Receipts
-- Loyalty Rewards
+If ordering becomes a larger part of the product, the feature may evolve to support:
+
+* Shopping Cart
+* Multiple Menu Items per Order
+* Online Payments
+* Order Confirmation
+* Order Status
+* Order History
+* Cancellation
+* Refunds
+* Delivery Tracking
+* Scheduled Orders
+* Digital Receipts
+* Loyalty Rewards
+
+At that point, **Orders may become a standalone business domain** rather than remaining a feature.
+
+Until then, an Order Request is a persisted entity owned by the Ordering feature, while the actual order lifecycle remains outside the platform.
+
