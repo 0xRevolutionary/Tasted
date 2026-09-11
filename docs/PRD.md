@@ -70,19 +70,58 @@ The project documentation is organized into four domains.
 
 ## Product
 
-Defines **what** we are building and **why**.
+Defines **what** we are building and **why**, from the product vision down to the specific business concepts and capabilities of the platform.
 
-| Document                              | Description                             |
-| ------------------------------------- | --------------------------------------- |
-| `product/01-product-vision.md`        | Long-term product vision and philosophy |
-| `product/02-problem-statement.md`     | Problems the platform aims to solve     |
-| `product/03-user-personas.md`         | Primary user groups                     |
-| `product/04-user-stories.md`          | User goals and interactions             |
-| `product/05-user-flows.md`            | User journeys through the application   |
-| `product/06-feature-specification.md` | Functional capabilities of the platform |
-| `product/07-mvp-scope.md`             | Defines the Beta Prototype scope        |
-| `product/startup-roadmap.md`          | Long-term product evolution             |
+| Document / Directory                  |               Description                             |
+| ------------------------------------- | ------------------------------------------------------|
+| `product/01-product-vision.md`        | Long-term product vision and philosophy               |
+| `product/02-problem-statement.md`     | Problems the platform aims to solve                   |
+| `product/03-user-personas.md`         | Primary user groups                                   |
+| `product/04-user-stories.md`          | User goals and interactions                           |
+| `product/05-user-flows.md`            | User journeys through the application                 |
+| `product/Domains/`                    | Foundational business domains and their definitions   |
+| `product/features/`                   | Functional capabilities and user-facing behavior      |
+| `product/ideas/`                      | Experimental concepts and future product ideas        |
 
+### Domains
+
+Defines **what exists** in the platform as core business concepts.
+
+| Document                         |            Description             |
+| -------------------------------- | -----------------------------------|
+| `Domains/00-domains.md`          | Overview and definition of domains |
+| `Domains/01-users.md`            | User domain                        |
+| `Domains/02-restaurants.md`      | Restaurant domain                  |
+| `Domains/03-menu-items.md`       | Menu Item domain                   |
+| `Domains/04-reviews.md`          | Review domain                      |
+| `Domains/05-collections.md`      | Collection domain                  |
+
+### Features
+
+Defines **what users can do** with the domains.
+
+|               Document                    |                   Description                     |
+| ---------------------------------------   | --------------------------------------------------|
+| `features/00-features-overview.md`        | Overview of the platform's features               |
+| `features/authentication.md`              | User authentication and account access            |
+| `features/discovery.md`                   | Discovering restaurants, menu items, and content  |
+| `features/search.md`                      | Searching and filtering platform content          |
+| `features/user-profiles.md`               | Managing and interacting with user profiles       |
+| `features/restaurant-management.md`       | Managing restaurant accounts and information      |
+| `features/reviews.md`                     | Creating and managing reviews                     |
+| `features/collections.md`                 | Creating and managing collections                 |
+| `features/ordering.md`                    | Submitting order requests to restaurants          |
+| `features/messaging.md`                   | Communication between users and restaurants       |
+| `features/notifications.md`               | In-app notification center and activity           |
+| `features/administration.md`              | Platform administration and moderation            |
+
+### Ideas
+
+Contains **experimental or future concepts** that are not currently part of the defined product scope.
+
+|           Directory               |               Description                                   |
+| --------------------------------  | ------------------------------------------------------------|
+| `ideas/`                          | Experimental concepts, proposals, and future possibilities  |
 ---
 
 ## Design
@@ -139,9 +178,7 @@ The repository currently focuses exclusively on the **Beta Prototype**.
 * Posts
 * Restaurants
 * Meals
-* Recipes
 * Search
-* Collections
 * Ordering
 * Messaging
 * Notifications
@@ -154,6 +191,8 @@ The repository currently focuses exclusively on the **Beta Prototype**.
 
 The following features belong to future iterations:
 
+* Recipes
+* Collections
 * Online Payments
 * Delivery Fleet
 * Grocery Shopping
@@ -218,8 +257,6 @@ docs/
 ├── design/
 │
 ├── engineering/
-│
-├── diagrams/
 │
 └── decisions/
 ```
