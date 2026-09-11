@@ -10,9 +10,11 @@
 
 # Purpose
 
-The Restaurants domain defines every restaurant that exists on the platform.
+The Restaurants domain defines the food businesses represented on the platform.
 
-It is the source of truth for restaurant identity, metadata, ownership, operational information, and relationships with other domains.
+A Restaurant represents the business entity associated with a **Food Business** user account. It contains the public business information that users discover and interact with.
+
+The Restaurants domain is the source of truth for restaurant identity, business information, location, operating information, and its relationship with the food business account that manages it.
 
 This document does **not** define the Restaurant Profile page or its UI. It defines what a restaurant is and the business rules governing it.
 
@@ -20,11 +22,13 @@ This document does **not** define the Restaurant Profile page or its UI. It defi
 
 # Goals
 
-- Represent every restaurant on the platform.
-- Maintain accurate restaurant information.
-- Serve as the parent entity for menus, dishes, and restaurant-generated content.
-- Support restaurant discovery and recommendations.
-- Enable restaurant ownership and verification. (future)
+* Represent food businesses on the platform.
+* Provide accurate and useful restaurant information.
+* Associate a restaurant with its Food Business account.
+* Provide the parent context for menu items and business posts.
+* Support restaurant discovery.
+* Provide the business context for reviews, posts, conversations, and order requests.
+* Ensure restaurants are approved before becoming publicly visible.
 
 ---
 
@@ -32,14 +36,25 @@ This document does **not** define the Restaurant Profile page or its UI. It defi
 
 The Restaurants domain is responsible for:
 
-- Restaurant identity
-- Business information
-- Location
-- Operational hours
-- Ownership (future)
-- Verification
-- Restaurant metadata
-- Relationships with menus, dishes, and reviews
+* Restaurant identity
+* Business information
+* Location
+* Operating information
+* Restaurant status
+* Business account association
+* Restaurant approval state
+* Restaurant metadata
+* Restaurant-specific media
+
+The Restaurants domain does **not** own:
+
+* Menu Item lifecycle
+* Post lifecycle
+* Review/Post lifecycle
+* Order Request lifecycle
+* Conversation lifecycle
+
+Those responsibilities belong to their respective domains.
 
 ---
 
@@ -49,12 +64,12 @@ The Restaurants domain is responsible for:
 
 Every restaurant has:
 
-- Restaurant ID
-- Name
-- Slug
-- Description
-- Logo
-- Cover Image
+* Restaurant ID
+* Name
+* Slug
+* Description
+* Logo
+* Cover Image
 
 ---
 
@@ -62,11 +77,11 @@ Every restaurant has:
 
 A restaurant may define:
 
-- Cuisine(s)
-- Price Range
-- Contact Information
-- Website
-- Social Media Links
+* Cuisine(s)
+* Price Range
+* Contact Information
+* Website
+* Social Media Links
 
 ---
 
@@ -74,187 +89,261 @@ A restaurant may define:
 
 Every restaurant has:
 
-- Address
-- City
-- Country
-- Coordinates
-- Service Area (Future)
+* Address
+* City
+* Country
+* Coordinates
+
+Future:
+
+* Service Area
+* Multiple Locations
 
 ---
 
 ## Operating Information
 
-Restaurants maintain:
+Restaurants may maintain:
 
-- Opening Hours
-- Temporary Closures
-- Holiday Hours
-- Status (Open / Closed / Permanently Closed)
+* Opening Hours
+* Temporary Closures
+* Holiday Hours
+* Current Status
 
----
+Possible operational states include:
 
-## Account
-
-Every restaurant is managed by a Restaurant Account.
-
-A restaurant account can:
-
-- Update restaurant information
-- Manage menus
-- Publish posts
-- Upload official media
-- Respond to reviews (Future)
-
-The account is created during restaurant onboarding and becomes active after administrative approval.
+* Open
+* Closed
+* Temporarily Closed
+* Permanently Closed
 
 ---
 
-## Ownership (future)
+# Business Account
 
-A restaurant may have:
+Every restaurant is associated with a **Food Business** user account.
 
-- Claimed Owner (Future)
-- Management Team (Future)
-- Staff Accounts (Future)
+The Food Business account is responsible for managing the restaurant.
 
-Restaurants can exist before they are claimed by their owners. (Future)
+A Food Business can:
+
+* Update restaurant information
+* Manage menu items
+* Publish business posts
+* Upload official restaurant media
+* Receive order requests
+* Communicate with customers
+* Interact with food lover posts
+
+The Users domain owns the account and user identity.
+
+The Restaurants domain owns the restaurant and its business information.
+
+At the current stage of the product:
+
+* A Food Business account manages one restaurant.
+* There is no separate owner entity.
+* There is no restaurant claiming workflow.
+* There is no management team or staff-account system.
+
+Future versions may support multiple users managing the same restaurant.
 
 ---
 
-## Verification (future)
+# Approval
 
-Possible states:
+Restaurants must be approved before becoming publicly visible.
 
-- Unclaimed
-- Claimed
-- Verified
-- Suspended
+The onboarding flow is:
 
-Verification confirms ownership, **not** restaurant quality.
+```text
+Food Business account
+        │
+        ▼
+Restaurant submission
+        │
+        ▼
+Administrative review
+        │
+   ┌────┴────┐
+   │         │
+Rejected   Approved
+   │         │
+   ▼         ▼
+Resubmit   Public
+```
+
+Administrative approval determines whether a submitted restaurant is allowed to operate publicly on the platform.
+
+Approval and moderation actions are owned by the Administration feature.
 
 ---
 
-## Media
+# Media
 
-A restaurant may have:
+A restaurant may have official media such as:
 
-- Logo
-- Cover Image
-- Gallery
-- Featured Photos
+* Logo
+* Cover Image
+* Gallery Images
+* Featured Photos
 
-Additional media uploaded by users belongs to the Media domain.
+Official restaurant media is managed by the restaurant account.
+
+User-generated photos associated with food lover posts belong to those posts and remain associated with their creators.
 
 ---
 
 # Relationships
 
-A Restaurant can have:
+A Restaurant:
 
-- Many Menus
-- Many Dishes
-- Many Reviews
-- Many Photos
-- Many Followers
-- Many Collections referencing it
-- Many Craving Boards referencing it
+* Is managed by one Food Business user
+* Has many Menu Items
+* Can have many Business Posts
+* Can receive many Order Requests
+* Can be referenced by many Food Lover Posts
+* Can participate in many Conversations
 
-A Restaurant belongs to:
+Conceptually:
 
-- One Location
-- Zero or One Owner (future)
+```text
+Food Business User
+        │
+        │ manages
+        ▼
+    Restaurant
+        │
+        ├── has ─────────────► Menu Items
+        │
+        ├── publishes ───────► Business Posts
+        │
+        ├── receives ────────► Order Requests
+        │
+        └── referenced by ────► Food Lover Posts
+```
+
+The Restaurant does not own these related entities. Each related domain owns its own lifecycle.
 
 ---
 
 # Business Rules
 
-## Restaurant Onboarding
+## Restaurant Creation
 
-Restaurants are created through an onboarding process.
+Restaurants are created through the Food Business onboarding process.
 
-1. Restaurant account registers.
+1. A Food Business account is created.
 2. Restaurant information is submitted.
-3. Administrators review the submission.
-4. Upon approval, the restaurant becomes publicly visible.
-
-Rejected submissions may be edited and resubmitted.
+3. The restaurant enters a pending state.
+4. Administrators review the submission.
+5. If approved, the restaurant becomes publicly visible.
+6. If rejected, the submission may be corrected and resubmitted.
 
 ---
 
 ## Restaurant Name
 
-- Required
-- Not globally unique
-- Multiple restaurants may share the same name.
+* Required.
+* Does not need to be globally unique.
+* Multiple restaurants may share the same name.
+* The slug must uniquely identify the restaurant within the platform.
 
 ---
 
-## Ownership (future)
+## Business Account Association
 
-A restaurant can only have one verified owner account at a time.
+* Every restaurant must have one managing Food Business account.
+* A Food Business account manages one restaurant in the current version.
+* The managing account can update the restaurant's business information.
+* Changing the account-to-restaurant relationship is not currently supported.
 
-Ownership transfers require administrative approval.
-
----
-
-## Deletion
-
-Restaurants are never hard deleted.
-
-Instead they may be:
-
-- Archived
-- Permanently Closed
-- Merged into another listing
-
-Historical reviews and collections must remain intact.
+Future versions may introduce multiple managers or staff accounts.
 
 ---
 
-## Status
+## Public Visibility
 
-Possible states include:
+A restaurant becomes publicly visible only after administrative approval.
 
-- Active
-- Temporarily Closed
-- Permanently Closed
-- Archived
+Pending or rejected restaurants must not appear in normal public discovery.
+
+Suspended restaurants may be hidden from public discovery while preserving their historical relationships.
+
+---
+
+## Deletion and Closure
+
+Restaurants should not be hard deleted once they have accumulated public activity.
+
+Instead, they may be:
+
+* Archived
+* Temporarily Closed
+* Permanently Closed
+* Suspended
+
+Historical Food Lover Posts, order records, and other references should remain intact.
 
 ---
 
 # Permissions
 
-Restaurant Accounts can:
+## Food Business
 
-- Edit restaurant information
-- Manage menus
-- Manage dishes
-- Publish posts
-- Upload official photos
+The managing Food Business account can:
 
-Regular Users can:
+* Edit restaurant information
+* Manage menu items
+* Publish business posts
+* Manage official restaurant media
+* View received order requests
+* Participate in conversations with customers
 
-- View restaurants
-- Review restaurants
-- Save restaurants
-- Follow restaurants
+---
+
+## Food Lovers
+
+Food Lovers can:
+
+* View approved restaurants
+* View restaurant information
+* View menus and menu items
+* Create food lover posts referencing restaurants
+* Submit order requests for menu items
+* Interact with restaurant posts
+* Communicate with food businesses
+
+---
+
+## Administrators
+
+Administrators can:
+
+* Review restaurant submissions
+* Approve restaurants
+* Reject restaurants
+* Suspend restaurants
+* Restore suspended restaurants
+* Manage restaurant moderation
+
+These actions belong to the Administration feature.
 
 ---
 
 # Used By
 
-This domain is consumed by:
+The Restaurants domain is consumed by:
 
-- Home Feed
-- Discover
-- Search
-- Restaurant Page
-- Reviews
-- Collections
-- Craving Boards
-- Recommendations
-- Maps
-- Notifications
+* Discovery
+* Search
+* User Profiles
+* Posts
+* Menu Items
+* Ordering
+* Messaging
+* Notifications
+* Administration
 
 ---
 
@@ -262,22 +351,36 @@ This domain is consumed by:
 
 This document does not define:
 
-- Restaurant page layout
-- Menu structure
-- Dish model
-- Review system
-- Search ranking
-- Recommendation algorithms
+* Restaurant page layout
+* Menu Item model
+* Menu Item management
+* Post lifecycle
+* Food Lover Post/review lifecycle
+* Order Request lifecycle
+* Conversation lifecycle
+* Search ranking
+* Recommendation algorithms
+* Restaurant delivery operations
+* Payment processing
 
 These are documented separately.
 
 ---
 
-# Open Questions
+# Future Considerations
 
-- Should users be allowed to submit new restaurants?
-- Can multiple owners manage the same restaurant?
-- How should restaurant chains be represented?
-- Should permanently closed restaurants remain searchable?
-- Should restaurants support multiple physical locations under one brand?
-- Should restaurant owners be able to post updates or announcements?
+The Restaurant domain may evolve to support:
+
+* Multiple physical locations
+* Restaurant chains and brands
+* Multiple managers
+* Staff accounts
+* Restaurant verification
+* Service areas
+* Reservations
+* Promotions
+* Events
+* Restaurant analytics
+
+These capabilities should only become part of the domain when they represent meaningful business concepts in the product.
+

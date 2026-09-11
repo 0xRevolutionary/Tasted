@@ -1,10 +1,10 @@
 # Product Requirements Document (PRD)
 
 > **Project:** *(Working Name)*
-> **Version:** 1.1 (Draft)
+> **Version:** 1.2 (Draft)
 > **Status:** In Progress
 > **Document Owner:** Product Team
-> **Last Updated:** 2026-07-14
+> **Last Updated:** 2026-09-11 by yhossni
 
 ---
 
