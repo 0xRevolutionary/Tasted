@@ -1,47 +1,57 @@
 # Domains
 
-> **Version:** 0.1 (Draft)
+> **Version:** 0.2 (Draft)
 >
 > **Project:** Transcendence
 >
 > **Purpose:** Define the foundational business domains of the platform.
 >
-> **Last Updated:** 2026-07-17
+> **Last Updated:** 2026-09-11
 
 ---
 
 # Introduction
 
-This document provides an overview of the core business domains that make up the foundation of the platform.
+This document provides an overview of the core business domains that form the foundation of the platform.
 
 A **domain** represents a fundamental business concept with its own data, lifecycle, business rules, and relationships to other domains.
 
-Domains describe **what exists** within the product, independently of how users interact with it or how it is presented in the interface.
+Domains describe **what exists within the product**, independently of how users interact with it or how it is presented in the interface.
 
-Individual domain documents provide the detailed specification for each domain.
+The current version of the product is centered around three primary experiences:
+
+* **Social food content** through posts
+* **Communication** between users and food businesses
+* **Ordering** dishes from food businesses
+
+The platform supports two types of users:
+
+* **Food Lovers** — users who discover food, create posts/reviews, interact with other users and businesses, follow accounts, chat, and request orders.
+* **Food Businesses** — business accounts that manage their business presence, publish food content, manage menus, receive order requests, and interact with customers.
 
 ---
 
 # What is a Domain?
 
-Within this project, a domain represents a core business entity that:
+Within this project, a domain represents a core business concept that:
 
-- Has a distinct identity.
-- Owns its own data.
-- Defines business rules.
-- Has a lifecycle.
-- Interacts with other domains.
-- Exists independently of any specific feature or page.
+* Has a distinct identity.
+* Owns its own data.
+* Defines business rules.
+* Has a lifecycle.
+* Interacts with other domains.
+* Exists independently of any specific feature or page.
+
+A domain should represent something meaningful to the product itself, rather than a technical implementation detail or interface element.
 
 Examples include:
 
-- A User
-- A Restaurant
-- A Menu Item
-- A Review
-- A Collection
+* A User
+* A Restaurant
+* A Menu Item
+* A Post
 
-Domains should remain stable even as features and user interfaces evolve.
+Domains should remain relatively stable even as features and user interfaces evolve.
 
 ---
 
@@ -51,45 +61,63 @@ Domains and features serve different purposes.
 
 A **domain** defines **what the platform manages**.
 
-A **feature** defines **what users can do**.
+A **feature** defines **what users can do with those domains**.
 
 For example:
 
-| Domain | Related Features |
-|----------|------------------|
-| Users | Authentication, User Profile, Messaging |
-| Restaurants | Restaurant Management, Discovery, Ordering |
-| Menu Items | Discovery, Search, Ordering |
-| Reviews | Reviews, Discovery, Notifications |
-| Collections | Collections, Discovery, Search |
+| Domain        | Related Features                             |
+| ------------- | -------------------------------------------- |
+| Users         | Authentication, Profiles, Following          |
+| Restaurants   | Restaurant Management, Discovery             |
+| Menu Items    | Menu Management, Discovery, Search, Ordering |
+| Posts         | Feed, Posting, Reviews, Social Interactions  |
+
+A single domain may be used by multiple features.
 
 ---
 
 # Core Domains
 
-The MVP is built around five foundational domains.
+The current version of the platform is built around six core domains.
 
 ## Users
 
-Represents every person who interacts with the platform.
+Represents every account that interacts with the platform.
 
-Users create reviews, build collections, communicate with restaurants, and discover new food experiences.
+A User can be either:
+
+* **Food Lover**
+* **Food Business**
+
+Food Lovers can create posts, interact with other users and businesses, follow accounts, communicate through conversations, and submit order requests.
+
+Food Businesses use their accounts to manage their business presence, publish posts, manage menus, communicate with customers, and receive order requests.
 
 See:
 
-- `users.md`
+* `users.md`
 
 ---
 
 ## Restaurants
 
-Represents businesses that publish menus and receive customer interactions.
+Represents the food business entity managed by a food business account.
 
-Restaurants maintain their public information and manage their menu items.
+A Restaurant contains the public business identity and information presented to customers, such as:
+
+* Name
+* Description
+* Location
+* Contact information
+* Business information
+* Menu
+* Public content
+
+A Restaurant is associated with a food business user and provides the context in which menu items, business posts, reviews, and order requests exist.
 
 See:
 
-- `restaurants.md`
+* `restaurants.md`
 
 ---
 
@@ -97,35 +125,56 @@ See:
 
 Represents individual food and beverage offerings provided by restaurants.
 
-Menu Items are the primary objects users discover, review, save, and order.
+Menu Items are central objects throughout the platform. Users can discover them, view them through restaurant or post content, review them, and submit order requests for them.
+
+Menu Items contain information such as:
+
+* Name
+* Description
+* Price
+* Availability
+* Images
+* Restaurant association
 
 See:
 
-- `menu-items.md`
+* `menu-items.md`
 
 ---
 
-## Reviews
+## Posts
 
-Represents user-generated dining experiences associated with restaurants and optionally with menu items.
+Represents the social content published on the platform.
 
-Reviews power discovery, recommendations, and social engagement.
+There are two primary types of posts:
+
+### Food Business Posts
+
+Posts published by food businesses to showcase their food, restaurant, promotions, or other content.
+
+A business post may optionally be associated with a Menu Item.
+
+When a post references an orderable Menu Item, users can initiate an order request directly from the post.
+
+### Food Lover Posts
+
+Posts created by food lovers representing their dining experiences.
+
+A food lover post can contain:
+
+* Photos
+* Description
+* Rating
+* Restaurant reference
+* Optional Menu Item reference
+
+Food Lover Posts therefore serve as the platform's primary **review mechanism**.
+
+Rather than maintaining separate Post and Review domains, reviews are represented as a specific type of user-generated post.
 
 See:
 
-- `reviews.md`
-
----
-
-## Collections
-
-Represents curated groups of restaurants and menu items created by users.
-
-Collections allow users to organize and share their food discoveries.
-
-See:
-
-- `collections.md`
+* `posts.md`
 
 ---
 
@@ -136,30 +185,55 @@ The core domains are closely connected.
 ```text
 Users
 │
-├── write ─────────────► Reviews
+├── are ────────────────► Food Lovers
 │
-├── create ────────────► Collections
+├── are ────────────────► Food Businesses
 │
-└── interact with ─────► Restaurants
+├── create ─────────────► Food Lover Posts
+│
+├── publish ────────────► Food Business Posts
+│
+├── follow ─────────────► Users
+│
+└── participate in ────► Conversations
+
+
+Food Businesses
+│
+└── manage ─────────────► Restaurants
+                              │
+                              └── own ─────────────► Menu Items
+
 
 Restaurants
 │
-└── own ───────────────► Menu Items
-
-Reviews
+├── have ───────────────► Food Business Posts
 │
-├── reference ─────────► Restaurants
-└── optionally reference► Menu Items
-
-Collections
+├── receive ────────────► Order Requests
 │
-├── contain ───────────► Restaurants
-└── contain ───────────► Menu Items
+└── are referenced by ──► Food Lover Posts
+
+
+Posts
+│
+├── may reference ──────► Restaurants
+│
+└── may reference ──────► Menu Items
+
+
+Menu Items
+│
+├── belong to ──────────► Restaurants
+│
+├── may be referenced by► Posts
+│
+└── may be ordered through► Orders
+
 ```
 
 ---
 
-# Design Principles
+# Domain Principles
 
 The project follows several principles when defining domains.
 
@@ -167,26 +241,33 @@ The project follows several principles when defining domains.
 
 Domains should remain relatively stable throughout the lifetime of the project.
 
+Features and UI flows may change without necessarily changing the underlying business domains.
+
 ---
 
 ## Independent
 
-Domains should describe business concepts rather than user interface elements.
+Domains should describe business concepts rather than interface elements.
 
 Examples of things that are **not** domains include:
 
-- Home Feed
-- Search Page
-- Navigation Bar
-- Notifications Panel
+* Home Feed
+* Search
+* Restaurant Page
+* Profile Page
+* Notification Center
+* Navigation Bar
+* Order Button
 
-These are application features or presentation concerns.
+These belong to features or presentation.
 
 ---
 
 ## Business-Oriented
 
-Domains should reflect how the business thinks about the product rather than how the database is structured.
+Domains should reflect how the product operates from a business perspective rather than how the database happens to be structured.
+
+For example, an **Order Request** is a business concept because it represents a real interaction between a customer and a restaurant.
 
 ---
 
@@ -194,17 +275,34 @@ Domains should reflect how the business thinks about the product rather than how
 
 Multiple features may interact with the same domain.
 
-For example:
+For example, the **Menu Item** domain may be used by:
 
-The Menu Item domain is used by:
-
-- Discovery
-- Search
-- Ordering
-- Reviews
-- Collections
+* Discovery
+* Search
+* Posts
+* Ordering
+* Restaurant Management
+* Reviews
 
 without becoming part of any single feature.
+
+---
+
+## Avoid Artificial Domains
+
+Not every concept requires its own domain.
+
+A concept should become a separate domain only when it has enough independent:
+
+* Data
+* Business rules
+* Lifecycle
+* Relationships
+* Responsibility
+
+For example, **Reviews** are currently represented as a type of Food Lover Post rather than as a separate domain.
+
+Likewise, **Food Lovers** and **Food Businesses** are user types rather than separate domains.
 
 ---
 
@@ -214,18 +312,21 @@ As the platform evolves, additional domains may emerge.
 
 Potential future domains include:
 
-- Orders
-- Payments
-- Recipes
-- Promotions
-- Events
+* Payments
+* Deliveries
+* Promotions
+* Events
+* Recipes
+* Notifications
+* Recommendations
 
-These are intentionally excluded from the MVP until the existing business model has been validated.
+These should only become independent domains when they develop enough business logic and lifecycle to justify the separation.
 
 ---
 
 # Related Documents
 
-- `features/features.md`
-- `architecture/system-design.md`
-- Individual domain specifications
+* `features/00-features-overview.md`
+* `architecture/system-design.md`
+* Individual domain specifications
+
