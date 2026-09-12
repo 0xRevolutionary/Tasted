@@ -29,25 +29,14 @@ useer interaction (following + message)
 
 Full schema for the entities grouped by the bounded context that owns them.
 
-### Identity
+### User
 
 ```mermaid
 classDiagram
-    class AuthAccount {
-        -UUID user_id (unique)
+    class User {
+        -UUID id (unique)
         -string email (unique)
         -string password_hash
-        -DateTime created_at
-        -DateTime updated_at
-    }
-```
-
-### Users
-
-```mermaid
-classDiagram
-    class UserProfile {
-        -UUID id
         -string username (unique)
         -string bio
         -string avatar_url
@@ -63,11 +52,12 @@ classDiagram
         note "follower_id != following_id"
         note "unique(follower_id, following_id)"
     }
-    UserProfile "1" --> "0..*" Follow : follower
-    Follow --> "1" UserProfile : following
+    User "1" --> "0..*" Follow : follower
+    Follow --> "1" User : following
+
 ```
 
-> `Follow` links two `UserProfiles,` one as `follower` one as `following` with the constraints `follower_id != following_id` and a uniqueness constraint on `(follower_id, following_id)`
+> `Follow` links two `User,` one as `follower` one as `following` with the constraints `follower_id != following_id` and a uniqueness constraint on `(follower_id, following_id)`
 > 
 
 ### Restaurants
@@ -79,22 +69,26 @@ classDiagram
         -string name
         -string address
         -string Description
+        -DateTime created_at
+        -DateTime updated_at
     }
     class Menu_Items {
-        -id
+        -UUID id
         -restaurant_id
         -name
         -description
         -price
         -photo_url
+        -DateTime created_at
+        -DateTime updated_at
     }
     class Order {
-        -id
+        -UUID id
         -user_id
         -menu_item_id
         -status
-        -created_at
-        -updated_at
+        -DateTime created_at
+        -DateTime updated_at
     }
     Restaurant "1" --> "*" Menu_Items
     Menu_Items "1" --> "*" Order
@@ -105,55 +99,100 @@ classDiagram
 ```mermaid
 classDiagram
     class Post {
-        -id
+        -UUID id
         -user_id
-        -menu_item (ref)
-        -order_id (ref)
+        -restaurant_id (nullable)
+        -menu_item_id (nullable)
         -caption
         -photo_url
         -created_at
     }
     class Comment {
-        -id
+        -UUID id
         -post_id
         -user_id
         -text
         -created_at
     }
     class Like {
-        -id
+        -UUID id
         -post_id
         -user_id
-        -text
         -created_at
+        UNIQUE(post_id, user_id)
     }
+
+    class Conversation {
+        -UUID id
+        -DateTime created_at
+        -DateTime updated_at
+    }
+
+    class ConversationParticipant {
+        -UUID conversation_id
+        -UUID user_id
+        -DateTime joined_at
+    }
+
     class Message {
-        -id
-        -sender_id
-        -receiver_id
-        -text
-        -sent_at
+        -UUID id
+        -UUID conversation_id
+        -UUID sender_id
+        -string text
+        -DateTime sent_at
+        -DateTime updated_at
     }
+
     Post "1" --> "*" Comment
     Post "1" --> "*" Like
+    Conversation "1" --> "2..*" ConversationParticipant : has
+    ConversationParticipant "*" --> "1" Conversation : belongs to
+    Conversation "1" --> "0..*" Message : contains
+    Message "*" --> "1" Conversation : belongs to
 ```
 
 > `Message` (chat) lives in Social but isn't tied to a `Post` it's an independent aggregate for direct messaging.
 > 
 
+
+### Vault
+```mermaid
+classDiagram
+    class Vault {}
+
+```
 ### Notifications
 
 ```mermaid
 classDiagram
     class Notification {
-        -id
+        -UUID id
         -user_id (recipient)
         -actor_id (who triggered it)
         -type (enum: comment, like, order)
         -target_id (post or order id)
+        -created_at
     }
 ```
 
+## The database tables
+```
+USER:
+    1. users
+    2. follows
+RESTAURANTS
+    3. restaurants
+    4. restaurant_accounts
+    5. menu_items
+    6. orders
+SOCIAL
+    7. posts
+    8. likes
+    9. comments
+    10. messages
+NOTIFICATIONS
+    11. notifications
+```
 ---
 
 ## Services Diagram
@@ -165,7 +204,7 @@ classDiagram
                            │
        ┌────────────┬────────────┼────────────┐
        ▼            ▼            ▼            ▼
-   Identity       Users      Restaurants     Social
+      User       Social      Restaurants     Vault
        │            │            │            │
        │            │            │            │
        └────────────┴────────────┴────────────┘
