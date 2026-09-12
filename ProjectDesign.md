@@ -103,6 +103,7 @@ classDiagram
         -user_id
         -restaurant_id
         -menu_item_id (nullable)
+        -rating
         -caption
         -photo_url
         -created_at
