@@ -101,7 +101,7 @@ classDiagram
     class Post {
         -UUID id
         -user_id
-        -restaurant_id (nullable)
+        -restaurant_id
         -menu_item_id (nullable)
         -caption
         -photo_url
