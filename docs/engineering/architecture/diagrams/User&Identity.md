@@ -170,18 +170,21 @@ A User is associated with exactly one Account.
 
 ## Attributes
 
-| Attribute        | Description                         | Decision                   |
-| ---------------- | ----------------------------------- | -------------------------- |
-| `id`             | Unique platform user identifier     | UUID                       |
-| `account_id`     | Associated authentication account   | References Account         |
-| `username`       | Unique platform username            | Unique                     |
-| `user_type`      | Type of platform user               | Food Lover / Food Business |
-| `role`           | Authorization role                  | Separate from user type    |
-| `bio`            | User's profile description          | Optional                   |
-| `avatar_url`     | Reference to profile avatar         | Optional                   |
-| `follower_count` | Cached number of followers          | Derived data               |
-| `created_at`     | User creation timestamp             | Required                   |
-| `updated_at`     | Last profile modification timestamp | Required                   |
+| Attribute                 | Description                                           | Decision                   |
+| ------------------------- | ----------------------------------------------------- | -------------------------- |
+| `id`                      | Unique platform user identifier                       | UUID                       |
+| `account_id`              | Associated authentication account                     | References Account         |
+| `username`                | Unique platform username                              | Unique                     |
+| `user_type`               | Type of platform user                                 | Food Lover / Food Business |
+| `role`                    | Authorization role                                    | Separate from user type    |
+| `bio`                     | User's profile description                            | Optional                   |
+| `avatar_url`              | Reference to profile avatar                           | Optional                   |
+| `preferred_cuisines`      | Cuisines the user prefers                             | Optional, multiple values                   |
+| `preferred_price_range`   | User's preferred restaurant price range               | Optional|
+| `languages`               | Languages the user speaks or prefers for interactions | Multiple values|
+| `follower_count`          | Cached number of followers                            | Derived data               |
+| `created_at`              | User creation timestamp                               | Required                   |
+| `updated_at`              | Last profile modification timestamp                   | Required                   |
 
 ---
 
@@ -309,6 +312,43 @@ The service owns the reference, while actual media storage may be handled by sep
 The service does not need to own the binary image itself.
 
 ---
+
+# User Preferences
+
+## `preferred_cuisines`
+
+Represents the cuisines a user is interested in or prefers when discovering restaurants and menu items.
+
+A user may select multiple cuisines.
+
+```text
+preferred_cuisines = [ITALIAN, JAPANESE, MOROCCAN]
+```
+
+These preferences may later be consumed by Discovery for personalized recommendations.
+
+The Users & Identity service remains the source of truth for the user's Preferences
+
+## `preferred_price_range`
+
+Represents the price range a user generally prefers when discovering restaurants.
+
+The value should use the platform's standardized price-range representation rather than arbitrary user-entered text.
+
+The preference is optional.
+
+## `languages`
+
+Represents the languages associated with the user's profile and communication preferences.
+
+A user may have multiple languages.
+
+```text
+languages = [ENGLISH, FRENCH, ARABIC]
+```
+
+The exact language representation can evolve independently from the User entity.
+
 
 # Following
 
@@ -573,20 +613,25 @@ The current model intentionally avoids prematurely modeling every possible authe
 
 The following decisions define the current Users & Identity boundary:
 
-| Decision                                     | Rationale                                              |
-| -------------------------------------------- | ------------------------------------------------------ |
-| Account and User are separate                | Separates authentication from platform identity        |
-| Email belongs to Account                     | Email is primarily an account/authentication concern   |
-| User has a separate UUID                     | Provides a stable platform identity for other services |
-| Food Lover / Food Business are user types    | Represents the two primary platform account types      |
-| Admin is a role, not a user type             | Administrative privileges are authorization concerns   |
-| Following belongs to Users & Identity        | Following is part of the user's social graph           |
-| Follow is directional                        | `A → B` differs from `B → A`                           |
-| Self-following is forbidden                  | Prevents invalid relationships                         |
-| Duplicate follows are forbidden              | One directed relationship per user pair                |
-| Follower count is derived                    | `Follow` remains the source of truth                   |
-| Other services reference Users, not Accounts | Keeps authentication details isolated                  |
-| No direct cross-service DB access            | Preserves service ownership                            |
+| Decision                                     | Rationale                                                           |
+| -------------------------------------------- | ------------------------------------------------------------------- |
+| Account and User are separate                | Separates authentication from platform identity                     |
+| Email belongs to Account                     | Email is primarily an account/authentication concern                |
+| User has a separate UUID                     | Provides a stable platform identity for other services              |
+| Food Lover / Food Business are user types    | Represents the two primary platform account types                   |
+| Admin is a role, not a user type             | Administrative privileges are authorization concerns                |
+| Following belongs to Users & Identity        | Following is part of the user's social graph                        |
+| Follow is directional                        | `A → B` differs from `B → A`                                        |
+| Self-following is forbidden                  | Prevents invalid relationships                                      |
+| Duplicate follows are forbidden              | One directed relationship per user pair                             |
+| Follower count is derived                    | `Follow` remains the source of truth                                |
+| Other services reference Users, not Accounts | Keeps authentication details isolated                               |
+| No direct cross-service DB access            | Preserves service ownership                                         |
+| User preferences belong to Users & Identity  | They describe the user's profile and Preferences                    |
+| Preferred cuisines are multi-valued          | Users can be interested in multiple cuisines                        |
+| Preferred price range is optional            | Not every user needs to specify a preference                        |
+| Languages are multi-valued                   | Users may use multiple languages                                    |
+| Preferences may be consumed by Discovery     | Discovery can use them for personalized results without owning them |
 
 ---
 
