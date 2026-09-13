@@ -101,8 +101,9 @@ classDiagram
     class Post {
         -UUID id
         -user_id
-        -restaurant_id (nullable)
+        -restaurant_id
         -menu_item_id (nullable)
+        -rating
         -caption
         -photo_url
         -created_at
@@ -124,14 +125,10 @@ classDiagram
 
     class Conversation {
         -UUID id
+        -UUID user1_id
+        -UUID user2_id
         -DateTime created_at
         -DateTime updated_at
-    }
-
-    class ConversationParticipant {
-        -UUID conversation_id
-        -UUID user_id
-        -DateTime joined_at
     }
 
     class Message {
@@ -140,15 +137,13 @@ classDiagram
         -UUID sender_id
         -string text
         -DateTime sent_at
-        -DateTime updated_at
     }
 
+    Conversation "1" --> "2" User : participants
+    Conversation "1" --> "0..*" Message : contains
+    Message --> "1" User : sender
     Post "1" --> "*" Comment
     Post "1" --> "*" Like
-    Conversation "1" --> "2..*" ConversationParticipant : has
-    ConversationParticipant "*" --> "1" Conversation : belongs to
-    Conversation "1" --> "0..*" Message : contains
-    Message "*" --> "1" Conversation : belongs to
 ```
 
 > `Message` (chat) lives in Social but isn't tied to a `Post` it's an independent aggregate for direct messaging.
