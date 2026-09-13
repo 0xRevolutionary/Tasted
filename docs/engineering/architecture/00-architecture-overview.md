@@ -1,18 +1,20 @@
 # Architecture Overview
 
-> **Category:** Engineering / Architecture
-> **Status:** Active
-> **Owner:** Engineering Team
+## Purpose
 
----
+This document provides a high-level overview of the platform's engineering architecture.
 
-# Purpose
+It defines:
 
-This document provides a high-level overview of the technical architecture of the platform.
+* the overall architectural style
+* the responsibilities of each service
+* infrastructure components
+* service ownership
+* communication patterns
+* data ownership principles
+* how the architecture maps to the product structure
 
-It defines the architectural style, major service boundaries, communication principles, and data ownership principles that guide the implementation of the system.
-
-It intentionally remains at a high level. Detailed responsibilities, APIs, databases, communication patterns, and infrastructure decisions are documented separately.
+This document describes the architecture at a high level. Detailed implementation decisions belong in the corresponding architecture and engineering documents.
 
 ---
 
@@ -20,544 +22,687 @@ It intentionally remains at a high level. Detailed responsibilities, APIs, datab
 
 The platform follows a **microservices architecture**.
 
-The system is divided into independently deployable services, with each service responsible for a clearly defined set of related business capabilities.
+The system is divided into independently deployable services, each responsible for a cohesive set of business capabilities.
 
-The services are organized around **business responsibilities and ownership**, rather than individual database entities or application features.
+The architecture is intentionally designed around **service ownership and boundaries**, rather than creating one service for every product domain or entity.
 
-The current architecture consists of six primary services:
+The current architecture consists of:
 
-1. **Users & Identity**
-2. **Restaurant**
-3. **Social**
-4. **Discovery**
-5. **Notifications**
-6. **Administration**
+### Business Services
 
-Each service owns its internal logic and data and exposes explicitly defined interfaces to other services.
+1. Users & Identity
+2. Restaurant
+3. Social
+4. Discovery
+5. Notifications
+6. Administration
+
+### Infrastructure Components
+
+* Nginx / Reverse Proxy
+* Message Broker
+* Vault
+* Service-specific databases
 
 ---
 
 # Architectural Principles
 
-## Business-Oriented Boundaries
+The architecture follows these principles:
 
-Services are grouped around cohesive business responsibilities.
+### 1. Clear Service Ownership
 
-The current service boundaries are:
+Every piece of business data has one authoritative owner.
 
-```text id="j2t6x9"
-Users & Identity
-    └── Identity, authentication, authorization,
-        user management, following
+Other services may reference or derive data from it, but they do not become owners of that data.
 
-Restaurant
-    └── Restaurants, menus, menu items,
-        order requests
+### 2. Database Ownership
 
-Social
-    └── Posts, messaging, likes,
-        comments, shares
+Each service owns its own persistence.
 
-Discovery
-    └── Search, recommendations,
-        ranking
+Services must not directly access another service's database.
 
-Notifications
-    └── Notification generation and delivery
+Communication between services happens through defined interfaces or asynchronous events.
 
-Administration
-    └── Platform administration and moderation
-```
+### 3. Independent Services
 
-These boundaries are designed to keep related responsibilities together while limiting unnecessary coupling between services.
+Services should be independently deployable and maintainable.
+
+A change inside one service should not require modifying unrelated services unless their contracts are affected.
+
+### 4. Explicit Communication
+
+Services communicate through:
+
+* synchronous HTTP APIs when an immediate response is required
+* asynchronous events through the Message Broker when loose coupling or event-driven processing is beneficial
+
+### 5. Derived Data Is Rebuildable
+
+Search indexes, recommendation data, rankings, caches, and other derived representations are not authoritative sources of business data.
+
+They must be rebuildable from the services that own the underlying data.
+
+### 6. Infrastructure Is Separate From Business Services
+
+Infrastructure components such as Nginx, the Message Broker, and Vault support the platform but do not own business domains.
 
 ---
 
 # Service Responsibilities
 
-## Users & Identity Service
+## Users & Identity
 
-The Users & Identity service is responsible for user identity and account-related functionality.
+Responsible for:
 
-### Responsibilities
+* user accounts
+* authentication
+* authorization
+* sessions
+* roles
+* user profiles
+* user preferences and privacy settings
+* following relationships
+* user lifecycle
+* user-related statistics
 
-* Authentication
-* Authorization
-* User accounts
-* User profiles
-* User types
-* User preferences
-* Following relationships
-* User account lifecycle
-* Access control
+It does not own:
 
-The service is the authoritative source for user identity and user-to-user/user-to-business following relationships.
-
----
-
-## Restaurant Service
-
-The Restaurant service is responsible for the restaurant and commerce-related capabilities of the platform.
-
-### Responsibilities
-
-* Restaurant information
-* Restaurant profiles/business information
-* Restaurant lifecycle
-* Restaurant approval state
-* Menus
-* Menu items
-* Menu item availability
-* Restaurant media
-* Order requests
-* Restaurant-side order request management
-
-The Restaurant service owns the relationship between restaurants, their menus, and their menu items.
-
-The service does **not** own the social content created around restaurants. That responsibility belongs to the Social service.
+* restaurant business data
+* menus or menu items
+* posts
+* conversations
+* order requests
+* notifications
+* moderation state
 
 ---
 
-## Social Service
+## Restaurant
 
-The Social service is responsible for the platform's social and communication capabilities.
+Responsible for:
 
-### Responsibilities
+* restaurant information
+* restaurant business profile
+* location and operating information
+* restaurant status
+* menus
+* menu items
+* menu item availability
+* order requests
+
+The Restaurant service owns the business-side representation of a restaurant.
+
+It does not own:
+
+* user authentication
+* user profiles
+* following relationships
+* posts
+* conversations
+* social interactions
+* search indexes
+* notifications
+* administrative workflows
+
+---
+
+## Social
+
+Responsible for:
 
 * Food Lover Posts
 * Food Business Posts
-* Conversations
-* Messages
-* Likes
-* Comments
-* Shares
-* Social interactions
-* Social content lifecycle
+* post lifecycle
+* post authorship
+* post references
+* conversations
+* participants
+* messages
+* likes
+* comments
+* shares
 
-Food Lover Posts also serve as the platform's review mechanism.
+Posts may reference:
 
-The Social service therefore owns the content and interaction associated with user-generated dining experiences rather than maintaining a separate Review service.
+* users
+* restaurants
+* menu items
+
+Those references do not transfer ownership of the referenced entities to Social.
 
 ---
 
-## Discovery Service
+## Discovery
 
-The Discovery service is responsible for helping users find and discover relevant content and entities.
+Responsible for:
 
-### Responsibilities
+* search
+* search indexes
+* ranking
+* recommendations
+* discovery algorithms
+* derived read models
+* discovery-specific data
 
-* Search
-* Recommendations
-* Ranking
-* Discovery logic
-* Search indexing
-* Personalized discovery
-* Result ranking
-
-The Discovery service consumes information from other services as required to construct searchable and discoverable representations.
-
-It does not become the source of truth for the entities it indexes.
+Discovery does **not** become the source of truth for the entities it indexes.
 
 For example:
 
-```text id="t8n4fw"
+```text
 Restaurant Service
        │
-       │ Restaurant / Menu data
+       │ RestaurantUpdated
        ▼
-Discovery Service
+ Message Broker
        │
-       └── Search / Ranking / Recommendations
+       ▼
+ Discovery
+       │
+       ▼
+ Search Index
 ```
 
-The Restaurant service remains the authoritative owner of restaurant and menu data.
+The Restaurant service remains the authoritative owner of the restaurant.
 
 ---
 
-## Notifications Service
+## Notifications
 
-The Notifications service is responsible for delivering notifications generated by activity across the platform.
+Responsible for:
 
-### Responsibilities
+* notification generation
+* notification records
+* notification state
+* read/unread state
+* notification preferences
+* notification delivery
 
-* Notification generation
-* Notification persistence
-* Notification preferences
-* In-app notifications
-* Notification delivery
-* Notification state
-* Read/unread state
-
-Other services may generate events that result in notifications.
+Notifications generally reacts to events produced by other services.
 
 For example:
 
-```text id="9l7g3s"
-Social Service
-      │
-      │ CommentCreated
-      ▼
-Notifications Service
-      │
-      ▼
-User Notification
+```text
+Social
+  │
+  │ PostLiked
+  ▼
+Message Broker
+  │
+  ▼
+Notifications
 ```
 
-The Notifications service does not own the business action that caused the notification.
+The Notifications service does not own the action that caused the notification.
 
 ---
 
-## Administration Service
+## Administration
 
-The Administration service is responsible for platform-level administration and moderation.
+Responsible for platform-level administration and moderation.
 
-### Responsibilities
+This includes:
 
-* User administration
-* Restaurant administration
-* Content moderation
-* Reports
-* Account suspension
-* Restaurant approval
-* Restaurant suspension
-* Post moderation
-* Platform-level administrative actions
+* administrative workflows
+* reports
+* moderation
+* audit information
+* user administration
+* restaurant approval/suspension
+* content moderation
 
-Administration does not become the source of truth for the entities it manages.
+Administration does **not** own the entities it administers.
 
-For example, a restaurant remains owned by the Restaurant service even when an administrator approves or suspends it.
+For example, if an administrator suspends a restaurant:
 
-```text id="w3kq1a"
+```text
+Administrator
+      │
+      ▼
 Administration
       │
-      │ Administrative action
+      │ command
       ▼
 Restaurant Service
       │
-      └── Restaurant state
+      ▼
+Restaurant state updated
 ```
+
+The Restaurant service remains the owner of the restaurant's state.
+
+Administration must not directly modify the Restaurant service's database.
+
+---
+
+# Infrastructure Components
+
+## Nginx / Reverse Proxy
+
+Nginx is the platform's external entry point.
+
+Its responsibilities include:
+
+* TLS termination
+* reverse proxying
+* request routing
+* connection handling
+* basic edge-level protections
+* potentially serving static assets
+
+The current architecture does **not** use a dedicated API Gateway.
+
+External requests follow:
+
+```text
+Client
+  │
+  │ HTTPS
+  ▼
+Nginx / Reverse Proxy
+  │
+  ├──────► Users & Identity
+  ├──────► Restaurant
+  ├──────► Social
+  ├──────► Discovery
+  ├──────► Notifications
+  └──────► Administration
+```
+
+Nginx does not own:
+
+* business logic
+* service authorization rules
+* domain validation
+* business workflows
+* service data
+
+Application-level authentication and authorization remain the responsibility of the services.
+
+---
+
+## Message Broker
+
+The Message Broker provides asynchronous communication between services.
+
+It is used for events such as:
+
+* `UserCreated`
+* `RestaurantApproved`
+* `RestaurantUpdated`
+* `PostPublished`
+* `PostLiked`
+* `CommentCreated`
+* `OrderRequestSubmitted`
+
+Typical flow:
+
+```text
+Service
+   │
+   │ Event
+   ▼
+Message Broker
+   │
+   ├──────► Discovery
+   └──────► Notifications
+```
+
+The Message Broker is an **infrastructure component**, not a business service.
+
+It transports events but does not own the business meaning of those events.
+
+---
+
+## Vault
+
+Vault provides centralized secret management.
+
+It may store secrets such as:
+
+* database credentials
+* API keys
+* OAuth credentials
+* JWT/signing secrets
+* encryption keys
+* Message Broker credentials
+* other sensitive configuration
+
+Services retrieve the secrets they require from Vault rather than storing sensitive credentials directly in source code or configuration files.
+
+Vault does not contain business data or business logic.
 
 ---
 
 # High-Level System Structure
 
-At a high level, the platform follows this structure:
+The current high-level architecture is:
 
-```text id="m5h7qa"
-                         ┌─────────────────────┐
-                         │       Clients       │
-                         │                     │
-                         │    Web / Future     │
-                         │      Clients        │
-                         └──────────┬──────────┘
-                                    │
-                                    ▼
-                         ┌─────────────────────┐
-                         │     API Gateway     │
-                         └──────────┬──────────┘
-                                    │
-             ┌──────────────────────┼──────────────────────┐
-             │                      │                      │
-             ▼                      ▼                      ▼
-    ┌────────────────┐    ┌────────────────┐    ┌────────────────┐
-    │ Users &        │    │   Restaurant   │    │     Social     │
-    │ Identity       │    │                │    │                │
-    └────────────────┘    └────────────────┘    └────────────────┘
-             │                      │                      │
-             │                      │                      │
-             └──────────────────────┼──────────────────────┘
-                                    │
-                          ┌─────────┴─────────┐
-                          │                   │
-                          ▼                   ▼
-                 ┌────────────────┐  ┌────────────────┐
-                 │   Discovery    │  │ Notifications  │
-                 └────────────────┘  └────────────────┘
-                                   
-                          ┌────────────────┐
-                          │ Administration │
-                          └────────────────┘
+```text
+                         ┌──────────────────┐
+                         │      Client      │
+                         └────────┬─────────┘
+                                  │ HTTPS
+                                  ▼
+                       ┌──────────────────────┐
+                       │ Nginx / Reverse Proxy│
+                       └──────────┬───────────┘
+                                  │
+          ┌───────────────────────┼────────────────────────┐
+          │                       │                        │
+          ▼                       ▼                        ▼
+ ┌─────────────────┐    ┌─────────────────┐     ┌─────────────────┐
+ │ Users & Identity│    │   Restaurant    │     │     Social      │
+ └─────────────────┘    └─────────────────┘     └─────────────────┘
+          │                       │                        │
+          │                       │                        │
+          └───────────────────────┼────────────────────────┘
+                                  │
+                    ┌─────────────┼─────────────┐
+                    │             │             │
+                    ▼             ▼             ▼
+             ┌───────────┐ ┌─────────────┐ ┌──────────────┐
+             │ Discovery │ │Notifications│ │Administration│
+             └───────────┘ └─────────────┘ └──────────────┘
+
+          Services communicate asynchronously through:
+
+                         ┌─────────────────┐
+                         │  Message Broker │
+                         └─────────────────┘
+
+          Services obtain secrets through:
+
+                         ┌─────────────────┐
+                         │      Vault      │
+                         └─────────────────┘
 ```
-
-The diagram represents the logical architecture.
-
-It does not prescribe a specific deployment topology or infrastructure implementation.
 
 ---
 
 # Service Ownership
 
-Each service is the authoritative owner of the data and business logic within its boundaries.
+Each service is the authoritative owner of its own business data.
 
-The current ownership model is:
+| Service          | Primary Ownership                                              |
+| ---------------- | -------------------------------------------------------------- |
+| Users & Identity | Users, accounts, authentication, profiles, following           |
+| Restaurant       | Restaurants, menus, menu items, order requests                 |
+| Social           | Posts, conversations, messages, likes, comments, shares        |
+| Discovery        | Search indexes, recommendations, rankings, derived read models |
+| Notifications    | Notifications, notification state, preferences                 |
+| Administration   | Moderation workflows, reports, administrative records          |
 
-| Service              | Primary Ownership                                         |
-| -------------------- | --------------------------------------------------------- |
-| **Users & Identity** | Users, identity, authentication, authorization, following |
-| **Restaurant**       | Restaurants, menus, menu items, order requests            |
-| **Social**           | Posts, conversations, messages, likes, comments, shares   |
-| **Discovery**        | Search indexes, recommendation models, ranking logic      |
-| **Notifications**    | Notifications and notification state                      |
-| **Administration**   | Administrative operations and moderation workflows        |
+Infrastructure components do not own business entities:
 
-Ownership means that the service:
-
-* Defines the data model.
-* Enforces business rules.
-* Controls modifications.
-* Provides access to other services through defined interfaces.
+| Component      | Responsibility                        |
+| -------------- | ------------------------------------- |
+| Nginx          | External routing and reverse proxying |
+| Message Broker | Asynchronous event transport          |
+| Vault          | Secret management                     |
 
 ---
 
 # Database Ownership
 
-Each service owns its persistence layer.
+Each business service owns its own database.
 
-A service must not directly access another service's database.
+```text
+Users & Identity ──► Users DB
 
-Conceptually:
+Restaurant ────────► Restaurant DB
 
-```text id="7v9b4x"
-Users & Identity ──────► Users DB
+Social ────────────► Social DB
 
-Restaurant ────────────► Restaurant DB
+Discovery ─────────► Discovery DB / Indexes
 
-Social ────────────────► Social DB
+Notifications ────► Notifications DB
 
-Discovery ──────────────► Discovery DB
-
-Notifications ─────────► Notifications DB
-
-Administration ────────► Administration DB
+Administration ────► Administration DB
 ```
 
-The exact database technologies and schemas are documented separately.
+A service must never directly query or modify another service's database.
 
-This separation ensures that services remain independently evolvable and prevents database-level coupling.
+If information from another service is required, the service should use:
+
+* a synchronous API call
+* an asynchronous event
+* a derived local read model
+
+depending on the use case.
 
 ---
 
 # Inter-Service Communication
 
-Services communicate through explicitly defined interfaces.
+Communication is divided into two primary patterns.
 
-Communication can be either **synchronous** or **asynchronous**, depending on the use case.
+## Synchronous Communication
 
-### Synchronous Communication
+Used when the requesting service needs an immediate response.
 
-Used when a service requires an immediate response.
+Examples:
+
+```text
+Social
+  └──► Users & Identity
+       "Is this user valid?"
+
+Restaurant
+  └──► Users & Identity
+       "Is this account authorized?"
+
+Restaurant
+  └──► Restaurant
+       "Does this menu item belong to this restaurant?"
+```
+
+Synchronous communication should be kept intentional to avoid long chains of dependent services.
+
+---
+
+## Asynchronous Communication
+
+Used when the result does not need to be returned immediately or when multiple services need to react independently to an event.
 
 Example:
 
-```text id="4g6p2v"
-Client
+```text
+Social
   │
+  │ PostPublished
   ▼
-API Gateway
+Message Broker
   │
-  ▼
-Restaurant Service
+  ├──► Discovery
   │
-  └──► Restaurant / Menu Response
+  └──► Notifications
 ```
 
-### Asynchronous Communication
-
-Used when a service needs to notify other services about an event without requiring an immediate response.
-
-Example:
-
-```text id="7r2m1k"
-Social Service
-      │
-      │ PostCreated
-      ▼
-   Event System
-      │
-      ├──────────► Notifications
-      │
-      └──────────► Discovery
-```
-
-The exact communication mechanisms and event contracts are documented separately.
+This allows consumers to process the event independently of the originating service.
 
 ---
 
 # Cross-Service Data
 
-Services may require information owned by other services.
+Services may need information owned by another service.
 
-They must obtain this information through an approved communication mechanism rather than directly accessing another service's database.
+The architecture distinguishes between:
 
-For example, a Food Lover Post may reference:
+### Reference
 
-```text id="p6x8z3"
+A service stores an identifier pointing to another entity.
+
+Example:
+
+```text
 Post
- ├── Author ID ────────► Users & Identity
- ├── Restaurant ID ────► Restaurant
- └── Menu Item ID ─────► Restaurant
+ ├── author_id
+ ├── restaurant_id
+ └── menu_item_id
 ```
 
-The Social service owns the post and its references, while the referenced entities remain owned by their respective services.
+These identifiers do not transfer ownership.
 
-A reference does not transfer ownership.
+### Derived Data
+
+A service maintains a local representation optimized for its own needs.
+
+Example:
+
+```text
+Restaurant Service
+       │
+       │ RestaurantUpdated
+       ▼
+Message Broker
+       ▼
+Discovery
+       │
+       ▼
+Restaurant Search Document
+```
+
+The search document is derived data and can be rebuilt.
+
+### Remote Data
+
+A service temporarily retrieves information from another service through its API.
 
 ---
 
 # Cross-Cutting Capabilities
 
-Some product capabilities span multiple services.
+Several capabilities span multiple services without becoming a single shared business domain.
 
-Examples include:
+### Authentication & Authorization
 
-* Authentication
-* Authorization
-* Search
-* Discovery
-* Notifications
-* Administration
-* Observability
-* Media handling
+Users & Identity owns authentication and identity information.
 
-These capabilities should not automatically become independent services simply because they are used by multiple parts of the platform.
+Individual services remain responsible for enforcing authorization rules relevant to their own resources.
 
-Their placement should be determined by responsibility and ownership.
+### Notifications
+
+Notifications reacts to events from other services.
+
+### Search & Discovery
+
+Discovery consumes data from multiple services to create optimized indexes and recommendation models.
+
+### Administration
+
+Administration coordinates platform-level management while the owning services remain responsible for their underlying entities.
+
+### Secret Management
+
+Vault provides centralized secret management for services and infrastructure.
 
 ---
 
 # Product-to-Architecture Relationship
 
-Product concepts and engineering services are related but are not required to have a one-to-one mapping.
+Product domains and engineering services are intentionally **not one-to-one**.
 
 For example:
 
-```text id="n2c6wb"
-Product Concepts
-────────────────────────────
-
-Users
-Restaurants
-Menu Items
-Posts
-Conversations
-
-
-              ↓
-
-
-Engineering Services
-────────────────────────────
-
-Users & Identity
-Restaurant
-Social
-Discovery
-Notifications
-Administration
+```text
+Product Domains
+│
+├── Users
+│        └── Users & Identity
+│
+├── Restaurants
+│        ├── Restaurant
+│        └── Discovery
+│
+├── Menu Items
+│        ├── Restaurant
+│        └── Discovery
+│
+├── Posts
+│        ├── Social
+│        └── Discovery
+│
+└── Conversations
+         └── Social
 ```
 
-The Restaurant service combines several product responsibilities because restaurants, menus, menu items, and order requests form a cohesive business boundary in the current architecture.
+The engineering architecture groups functionality according to:
 
-Likewise, Posts and Conversations are grouped within the Social service because they currently form the platform's social and communication boundary.
+* cohesion
+* ownership
+* communication patterns
+* operational boundaries
+* future scalability
 
-This mapping may evolve as the product and system mature.
+rather than strictly following the product documentation structure.
 
 ---
 
 # Architectural Decision Principles
 
-When introducing or changing a service boundary, the team should consider:
+When introducing or modifying a service, the following questions should be considered:
 
-### Responsibility
+1. Who owns the data?
+2. Does the capability form a cohesive responsibility?
+3. Does it have a clear boundary?
+4. Does it require independent deployment or scaling?
+5. Would keeping it inside another service create excessive coupling?
+6. Does extracting it introduce unnecessary distributed-system complexity?
+7. Can the service communicate through explicit contracts?
+8. Can failures be isolated gracefully?
+9. Can derived data be rebuilt?
+10. Is the boundary justified by the current project requirements?
 
-Does the service have a clear and cohesive responsibility?
-
-### Ownership
-
-Does it own meaningful business logic or data?
-
-### Cohesion
-
-Do the capabilities within the service naturally belong together?
-
-### Coupling
-
-Does the boundary reduce coupling, or does it introduce unnecessary communication between services?
-
-### Independence
-
-Would separating the responsibility provide meaningful independent evolution, scaling, or deployment?
-
-### Complexity
-
-Does the benefit justify the additional operational and development complexity?
+A new service should not be created simply because a new feature or entity exists.
 
 ---
 
 # What This Architecture Does Not Assume
 
-Using microservices does **not** mean:
+The current architecture does not include:
 
-* Every product feature becomes a service.
-* Every database entity becomes a service.
-* Every domain must have its own service.
-* Every service must use a different technology.
-* Every communication path must be asynchronous.
-* Every service must be independently scalable from day one.
-* Shared infrastructure automatically becomes a service.
-* New services should be created whenever a new feature is introduced.
+* a dedicated API Gateway
+* a shared database
+* direct cross-service database access
+* one service per entity
+* a dedicated Ordering service
+* a dedicated Reviews service
+* a dedicated Collections service
+* payment processing
+* order fulfillment
+* delivery management
+* a service-per-feature architecture
 
-The architecture should remain as simple as possible while maintaining clear ownership and boundaries.
+These may be reconsidered if the product grows and the corresponding boundaries become justified.
 
 ---
 
 # Evolution
 
-The service boundaries are expected to evolve as the platform develops.
+The architecture is expected to evolve as the platform grows.
 
-A service may be split when:
+Possible future changes include:
 
-* Its responsibilities become too broad.
-* Its internal components develop independent lifecycles.
-* Independent scaling becomes necessary.
-* Different parts require significantly different operational characteristics.
-* Strong coupling makes independent evolution difficult.
+* introducing an API Gateway if edge/application routing requirements become more complex
+* splitting large services when their responsibilities become sufficiently independent
+* introducing additional asynchronous workflows
+* adding specialized infrastructure
+* separating high-scale workloads
+* expanding the Ordering domain if the platform eventually manages actual order fulfillment
 
-Services may also be merged when a separation creates unnecessary complexity or communication overhead.
-
-Architectural changes that affect service ownership, communication, or data boundaries should be documented.
+Such changes should be driven by actual requirements rather than premature architectural complexity.
 
 ---
 
 # Related Architecture Documents
 
-| Document                | Purpose                                                          |
-| ----------------------- | ---------------------------------------------------------------- |
-| `architecture-style.md` | Defines the microservices approach and architectural trade-offs  |
-| `service-boundaries.md` | Defines detailed responsibilities and boundaries of each service |
-| `communication.md`      | Defines synchronous and asynchronous communication               |
-| `data-ownership.md`     | Defines database ownership and cross-service data access         |
-| `api-gateway.md`        | Defines the external API entry point and routing                 |
-| `diagrams/`             | Contains architecture and system diagrams                        |
+* `architecture-style.md`
+* `service-boundaries.md`
+* `communication.md`
+* `nginx-reverse-proxy.md`
+* `data-ownership.md`
+* `diagrams/`
 
----
-
-# Out of Scope
-
-This document does not define:
-
-* Individual API endpoints
-* Database schemas
-* Detailed service implementation
-* Deployment configuration
-* Container configuration
-* Cloud infrastructure
-* CI/CD pipelines
-* Detailed authentication implementation
-* Detailed authorization implementation
-* Event schemas
-* Monitoring configuration
-* Performance benchmarks
-
-These concerns are documented separately.
+Infrastructure-specific configuration and deployment details belong in the corresponding infrastructure documentation.
 
