@@ -13,7 +13,6 @@ The Restaurant service owns the platform's restaurant-related business capabilit
 It is responsible for:
 
 * restaurants
-* menus
 * menu items
 * restaurant-specific business information
 * order requests
@@ -29,7 +28,7 @@ A Restaurant is associated with a Food Business account owned by the **Users & I
 | Capability            | Responsibility                                     |
 | --------------------- | -------------------------------------------------- |
 | Restaurant Management | Restaurant identity and business information       |
-| Menu Management       | Creating and managing restaurant menus             |
+| Menu Management       | Organizing and managing menu items within a restaurant |
 | Menu Item Management  | Creating and managing menu items                   |
 | Order Requests        | Receiving and managing requests submitted by users |
 | Restaurant Lifecycle  | Restaurant status and availability                 |
@@ -71,22 +70,13 @@ classDiagram
         -DateTime updated_at
     }
 
-    class Menu {
-        -UUID id
-        -UUID restaurant_id
-        -string name
-        -string description
-        -DateTime created_at
-        -DateTime updated_at
-    }
-
     class MenuItem {
         -UUID id
         -UUID restaurant_id
-        -UUID menu_id
         -string name
         -string description
         -decimal price
+        -string category
         -string photo_url
         -bool available
         -DateTime created_at
@@ -102,17 +92,13 @@ classDiagram
         -DateTime updated_at
     }
 
-    Restaurant "1" --> "0..*" Menu : contains
     Restaurant "1" --> "0..*" MenuItem : offers
-    Menu "1" --> "0..*" MenuItem : contains
     MenuItem "1" --> "0..*" OrderRequest : requested through
 
     note for Restaurant "business_user_id references a User owned by Users & Identity"
-    note for MenuItem "menu_id must belong to the same restaurant"
+    note for MenuItem "category groups items into sections such as Appetizers, Main Dishes, Drinks, Desserts"
     note for OrderRequest "user_id references a User owned by Users & Identity"
 ```
-
----
 
 # Restaurant
 
@@ -315,34 +301,24 @@ Administration does not directly modify the Restaurant database.
 
 # Menu
 
-A `Menu` represents a collection of menu items belonging to a Restaurant.
+The current product requires **one menu per Restaurant**.
 
-A Restaurant can have multiple menus.
+A separate `Menu` entity is therefore not modeled in the Restaurant service.
 
-Examples might include:
+Instead, menu sections are represented by the `category` attribute on `MenuItem`.
+
+Examples include:
 
 ```text
-Restaurant
-├── Breakfast
-├── Lunch
-├── Dinner
-└── Drinks
+Appetizers
+Main Dishes
+Drinks
+Desserts
 ```
 
-## Attributes
+This keeps the model simple while still allowing restaurants to organize their menu items into sections.
 
-| Attribute       | Description                   |
-| --------------- | ----------------------------- |
-| `id`            | Unique menu identifier        |
-| `restaurant_id` | Restaurant that owns the menu |
-| `name`          | Menu name                     |
-| `description`   | Optional menu description     |
-| `created_at`    | Creation timestamp            |
-| `updated_at`    | Last modification timestamp   |
-
-The Restaurant service owns both the Restaurant and its Menus.
-
----
+If the product later requires multiple independently managed menus, such as Breakfast, Lunch, Dinner, or Seasonal menus, a dedicated `Menu` entity can be introduced at that point.
 
 # Menu Item
 
@@ -354,7 +330,6 @@ The Restaurant service owns both the Restaurant and its Menus.
 | --------------- | ------------------------------------------- |
 | `id`            | Unique menu item identifier                 |
 | `restaurant_id` | Restaurant offering the item                |
-| `menu_id`       | Menu containing the item                    |
 | `name`          | Item name                                   |
 | `description`   | Item description                            |
 | `price`         | Current displayed price                     |
@@ -367,31 +342,34 @@ The Restaurant service owns both the Restaurant and its Menus.
 
 # Menu Item Ownership
 
-A Menu Item belongs to a Restaurant and is optionally organized within a Menu.
+A Menu Item belongs directly to a Restaurant.
 
-The following invariant must hold:
+Its `category` determines which section of the restaurant's menu it appears in.
 
-```text
-menu.restaurant_id == menu_item.restaurant_id
-```
-
-This prevents an item belonging to one restaurant from being placed inside another restaurant's menu.
-
-Conceptually:
+For example:
 
 ```text
 Restaurant
-    |
-    +── Menu
-    |     |
-    |     +── MenuItem
-    |
-    +── MenuItem
+├── Appetizers
+│   ├── Item A
+│   └── Item B
+├── Main Dishes
+│   ├── Item C
+│   └── Item D
+├── Drinks
+│   └── Item E
+└── Desserts
+    └── Item F
 ```
 
-The direct `restaurant_id` on `MenuItem` provides an explicit restaurant ownership reference, while `menu_id` identifies its menu.
+The Restaurant service therefore only needs the following ownership relationship:
 
----
+```text
+MenuItem.restaurant_id
+    → Restaurant.id
+```
+
+There is no separate Menu entity to maintain.
 
 # Order Request
 
@@ -485,7 +463,6 @@ The Restaurant service may contain references to entities owned by other service
 | `business_user_id`     | Users & Identity |
 | `OrderRequest.user_id` | Users & Identity |
 | `Restaurant.id`        | Restaurant       |
-| `Menu.id`              | Restaurant       |
 | `MenuItem.id`          | Restaurant       |
 | `OrderRequest.id`      | Restaurant       |
 
@@ -499,7 +476,6 @@ The Restaurant service is the source of truth for:
 
 ```text
 Restaurant
-Menu
 MenuItem
 OrderRequest
 ```
@@ -626,14 +602,14 @@ Restaurant owns the resulting restaurant state.
 
 | Decision                                                | Rationale                                                           |
 | ------------------------------------------------------- | ------------------------------------------------------------------- |
-| Restaurant owns Menus and Menu Items                    | These capabilities form one cohesive restaurant business boundary   |
-| Menu is modeled explicitly                              | A Restaurant can organize multiple Menu Items into multiple Menus   |
+| Restaurant owns Menu Items                              | Restaurant information and menu management form one cohesive business boundary |
+| Menu is not modeled as a separate entity                 | The current product requires one menu per restaurant; categories are sufficient to organize items |
 | Order is modeled as OrderRequest                        | The platform does not own the actual order lifecycle                |
 | Restaurant references User through `business_user_id`   | User identity belongs to Users & Identity                           |
 | User data is not duplicated                             | Avoids competing sources of truth                                   |
 | OrderRequest references `user_id`                       | The requesting user is owned by Users & Identity                    |
-| MenuItem references both Restaurant and Menu            | Makes ownership and menu organization explicit                      |
-| MenuItem must belong to the same Restaurant as its Menu | Prevents invalid cross-restaurant associations                      |
+| MenuItem references Restaurant directly                 | Makes item ownership explicit without introducing an unnecessary Menu entity |
+| Menu sections are represented by MenuItem.category       | Supports the current single-menu model without premature abstraction |
 | Restaurant status belongs to Restaurant                 | Restaurant remains the source of truth for its own state            |
 | Administration does not own Restaurant state            | Administration owns administrative decisions, not business entities |
 | IDs cross service boundaries, databases do not          | Preserves service ownership                                         |
@@ -661,26 +637,16 @@ Restaurant.business_user_id
 
 A Food Business account manages one Restaurant under the current product model.
 
-### Menu
-
-```text
-Menu.restaurant_id
-    → valid Restaurant
-```
-
 ### Menu Item
 
 ```text
 MenuItem.restaurant_id
     → valid Restaurant
-
-MenuItem.menu_id
-    → valid Menu
-
-MenuItem.restaurant_id
-    ==
-Menu.restaurant_id
 ```
+
+A Menu Item belongs directly to its Restaurant.
+
+`MenuItem.category` determines its menu section and does not reference another entity.
 
 ### Order Request
 
@@ -691,8 +657,6 @@ OrderRequest.menu_item_id
 OrderRequest.user_id
     → valid User
 ```
-
----
 
 # Out of Scope
 
@@ -725,7 +689,6 @@ The current Restaurant service intentionally groups several related capabilities
 
 ```text
 Restaurant
-├── Menus
 ├── Menu Items
 └── Order Requests
 ```
