@@ -30,10 +30,9 @@ The service owns the following capabilities:
 
 | Capability         | Responsibility                                              |
 | ------------------ | ----------------------------------------------------------- |
-| Account Management | Account creation, status, and authentication identity       |
+| User Management    | Account, platform identity, and profile information         |
 | Authentication     | Credentials and authentication mechanisms                   |
 | Authorization      | Roles and access control                                    |
-| User Management    | Platform user identity and profile information              |
 | Following          | User-to-user and user-to-restaurant following relationships |
 | Account Lifecycle  | Activation, suspension, and other account states            |
 
@@ -61,23 +60,19 @@ Those responsibilities belong to other services.
 
 ```mermaid
 classDiagram
-    class Account {
+    class User {
         -UUID id
         -string email
         -string password_hash
         -AccountStatus status
-        -DateTime created_at
-        -DateTime updated_at
-    }
-
-    class User {
-        -UUID id
-        -UUID account_id
         -string username
         -UserType user_type
         -Role role
         -string bio
         -string avatar_url
+        -Cuisine[] preferred_cuisines
+        -PriceRange preferred_price_range
+        -Language[] languages
         -int follower_count
         -DateTime created_at
         -DateTime updated_at
@@ -90,7 +85,6 @@ classDiagram
         -DateTime created_at
     }
 
-    Account "1" --> "1" User : owns
     User "1" --> "0..*" Follow : follower
     Follow --> "1" User : following
 
@@ -99,42 +93,72 @@ classDiagram
 
 ---
 
-# Account
+# User
 
-`Account` represents the authentication and access identity of a platform member.
+`User` represents both the authentication account and the platform identity of a member.
 
-It answers the question:
+Because the current product model guarantees a one-to-one relationship between an account and a user, there is no need to model `Account` as a separate entity.
+
+It answers both questions:
 
 > **How does this person access the platform?**
 
+and:
+
+> **Who is this person on the platform?**
+
 ## Attributes
 
-| Attribute       | Description                                              | Decision                        |
-| --------------- | -------------------------------------------------------- | ------------------------------- |
-| `id`            | Unique identifier for the account                        | UUID                            |
-| `email`         | Authentication/contact email associated with the account | Unique                          |
-| `password_hash` | Securely stored password hash                            | Never store plaintext passwords |
-| `status`        | Current account state                                    | Used for account lifecycle      |
-| `created_at`    | Account creation timestamp                               | Required                        |
-| `updated_at`    | Last account modification timestamp                      | Required                        |
+| Attribute                 | Description                                           | Decision                              |
+| ------------------------- | ----------------------------------------------------- | ------------------------------------- |
+| `id`                      | Unique platform user identifier                       | UUID                                  |
+| `email`                   | Authentication/contact email associated with the user | Unique                                |
+| `password_hash`           | Securely stored password hash                         | Never store plaintext passwords       |
+| `status`                  | Current account/user lifecycle state                  | Controlled by Users & Identity        |
+| `username`                | Unique platform username                              | Unique                                |
+| `user_type`               | Type of platform user                                 | Food Lover / Food Business            |
+| `role`                    | Authorization role                                    | Separate from user type               |
+| `bio`                     | User's profile description                            | Optional                              |
+| `avatar_url`              | Reference to profile avatar                           | Optional                              |
+| `preferred_cuisines`      | Cuisines the user prefers                             | Optional, multiple values             |
+| `preferred_price_range`   | User's preferred restaurant price range               | Optional                              |
+| `languages`               | Languages the user speaks or prefers for interactions | Multiple values                       |
+| `follower_count`          | Cached number of followers                            | Derived data                          |
+| `created_at`              | User creation timestamp                               | Required                              |
+| `updated_at`              | Last user modification timestamp                      | Required                              |
 
-### `id`
+---
 
-A UUID uniquely identifies the account.
+## `id`
 
-The Account ID is primarily an identity for the authentication/account layer.
+The User ID is the canonical identifier for the platform user.
 
-It should not automatically be exposed as the public user identifier used throughout the platform.
+Other services should reference users using this identifier.
 
-### `email`
+For example:
 
-The email belongs to `Account` rather than `User`.
+```text
+Social
+    Post.author_id → User.id
+```
 
-The email is primarily part of the authentication/account layer rather than the user's public platform profile.
+The User ID is the identity that crosses service boundaries.
 
-It is therefore unique within the account system.
+There is no separate Account ID in the current model.
 
-### `password_hash`
+---
+
+## `email`
+
+The email is part of the User because the current product does not require a separate Account entity.
+
+It serves as the user's authentication/contact email and should be unique.
+
+Other services should not need access to the email simply because they reference a User.
+
+---
+
+## `password_hash`
 
 Only the password hash is stored.
 
@@ -142,9 +166,11 @@ Plaintext passwords must never be persisted.
 
 The exact hashing algorithm and authentication implementation are infrastructure/security decisions rather than part of the service boundary definition.
 
-### `status`
+---
 
-Represents the lifecycle state of an account.
+## `status`
+
+Represents the lifecycle state of the user's account.
 
 Possible values may include:
 
@@ -158,76 +184,13 @@ The exact enum can evolve with the authentication requirements.
 
 ---
 
-# User
-
-`User` represents the platform identity and public-facing identity of an account.
-
-It answers the question:
-
-> **Who is this person on the platform?**
-
-A User is associated with exactly one Account.
-
-## Attributes
-
-| Attribute                 | Description                                           | Decision                   |
-| ------------------------- | ----------------------------------------------------- | -------------------------- |
-| `id`                      | Unique platform user identifier                       | UUID                       |
-| `account_id`              | Associated authentication account                     | References Account         |
-| `username`                | Unique platform username                              | Unique                     |
-| `user_type`               | Type of platform user                                 | Food Lover / Food Business |
-| `role`                    | Authorization role                                    | Separate from user type    |
-| `bio`                     | User's profile description                            | Optional                   |
-| `avatar_url`              | Reference to profile avatar                           | Optional                   |
-| `preferred_cuisines`      | Cuisines the user prefers                             | Optional, multiple values                   |
-| `preferred_price_range`   | User's preferred restaurant price range               | Optional|
-| `languages`               | Languages the user speaks or prefers for interactions | Multiple values|
-| `follower_count`          | Cached number of followers                            | Derived data               |
-| `created_at`              | User creation timestamp                               | Required                   |
-| `updated_at`              | Last profile modification timestamp                   | Required                   |
-
----
-
-## `id`
-
-The User ID is the primary identifier for the platform user.
-
-Other services should generally reference users using this identifier.
-
-For example:
-
-```text
-Social
-    Post.author_id → User.id
-```
-
-The User ID is therefore the identity that crosses service boundaries when another service needs to reference a user.
-
----
-
-## `account_id`
-
-Links the platform user to its authentication account.
-
-The relationship is:
-
-```text
-Account 1 ─── 1 User
-```
-
-This allows authentication concerns to remain separate from platform profile concerns.
-
-Other services should not need access to authentication credentials simply because they reference a User.
-
----
-
 ## `username`
 
 The username identifies the user within the platform.
 
 It is unique and is part of the user's public identity.
 
-Unlike the email address, the username is considered part of the User rather than the Account.
+Unlike the email, the username is intended to be publicly visible.
 
 ---
 
@@ -482,48 +445,45 @@ A corresponding `following_count` may be introduced later if needed.
 
 ---
 
-# Account and User Separation
+# Unified Account and User Model
 
-The separation between `Account` and `User` is intentional.
+The current product model uses a single `User` entity for both authentication and platform identity.
 
 ```text
-┌──────────────────────┐
-│       Account        │
-├──────────────────────┤
-│ Authentication       │
-│ Credentials          │
-│ Email                │
-│ Account Status       │
-└──────────┬───────────┘
-           │
-           │ 1 : 1
-           │
-┌──────────▼───────────┐
-│        User          │
-├──────────────────────┤
-│ Platform Identity    │
-│ Profile              │
-│ User Type            │
-│ Role                 │
-│ Following             │
-└──────────────────────┘
+┌──────────────────────────────┐
+│             User             │
+├──────────────────────────────┤
+│ Authentication               │
+│ email                        │
+│ password_hash                │
+│ status                       │
+├──────────────────────────────┤
+│ Platform Identity            │
+│ username                     │
+│ user_type                    │
+│ role                         │
+├──────────────────────────────┤
+│ Profile & Preferences        │
+│ bio                          │
+│ avatar_url                   │
+│ preferred_cuisines           │
+│ preferred_price_range        │
+│ languages                    │
+└──────────────────────────────┘
 ```
 
-This prevents authentication concerns from becoming tightly coupled to the public user model.
+This is intentional because the current product guarantees:
 
-It also leaves room for authentication to evolve independently.
+```text
+1 User = 1 Account
+1 Account = 1 User
+```
 
-For example, authentication may later support:
+There is therefore no meaningful independent relationship or lifecycle that requires two separate entities.
 
-* password authentication
-* OAuth providers
-* email verification
-* password reset
-* sessions
-* refresh tokens
-* multi-factor authentication
+Authentication concerns remain logically distinct from profile concerns even though they are stored on the same entity. Authentication code, credentials, and security logic can still be isolated at the implementation level without introducing a separate `Account` table.
 
-without requiring all of these concerns to become properties of `User`.
+If the product later introduces requirements that break the strict one-to-one assumption—such as multiple login identities per user or account switching—the authentication model can be split at that point.
 
 ---
 
@@ -532,7 +492,6 @@ without requiring all of these concerns to become properties of `User`.
 The Users & Identity service is the source of truth for:
 
 ```text
-Account
 User
 Follow
 ```
@@ -615,9 +574,10 @@ The following decisions define the current Users & Identity boundary:
 
 | Decision                                     | Rationale                                                           |
 | -------------------------------------------- | ------------------------------------------------------------------- |
-| Account and User are separate                | Separates authentication from platform identity                     |
-| Email belongs to Account                     | Email is primarily an account/authentication concern                |
-| User has a separate UUID                     | Provides a stable platform identity for other services              |
+| Account and User are unified                  | The current product guarantees a strict one-to-one relationship, so a separate entity adds no useful modeling value |
+| Authentication fields live on User            | Keeps the model simple while authentication logic remains conceptually distinct |
+| User has a single UUID                         | Provides one stable identity for authentication and cross-service references |
+| Email belongs to User                          | There is no separate Account entity in the current model |
 | Food Lover / Food Business are user types    | Represents the two primary platform account types                   |
 | Admin is a role, not a user type             | Administrative privileges are authorization concerns                |
 | Following belongs to Users & Identity        | Following is part of the user's social graph                        |
@@ -625,7 +585,7 @@ The following decisions define the current Users & Identity boundary:
 | Self-following is forbidden                  | Prevents invalid relationships                                      |
 | Duplicate follows are forbidden              | One directed relationship per user pair                             |
 | Follower count is derived                    | `Follow` remains the source of truth                                |
-| Other services reference Users, not Accounts | Keeps authentication details isolated                               |
+| Other services reference Users | Keeps authentication details isolated                               |
 | No direct cross-service DB access            | Preserves service ownership                                         |
 | User preferences belong to Users & Identity  | They describe the user's profile and Preferences                    |
 | Preferred cuisines are multi-valued          | Users can be interested in multiple cuisines                        |
