@@ -1,3 +1,4 @@
+import os
 """
 Django settings for user_management project.
 
@@ -84,11 +85,11 @@ WSGI_APPLICATION = 'user_management.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'users',
-        'USER': 'x3m',
-        'PASSWORD': '',
-        'HOST': '',
-        'PORT': '',
+        'NAME': 'users_db',
+        'USER': 'user_management',
+        'PASSWORD': os.environ.get('USER_MANAGEMENT_PASSWORD'),
+        'HOST': os.environ.get('DB_HOST', 'localhost'),
+        'PORT': os.environ.get('DB_PORT', '5432'),
     }
 }
 
