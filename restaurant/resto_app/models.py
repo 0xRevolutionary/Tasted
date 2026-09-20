@@ -4,8 +4,8 @@ import uuid
 
 # Create your models here.
 class Restaurant(models.Model):
-    id=models.UUIDField(primary_key=True,default=uuid.uuid4)
-    business_user_id = models.UUIDField()
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4, editable=False)
+    business_user_id = models.UUIDField(unique=True, editable=False)
     name = models.CharField(max_length=200);
     slug = models.CharField(max_length=200);
     description=models.TextField();
@@ -29,8 +29,8 @@ class Restaurant(models.Model):
         print(self.name,f" with id: {self.business_user_id}")
 
 class MenuItems(models.Model):
-    id=models.UUIDField(primary_key=True,default=uuid.uuid4)
-    restaurant_id=models.UUIDField();
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4, editable=False)
+    restaurant_id=models.UUIDField(unique=True, editable=False);
     name=models.CharField(max_length=200);
     description=models.CharField(max_length=200);
     price=models.DecimalField(max_digits=10, decimal_places=4) #check the params assigned values;
@@ -44,9 +44,9 @@ class MenuItems(models.Model):
         print(f"this resto : {self.name}");
 
 class OrderRequest(models.Model):
-    id=models.UUIDField(primary_key=True,default=uuid.uuid4)
-    user_id=models.UUIDField()
-    menu_item_id=models.UUIDField();
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4, editable=False)
+    user_id=models.UUIDField(unique=True, editable=False)
+    menu_item_id=models.UUIDField(unique=True, editable=False);
     status=models.CharField(max_length=10); # we need to check order state
     created_at=models.DateTimeField()
     updated_at=models.DateTimeField()

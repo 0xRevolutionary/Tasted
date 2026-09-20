@@ -14,7 +14,7 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" <<-EOSQL
 
     CREATE DATABASE resto_db;
 
-    CREATE USER resto_manager WITH PASSWORD '${RESTO_MANAGER_PASSWORD}';
+    CREATE USER resto_manager WITH PASSWORD '${RESTO_MANAGEMENT_PASSWORD}';
 
     GRANT ALL PRIVILEGES ON DATABASE resto_db TO resto_manager;
 
