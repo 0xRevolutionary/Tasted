@@ -5,7 +5,7 @@ import uuid
 # Create your models here.
 class Restaurant(models.Model):
     id=models.UUIDField(primary_key=True,default=uuid.uuid4, editable=False)
-    business_user_id = models.UUIDField(unique=True, editable=False)
+    business_user_id = models.UUIDField(unique=True, editable=False) # to add a check in views about multiple resto of the same user
     name = models.CharField(max_length=200);
     slug = models.CharField(max_length=200);
     description=models.TextField();
