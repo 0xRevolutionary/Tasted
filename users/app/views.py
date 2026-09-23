@@ -12,12 +12,14 @@ from django.contrib.auth import authenticate
 class RegisterUser(APIView):
     permission_classes = [AllowAny]
     def post(self, request):
-        username = request.data.get('username').lower()
-        email = request.data.get('email').lower()
+        username = request.data.get('username')
+        email = request.data.get('email')
         password = request.data.get('password')
         #check if i must add role too
         if not username or not email or not password:
             return Response({'err':"missing one or more required fields"}, status=400)
+        username = username.lower()
+        email = email.lower()
         if User.objects.filter(username=username).exists():
             return Response({'err':"username already exists"}, status=409)
         if User.objects.filter(email=email).exists():
@@ -29,10 +31,11 @@ class RegisterUser(APIView):
 class LoginUser(APIView):
     permission_classes = [AllowAny]
     def post(self, request):
-        username = request.data.get('username').lower()
+        username = request.data.get('username')
         password = request.data.get('password')
         if not username or not password:
             return Response({'err':"missing one or more required fields"}, status=400)
+        username = username.lower()
         user = authenticate(username=username, password=password)
         if user is None:
             return Response({'err':"invalid credentials"}, status=401)
