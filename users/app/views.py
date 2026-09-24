@@ -53,7 +53,7 @@ class UpdateUser(APIView):
         #add avatar later
         #check if i must add role too
         user = request.user
-        if username:
+        if username and username != user.username:
             username = username.lower()
             if User.objects.filter(username=username).exists():
                 return Response({'err':'username already exists'}, status=409)
@@ -64,7 +64,7 @@ class UpdateUser(APIView):
                 return Response({'err':"email already exists"}, status=409)
             user.email = email
         if bio:
-            if bio.length() > 500:
+            if len(bio) > 500:
                 return Response({'err':'bio size too big'}, status=409)
             user.bio = bio
         if languages:
