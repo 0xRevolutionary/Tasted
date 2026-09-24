@@ -24,6 +24,10 @@ class Restaurant(models.Model):
     created_at=models.DateTimeField()
     updated_at=models.DateTimeField()
     #cuisine  //to check
+    class Meta:
+    	constraints= [
+		models.UniqueConstraint(fields=["business_user_id"],name="unique");
+	]
 
     def __str__(self):
         print(self.name,f" with id: {self.business_user_id}")
