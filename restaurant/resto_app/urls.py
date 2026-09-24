@@ -1,6 +1,6 @@
 from django.urls import path
-from . import views
+from .views import createResto
 
 urlpatterns = [
-        path('home', views.home),
+        path('home', createResto.as_view(), name='resto-create'),
 ]
