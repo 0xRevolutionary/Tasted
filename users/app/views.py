@@ -1,11 +1,13 @@
 from django.shortcuts import render
 from django.http import HttpResponse
 from .models import User
+from .models import Follow
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import authenticate
+from django.db.models import F
 
 # Create your views here.
 
@@ -102,4 +104,33 @@ class GetUserById(APIView):
                          'language':user.language, 'cuisine':user.cuisine,
                          }) #add avatar later
 
+class FollowUser(APIView):
+    def post(self, request):
+        followed_id = request.data.get('followed_id')
+        if not followed_id:
+            return Response({'err':"missing followed"}, status=400)
+        if str(followed_id) == str(request.user.id):
+            return Response({'err':"can't follow urself"}, status=400)
+        followed = Follow.objects.filter(following_id=followed_id)
+        follow = Follow.objects.filter(follower_id=request.user.id)
+        follow = follow.filter(following_id=followed_id)
+        if not follow:
+            follow = Follow(follower_id = request.user.id, following_id = followed_id)
+            follow.save()
+            User.objects.filter(pk=followed_id).update(follower_count=F('follower_count') + 1)
+            return Response({'status': 'followed successfully',})
+        return Response({'err':"already follows that user"}, status=400)
 
+class UnfollowUser(APIView):
+    def post(self, request):
+        followed_id = request.data.get('followed_id')
+        if not followed_id:
+            return Response({'err':"missing followed"}, status=400)
+        followed = Follow.objects.filter(following_id=followed_id)
+        follow = Follow.objects.filter(follower_id=request.user.id)
+        follow = follow.filter(following_id=followed_id)
+        if follow:
+            follow.delete()
+            User.objects.filter(pk=followed_id).update(follower_count=F('follower_count') - 1)
+            return Response({'status': 'unfollowed successfully',})
+        return Response({'err':"doesn't follow that user"}, status=400)
