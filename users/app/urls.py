@@ -9,4 +9,6 @@ urlpatterns = [
         path('api/token_refresh', TokenRefreshView.as_view(), name='token_refresh'),
         path('api/changeUserPass', views.ChangeUserPass.as_view(), name='changeUserPass'),
         path('api/getUserById', views.GetUserById.as_view(), name='GetUserById'),
+        path('api/follow', views.FollowUser.as_view(), name='Follow'),
+        path('api/unfollow', views.UnfollowUser.as_view(), name='Unfollow'),
 ]
