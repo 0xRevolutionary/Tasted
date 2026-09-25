@@ -13,6 +13,8 @@ services:
         condition: service_healthy
   resto_management:
     build: ./restaurant
+    volumes:
+      - resto:/app
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       RESTO_MANAGEMENT_PASSWORD: ${RESTO_MANAGEMENT_PASSWORD}
@@ -43,3 +45,9 @@ services:
 
 volumes:
   postgres_data:
+  resto:
+    driver: local
+    driver_opts:
+      o: bind
+      type: none
+      device: /home/aamraouy/transcendence/restaurant
