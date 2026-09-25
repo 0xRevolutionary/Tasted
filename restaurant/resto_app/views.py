@@ -22,12 +22,12 @@ class createResto(APIView):
 		phone = request.data.get('phone')
 		email = request.data.get('email')
 		opening_hours = request.data.get('opening_hours')
-		if not name or not email or not city or not opening_hours:
+		if not name and not email and not city and not opening_hours:
 			error = {'error':'empty field not allowed'}
 			return Response(error,400)
 
 		restaurant=Restaurant.objects.create(
-						name=name, slug=slug
+						name=name, slug=slug,
 						description=description,
 						address=address,
 						city=city,
