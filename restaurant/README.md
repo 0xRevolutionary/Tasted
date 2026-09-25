@@ -14,3 +14,6 @@ plus this guide:
 
 serialization system:
 [https://deepwiki.com/encode/django-rest-framework/2-serialization-system][ drf_serialization]
+
+underTheHood of startserver:
+[https://medium.com/@harishraghavmr/behind-the-scenes-of-django-from-startup-to-serving-your-first-request-9d64eed1dfdb][ link]
