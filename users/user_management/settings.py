@@ -26,9 +26,15 @@ SECRET_KEY = 'django-insecure-p-)f@42@_j9-sid5#m*wsz_fl@)o85+zeq7=1hwv^yb0dmnv)d
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+#ALLOWED_HOSTS = [
+#        'localhost',
+#        '127.0.0.1',
+#        'user_management',
+#        'user_management:8000',
+#]
 
-
+ALLOWED_HOSTS = ['*']
+INTERNAL_API_KEY = os.environ.get('INTERNAL_API_KEY')
 # Application definition
 
 INSTALLED_APPS = [
@@ -92,27 +98,27 @@ WSGI_APPLICATION = 'user_management.wsgi.application'
 #    }
 #}
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'users_db',
-        'USER': 'user_management',
-        'PASSWORD': os.environ.get('USER_MANAGEMENT_PASSWORD'),
-        'HOST': os.environ.get('DB_HOST', 'localhost'),
-        'PORT': os.environ.get('DB_PORT', '5432'),
-    }
-}
-
 #DATABASES = {
 #    'default': {
 #        'ENGINE': 'django.db.backends.postgresql',
-#        'NAME': 'users',
-#        'USER': 'x3m',
-#        'PASSWORD': '',
-#        'HOST': '',
-#        'PORT': '',
+#        'NAME': 'users_db',
+#        'USER': 'user_management',
+#        'PASSWORD': os.environ.get('USER_MANAGEMENT_PASSWORD'),
+#        'HOST': os.environ.get('DB_HOST', 'localhost'),
+#        'PORT': os.environ.get('DB_PORT', '5432'),
 #    }
 #}
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'users',
+        'USER': 'x3m',
+        'PASSWORD': '',
+        'HOST': '',
+        'PORT': '',
+    }
+}
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 

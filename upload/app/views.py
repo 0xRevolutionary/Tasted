@@ -4,10 +4,12 @@ from .models import Avatar
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
 from .serializers import AvatarSerializer
+import requests
+import os
 
 # Create your views here.
 
-class GetAvatar(APIView):
+class SetAvatar(APIView):
     parser_classes = [MultiPartParser, FormParser]
     def post(self, request):
             user_id = request.data.get('user_id')
@@ -16,6 +18,10 @@ class GetAvatar(APIView):
             serializer  = AvatarSerializer(instance, data=request.data, partial=True)
             
             if serializer.is_valid():
+                instance.refresh_from_db()
                 serializer.save()
-                return Response({'url': request.build_absolute_uri(instance.avatar_pic.url)})
+                response = requests.put('http://userManagement:8000/internal/updateAvatar',
+                                          json={'id': user_id, 'avatar_url': request.build_absolute_uri(instance.avatar_pic.url)},
+                headers={'X-Internal-Api-Key': os.environ.get('INTERNAL_API_KEY')})
+                return Response({'status': 'avatar updated successfully'})
             return Response(serializer.errors, status=400)
