@@ -1,16 +1,23 @@
 services:
-  user_management:
+  userManagement:
     build: ./users
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       USER_MANAGEMENT_PASSWORD: ${USER_MANAGEMENT_PASSWORD}
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
     ports:
       - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
+
+  upload:
+    build: ./upload
+    environment:
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+
   resto_management:
     build: ./restaurant
     volumes:

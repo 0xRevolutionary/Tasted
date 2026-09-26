@@ -8,6 +8,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import authenticate
 from django.db.models import F
+from .permissions import IsInternalService
 
 # Create your views here.
 
@@ -134,3 +135,12 @@ class UnfollowUser(APIView):
             User.objects.filter(pk=followed_id).update(follower_count=F('follower_count') - 1)
             return Response({'status': 'unfollowed successfully',})
         return Response({'err':"doesn't follow that user"}, status=400)
+
+class UpdateAvatar(APIView):
+    permission_classes = [IsInternalService]
+
+    def put(self, request):
+        user = User.objects.get(id=request.data.get('id'))
+        user.avatar_url = request.data.get('avatar_url')
+        user.save()
+        return Response({'status': 'updated'})
