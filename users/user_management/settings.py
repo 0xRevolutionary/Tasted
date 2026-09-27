@@ -26,6 +26,10 @@ SECRET_KEY = '***REMOVED***'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
+SIMPLE_JWT = {
+    "SIGNING_KEY": os.environ.get("JWT_SECRET_KEY"),
+}
+
 #ALLOWED_HOSTS = [
 #        'localhost',
 #        '127.0.0.1',
