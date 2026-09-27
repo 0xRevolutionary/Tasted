@@ -1,5 +1,8 @@
-from rest_framework import serialisers
+from rest_framework import serializers
+from .models import Restaurant
 
-def check_authenticated_user(f):
-	def wrap():
+class serialize_resto_user(serializers.ModelSerializer):
+	class Meta:
+		model = Restaurant
+		fields = ["name","address","city","email","opening_hours"]
 		

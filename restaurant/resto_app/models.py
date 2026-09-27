@@ -37,8 +37,8 @@ class MenuItems(models.Model):
     category=models.CharField(max_length=300,null=True)
     photo_url=models.CharField(max_length=200,null=True)
     available=models.BooleanField(null=True);
-    created_at=models.DateTimeField(null=True)
-    updated_at=models.DateTimeField(null=True)
+    created_at=models.DateTimeField()
+    updated_at=models.DateTimeField()
 
     def __str__(self):
         print(f"this resto : {self.name}");
@@ -48,5 +48,5 @@ class OrderRequest(models.Model):
     user_id=models.UUIDField(unique=True, editable=False,null=True)
     menu_item_id=models.UUIDField(unique=True, editable=False,null=True);
     status=models.CharField(max_length=10,null=True); # we need to check order state
-    created_at=models.DateTimeField(null=True)
-    updated_at=models.DateTimeField(null=True)
+    created_at=models.DateTimeField()
+    updated_at=models.DateTimeField()
