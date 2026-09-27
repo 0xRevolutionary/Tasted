@@ -8,12 +8,19 @@ from .models import *
 # Create your views here.
 class createResto(APIView):
 	#check auth
+#	@auth_user
 	def post(self, request):#don't foget to modify in models null=true to false
 		name = request.data.get('name');
+		if not name:
+			return Response({'error':'name is required'},400)
 		slug = request.data.get('slug');
 		description = request.data.get('description');
 		address = request.data.get('address');
+		if not address:
+			return Response({'error':'address is required'},400)
 		city = request.data.get('city');
+		if not city:
+			return Response({'error':'city is required'},400)
 		country= request.data.get('country')
 		latitude = request.data.get('latitude')
 		longitude = request.data.get('longitude')
@@ -21,13 +28,15 @@ class createResto(APIView):
 		price_range  = request.data.get('price_range')
 		phone = request.data.get('phone')
 		email = request.data.get('email')
+		if not email:
+			return Response({'error':'email is required'},400)
 		opening_hours = request.data.get('opening_hours')
-		if not name and not email and not city and not opening_hours:
-			error = {'error':'empty field not allowed'}
-			return Response(error,400)
+		if not opening_hours:
+			return Response({'error':'opening-hours is required'},400)
 
 		restaurant=Restaurant.objects.create(
-						name=name, slug=slug,
+						name=name,
+						slug=slug,
 						description=description,
 						address=address,
 						city=city,
@@ -60,7 +69,7 @@ class createResto(APIView):
 
 class createMenu(APIView):
 	def post(self, request):
-		name =request.data.get('menu')
+		name =request.data.get('menu-name')
 		description= request.data.get('description')
 		price = request.data.get('price')
 		category= request.data.get('category')
@@ -79,3 +88,6 @@ class createMenu(APIView):
 		'category': menuItem.category}
 		)
 
+class createOrder(APIView):
+	def post(self, request):
+		name=request.data.get('order-name');	
