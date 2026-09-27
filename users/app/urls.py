@@ -11,4 +11,5 @@ urlpatterns = [
         path('api/getUserById', views.GetUserById.as_view(), name='GetUserById'),
         path('api/follow', views.FollowUser.as_view(), name='Follow'),
         path('api/unfollow', views.UnfollowUser.as_view(), name='Unfollow'),
+        path('internal/updateAvatar', views.UpdateAvatar.as_view(), name='update_avatar'),
 ]

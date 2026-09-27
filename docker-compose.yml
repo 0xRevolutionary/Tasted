@@ -1,16 +1,29 @@
 services:
-  user_management:
+  user-management:
     build: ./users
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       USER_MANAGEMENT_PASSWORD: ${USER_MANAGEMENT_PASSWORD}
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
     ports:
       - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
+
+  upload:
+    build: ./upload
+    volumes:
+      - media_data:/media/avatar_pic
+    ports:
+      - "8888:8888"
+    environment:
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+
   resto_management:
     build: ./restaurant
     volumes:
@@ -20,6 +33,7 @@ services:
       RESTO_MANAGEMENT_PASSWORD: ${RESTO_MANAGEMENT_PASSWORD}
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
     ports:
       - "9000:9000"
     depends_on:
@@ -45,9 +59,11 @@ services:
 
 volumes:
   postgres_data:
+  media_data:
   resto:
     driver: local
     driver_opts:
       o: bind
       type: none
-      device: /home/linus/transcendance/ft_trans/restaurant
+      #device: /home/linus/transcendance/ft_trans/restaurant
+      device: /tmp/transcendance/ft_trans/restaurant
