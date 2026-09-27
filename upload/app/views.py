@@ -6,14 +6,18 @@ from rest_framework.response import Response
 from .serializers import AvatarSerializer
 import requests
 import os
+from .authentication import TokenOnlyAuthentication
 
 # Create your views here.
 
 class SetAvatar(APIView):
+    authentication_classes = [TokenOnlyAuthentication]
     parser_classes = [MultiPartParser, FormParser]
     def post(self, request):
             user_id = request.data.get('user_id')
             
+            if request.user.id != user_id:
+                return Response({'err': 'unauthorized'}, status=401)
             instance, _ = Avatar.objects.get_or_create(user_id=user_id)
             serializer  = AvatarSerializer(instance, data=request.data, partial=True)
             
@@ -23,5 +27,7 @@ class SetAvatar(APIView):
                 response = requests.put('http://user-management:8000/internal/updateAvatar',
                                           json={'id': user_id, 'avatar_url': request.build_absolute_uri(instance.avatar_pic.url)},
                 headers={'X-Internal-Api-Key': os.environ.get('INTERNAL_API_KEY')})
+                if response.status_code != 200:
+                    return Response({'err': 'failed to update user service'}, status=502)
                 return Response({'status': 'avatar updated successfully'})
             return Response(serializer.errors, status=400)
