@@ -26,9 +26,19 @@ SECRET_KEY = '***REMOVED***'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+SIMPLE_JWT = {
+    "SIGNING_KEY": os.environ.get("JWT_SECRET_KEY"),
+}
 
+#ALLOWED_HOSTS = [
+#        'localhost',
+#        '127.0.0.1',
+#        'user_management',
+#        'user_management:8000',
+#]
 
+ALLOWED_HOSTS = ['*']
+INTERNAL_API_KEY = os.environ.get('INTERNAL_API_KEY')
 # Application definition
 
 INSTALLED_APPS = [
