@@ -132,3 +132,25 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+SIMPLE_JWT = {
+    "SIGNING_KEY": os.environ.get("JWT_SECRET_KEY"),
+}
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'posts.authentication.TokenOnlyAuthentication',
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    ),
+}
+
+# ALLOWED_MEDIA_HOSTS = [
+#     host.strip()
+#     for host in os.environ.get(
+#         "ALLOWED_MEDIA_HOSTS",
+#         ""
+#     ).split(",")
+#     if host.strip()
+# ]

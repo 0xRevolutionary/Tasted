@@ -29,6 +29,7 @@ services:
     build: ./social
     environment:
       SOCIAL_MANAGEMENT_PASSWORD: ${SOCIAL_MANAGEMENT_PASSWORD}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
     ports:
