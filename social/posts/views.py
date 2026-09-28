@@ -26,11 +26,7 @@ class CommentViewSet(viewsets.ModelViewSet):
     serializer_class = CommentSerializer
 
     def perform_create(self, serializer):
-        try:
-            serializer.save(user_id=self.request.user.id)
-        except IntegrityError:
-            raise ValidationError({"detail": "You already liked this post"})
-    
+        serializer.save(user_id=self.request.user.id)
     def get_queryset(self):
         queryset = Comment.objects.all()
         post_id = self.request.query_params.get('post')
@@ -50,7 +46,10 @@ class LikeViewSet(
     serializer_class = LikeSerializer
 
     def perform_create(self, serializer):
-        serializer.save(user_id=self.request.user.id)
+        try:
+            serializer.save(user_id=self.request.user.id)
+        except IntegrityError:
+            raise ValidationError({"detail": "You already liked this post"})
 
     def get_queryset(self):
         queryset = Like.objects.all()
