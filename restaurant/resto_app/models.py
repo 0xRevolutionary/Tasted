@@ -7,7 +7,7 @@ class Restaurant(models.Model):
     id=models.UUIDField(primary_key=True,default=uuid.uuid4, editable=False)
     business_user_id = models.UUIDField(unique=True, editable=False, null=True) # to add a check in views about multiple resto of the same user
     name = models.CharField(max_length=200);
-    slug = models.CharField(max_length=200);
+    slug = models.CharField(max_length=200, null=True);
     description=models.TextField(null=True);
     address=models.CharField(max_length=200,null=True)
     city=models.CharField(max_length=200,null=True)
@@ -21,8 +21,8 @@ class Restaurant(models.Model):
     logo_url=models.ImageField(upload_to = "logo/",null=True)
     current_status=models.CharField(max_length=100,null=True)
     opening_hours=models.DurationField(null=True)
-    created_at=models.DateTimeField()
-    updated_at=models.DateTimeField()
+    created_at=models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now_add=True)
     #cuisine  //to check
 
     def __str__(self):
@@ -37,8 +37,8 @@ class MenuItems(models.Model):
     category=models.CharField(max_length=300,null=True)
     photo_url=models.CharField(max_length=200,null=True)
     available=models.BooleanField(null=True);
-    created_at=models.DateTimeField()
-    updated_at=models.DateTimeField()
+    created_at=models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         print(f"this resto : {self.name}");
@@ -48,5 +48,5 @@ class OrderRequest(models.Model):
     user_id=models.UUIDField(unique=True, editable=False,null=True)
     menu_item_id=models.UUIDField(unique=True, editable=False,null=True);
     status=models.CharField(max_length=10,null=True); # we need to check order state
-    created_at=models.DateTimeField()
-    updated_at=models.DateTimeField()
+    created_at=models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now_add=True)

@@ -2,7 +2,7 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.exceptions import InvalidToken
 from rest_framework.authentication import BaseAuthentication
 
-class TokenAuthentication:
+class TokenAuthentication(BaseAuthentication):
 	def authenticate(self, request):
 		jwt_auth= JWTAuthentication()
 		header = jwt_auth.get_header(request)

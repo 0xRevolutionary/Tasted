@@ -1,4 +1,3 @@
-
 from django.http import HttpResponse
 from rest_framework import status
 from rest_framework.response import Response
@@ -16,12 +15,12 @@ class createResto(APIView):
 		#user_id = request.data.get('userId')
 #		if not request.user.id:
 #			return Response({'error':'Unauthorized access'}, status=401)
-		resto_instance = Restaurant.objects.create(business_user_id=request.user.id)
+		resto_instance, _ = Restaurant.objects.get_or_create(business_user_id=request.user.id)
 		serializer = serialize_resto_user(resto_instance, data=request.data,partial=True)
 		if serializer.is_valid():
 			serializer.save()
-		else:
-			return Response({'error':'creds not valid'}, status=400)
+#		else:
+#			return Response({'error':'creds not valid'}, status=400)
 #		name = request.data.get('name');
 #		if not name:
 #			return Response({'error':'name is required'},400)
