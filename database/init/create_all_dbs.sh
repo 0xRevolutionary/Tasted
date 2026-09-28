@@ -21,4 +21,14 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" <<-EOSQL
     \c resto_db
 
     GRANT ALL ON SCHEMA public TO resto_manager;
+
+    CREATE DATABASE social_db;
+
+    CREATE USER social_manager WITH PASSWORD '${SOCIAL_MANAGEMENT_PASSWORD}';
+
+    GRANT ALL PRIVILEGES ON DATABASE social_db TO social_manager;
+
+    \c social_db
+
+    GRANT ALL ON SCHEMA public TO social_manager;
 EOSQL

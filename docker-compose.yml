@@ -39,6 +39,18 @@ services:
     depends_on:
       db:
         condition: service_healthy
+  social_service:
+    build: ./social
+    environment:
+      SOCIAL_MANAGEMENT_PASSWORD: ${SOCIAL_MANAGEMENT_PASSWORD}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+    ports:
+      - "10000:10000"
+    depends_on:
+      db:
+        condition: service_healthy
   db:
     build: ./database
     volumes:
@@ -48,6 +60,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       USER_MANAGEMENT_PASSWORD: ${USER_MANAGEMENT_PASSWORD}
       RESTO_MANAGEMENT_PASSWORD: ${RESTO_MANAGEMENT_PASSWORD}
+      SOCIAL_MANAGEMENT_PASSWORD: ${SOCIAL_MANAGEMENT_PASSWORD}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
       interval: 10s
