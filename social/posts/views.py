@@ -8,13 +8,14 @@ from rest_framework import mixins, viewsets
 from .models import Post, Like, Comment
 from .serializers import PostSerializer, LikeSerializer, CommentSerializer
 from .permissions import IsOwnerOrReadOnly
-
+from .pagination import PostPagination
 
 
 class PostViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated, IsOwnerOrReadOnly]
-    queryset = Post.objects.all()
+    queryset = Post.objects.all("-created_at")
     serializer_class = PostSerializer
+    pagination_class = PostPagination
 
     def perform_create(self, serializer):
         serializer.save(user_id=self.request.user.id)
