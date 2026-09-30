@@ -8,57 +8,22 @@ from .serializer import *
 
 # Create your views here.
 class createResto(APIView):
-	#check auth
-#	@auth_user
 	authentication_classes = [TokenAuthentication]
-	def post(self, request):#don't foget to modify in models null=true to false
-		#user_id = request.data.get('userId')
-#		if not request.user.id:
-#			return Response({'error':'Unauthorized access'}, status=401)
-		resto_instance, _ = Restaurant.objects.get_or_create(business_user_id=request.user.id)
+	def post(self, request):
+		if Restaurant.objects.filter(business_user_id=request.user.id).exists():
+			return Response({'error':'restaurant already exists'}, status=400)
+		resto_instance = Restaurant.objects.get_or_create(business_user_id=request.user.id)
 		serializer = serialize_resto_user(resto_instance, data=request.data,partial=True)
 		if serializer.is_valid():
 			serializer.save()
-#		else:
-#			return Response({'error':'creds not valid'}, status=400)
-#		name = request.data.get('name');
-#		if not name:
-#			return Response({'error':'name is required'},400)
 		slug = request.data.get('slug');
 		description = request.data.get('description');
-#		address = request.data.get('address');
-#		if not address:
-#			return Response({'error':'address is required'},400)
-#		city = request.data.get('city');
-#		if not city:
-#			return Response({'error':'city is required'},400)
 		country= request.data.get('country')
 		latitude = request.data.get('latitude')
 		longitude = request.data.get('longitude')
 		timezone = request.data.get('timezone')
 		price_range  = request.data.get('price_range')
 		phone = request.data.get('phone')
-#		email = request.data.get('email')
-#		if not email:
-#			return Response({'error':'email is required'},400)
-#		opening_hours = request.data.get('opening_hours')
-#		if not opening_hours:
-#			return Response({'error':'opening-hours is required'},400)
-
-#		restaurant=Restaurant.objects.create(
-#						name=name,
-#						slug=slug,
-#						description=description,
-#						address=address,
-#						city=city,
-#						country=country,
-#						latitude=latitude,
-#						longitude=longitude,
-#						timezone=timezone,
-#						price_range=price_range,
-#						phone=phone,
-#						email=email,
-#						opening_hours=opening_hours)
 		restaurant=Restaurant.objects.create(
 						slug=slug,
 						description=description,
@@ -68,26 +33,62 @@ class createResto(APIView):
 						timezone=timezone,
 						price_range=price_range,
 						phone=phone,
-						)
-		restaurant.save()
-		resto_id = Restaurant.objects.filter(id)
-		return Response({'resto_id':resto_id},status=200)
-
-	def get(self, request):
-		id=request.query_params.get('resto_id')
-		try:
-			restaurant = Restaurant.objects.filter(id=id)
-		except Restaurant.DoesNotExist:
-			return Response({'error':'resto doesn\'t exist'},status=400);
-		return Response(
-			{
-				'name':restaurant.name,
-				'slug':restaurant.slug,
-				'description':restaurant.description,
-				'address':restaurant.address,
-				'city':restaurant.city
-			}
 		)
+		restaurant.save()
+		resto_id = Restaurant.objects.get(id=restaurant.id)
+		return Response({'resto_id':resto_id.id},status=200)
+
+class GetResto(APIView):
+    def get(self, request, resto_id):
+        if not resto_id:
+            return Response({'error':'invalid resto_id'}, status=400);
+        restaurant = Restaurant.objects.filter(id=resto_id)
+        if not restaurant:
+            return Response({'error':'resto doesn\'t exist'},status=400);
+        serializer_resto = getresto_serializer(restaurant);
+        return Response(
+            serializer_resto.data,status=200
+        )
+class GetAllRestos(APIView):
+    def get(self, request):
+        restos = Restaurant.objects.all().filter(id)
+        if restos:
+            return Response(restos, status=200)
+        else:
+            return Response({'error':'not restaurants'}, status=400)
+class GetRestoOFuser(APIView):
+    def get(self, request):
+        restaurant = Restaurant.objects.get(business_user_id=request.user.id)
+        if not restaurant:
+            return Response({'error':'yu don\'t have a resto'}, status=400)
+        return Response({'resto-id':restaurant.id}, status=200);
+class UpdateResto(APIView):
+    classes_auth = [TokenAuthentication];
+    def patch(self, request, resto_id):
+        if not resto_id:
+            return Response({'error':'invalid resto_id'}, status=400);
+        restaurant = Restaurant.objects.filter(id=resto_id)
+        serializer = serialize_resto_user(restaurant, data=request.data,partial=True)
+       	if serializer.is_valid():
+       	    serializer.save()
+        slug = request.data.get('slug');
+        description = request.data.get('description');
+        country= request.data.get('country')
+        latitude = request.data.get('latitude')
+        longitude = request.data.get('longitude')
+        timezone = request.data.get('timezone')
+        price_range  = request.data.get('price_range')
+        phone = request.data.get('phone')
+        if phone and slug and description and country and latitude and longitude and timezone and price_range:
+            restaurant.slug = slug;
+            restaurant.description = description 
+            restaurant.country = country;
+            restaurant.latitude=latitude;
+            restaurant.longitude=longitude;
+            restaurant.timezone=timezone;
+            restaurant.price_range = price_range
+            restaurant.phone = phone
+
 
 class createMenu(APIView):
 	def post(self, request):
