@@ -4,7 +4,7 @@
 >
 > **Status:** MVP
 >
-> **service:** Restaurant
+> **service:** Discovery
 
 ## Purpose
 
