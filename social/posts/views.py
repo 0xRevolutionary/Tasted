@@ -18,8 +18,9 @@ class PostViewSet(viewsets.ModelViewSet):
     pagination_class = PostPagination
 
     def perform_create(self, serializer):
-        serializer.save(user_id=self.request.user.id)
-
+        if self.request.user.role not in Post.PostType.values:
+            raise ValidationError({"detail": "Invalid PostType"})
+        serializer.save(user_id=self.request.user.id, post_type=self.request.user.role)
 
 class CommentViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated, IsOwnerOrReadOnly]
