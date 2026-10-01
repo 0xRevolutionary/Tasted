@@ -10,6 +10,13 @@ class PostSerializer(serializers.ModelSerializer):
         fields = '__all__'
         read_only_fields = ['id', 'user_id', 'post_type', 'created_at', 'updated_at']
 
+    def validate(self, attrs):
+        role = self.context['request'].user.role
+        if 'rating' in attrs and role == Post.PostType.FOOD_BUSINESS:
+            serializers.ValidationError({"rating": "Restaurants ca't rate themselves"})
+            # still don't know what ot do here mabe raise error
+        return attrs
+
     # def validate_photo_url(self, value):
     #         host = urlparse(value).hostname
     #         if host not in settings.ALLOWED_MEDIA_HOSTS:
