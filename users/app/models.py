@@ -12,7 +12,6 @@ class User(AbstractUser):
     bio = models.CharField(max_length=500)
     avatar_url = models.CharField(max_length=150)
     follower_count = models.IntegerField()
-    # add Cuisine, prefered price range , Language
     cuisine = ArrayField(models.CharField(max_length=50), blank=True, default=list) # check this later
     language = ArrayField(models.CharField(max_length=50), blank=True, default=list) # check this later
     price_range = ArrayField(models.IntegerField(), blank=True, default=list) # check this later
