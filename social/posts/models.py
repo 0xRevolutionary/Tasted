@@ -11,7 +11,10 @@ class Post(models.Model):
     class Meta:
         ordering = ['-created_at']
 
+<<<<<<< HEAD
     # read only
+=======
+>>>>>>> ee9bfdd (Added Filetring in Post endpoint, Models set in Admin Panel with superuser in the entrypoint. (and few adjustements on error handling))
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user_id = models.UUIDField()
     post_type = models.CharField(max_length=20, choices=PostType.choices, default=PostType.FOOD_LOVER) # default type is temporary until we got it from the JWT # keeping it or removing it is a decision for later
