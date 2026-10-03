@@ -8,6 +8,9 @@ class Post(models.Model):
         FOOD_LOVER = "food_lover", "Food Lover"
         FOOD_BUSINESS = "food_business", "Food Business"
 
+    class Meta:
+        ordering = ['-created_at']
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user_id = models.UUIDField()
     post_type = models.CharField(max_length=20, choices=PostType.choices, default=PostType.FOOD_LOVER) # default type is temporary until we got it from the JWT # keeping it or removing it is a decision for later
@@ -20,6 +23,9 @@ class Post(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
 class Comment(models.Model):
+    class Meta:
+        ordering = ['-created_at']
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     post = models.ForeignKey(Post, related_name='comments', on_delete=models.CASCADE)
     user_id = models.UUIDField()
@@ -28,6 +34,9 @@ class Comment(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
 class Like(models.Model):
+    class Meta:
+        ordering = ['-created_at']
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     post = models.ForeignKey(Post, related_name="likes", on_delete=models.CASCADE)
     user_id = models.UUIDField()
