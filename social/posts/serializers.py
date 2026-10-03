@@ -13,13 +13,13 @@ class PostSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         role = self.context['request'].user.role
         if 'rating' in attrs and role == Post.PostType.FOOD_BUSINESS:
-            raise serializers.ValidationError({"rating": "Restaurants ca't rate themselves"})
+            raise serializers.ValidationError({"rating": ["Restaurants can't rate themselves"]})
         return attrs
 
     # def validate_photo_url(self, value):
     #         host = urlparse(value).hostname
     #         if host not in settings.ALLOWED_MEDIA_HOSTS:
-    #             raise serializers.ValidationError("Photo URL must come from the upload service.")
+    #             raise serializers.ValidationError({"Image": ["Photo URL must come from the upload service."]}")
     #         return value
     # # url validor for later when we confirm upload logic
 
@@ -31,7 +31,7 @@ class CommentSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         if self.instance and 'post' in attrs:
-            raise serializers.ValidationError({'post': 'Post cannot be changed after creation.'})
+            raise serializers.ValidationError({'post': ['Post cannot be changed after creation.']})
         return attrs
 
 class LikeSerializer(serializers.ModelSerializer):
@@ -39,4 +39,5 @@ class LikeSerializer(serializers.ModelSerializer):
         model = Like
         fields = '__all__'
         read_only_fields = ['id', 'user_id', 'created_at']
+
 
