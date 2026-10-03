@@ -13,8 +13,7 @@ class PostSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         role = self.context['request'].user.role
         if 'rating' in attrs and role == Post.PostType.FOOD_BUSINESS:
-            serializers.ValidationError({"rating": "Restaurants ca't rate themselves"})
-            # still don't know what ot do here mabe raise error
+            raise serializers.ValidationError({"rating": "Restaurants ca't rate themselves"})
         return attrs
 
     # def validate_photo_url(self, value):
