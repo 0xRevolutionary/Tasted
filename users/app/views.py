@@ -18,17 +18,20 @@ class RegisterUser(APIView):
         username = request.data.get('username')
         email = request.data.get('email')
         password = request.data.get('password')
-        #check if i must add role too
-        if not username or not email or not password:
+        role = request.data.get('role')
+        if not username or not email or not password or not role:
             return Response({'err':"missing one or more required fields"}, status=400)
         username = username.lower()
         email = email.lower()
+        role = role.lower()
         if User.objects.filter(username=username).exists():
             return Response({'err':"username already exists"}, status=409)
         if User.objects.filter(email=email).exists():
             return Response({'err':"email already exists"}, status=409)
-        user = User.objects.create_user(username=username, email=email, password=password, follower_count=0)
+        user = User.objects.create_user(username=username, email=email, password=password, follower_count=0, role=role)
         refresh = RefreshToken.for_user(user)
+        refresh['role'] = user.role
+        refresh.access_token['role'] = user.role
         return Response({'refresh': str(refresh), 'access': str(refresh.access_token),})
 
 class LoginUser(APIView):
@@ -43,6 +46,8 @@ class LoginUser(APIView):
         if user is None:
             return Response({'err':"invalid credentials"}, status=401)
         refresh = RefreshToken.for_user(user)
+        refresh['role'] = user.role
+        refresh.access_token['role'] = user.role
         return Response({'refresh': str(refresh), 'access': str(refresh.access_token),})
 
 class UpdateUser(APIView):
