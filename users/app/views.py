@@ -101,9 +101,18 @@ class GetUserById(APIView):
         if not user:
             return Response({'err':"user does not exist"}, status=400)
         return Response({'username':user.username, 'role':user.role,
-                         'email':user.email, 'bio':user.bio,
+                         'email':user.email, 'bio':user.bio, 'avatar_url':user.avatar_url,
+                         'follower_count':user.follower_count, 'price_range':user.price_range,
                          'language':user.language, 'cuisine':user.cuisine,
-                         }) #add avatar later
+                         })
+
+class GetUsers(APIView):
+    permission_classes = [IsInternalService]
+    def get(self, request):
+        users = User.objects.values('id', 'username', 'email', 'role', 'bio', 'avatar_url', 'language', 'cuisine', 'price_range', 'follower_count')
+        if not users:
+            return Response({'err':"no users found"}, status=400)
+        return Response(list(users))
 
 class FollowUser(APIView):
     def post(self, request):
