@@ -22,7 +22,7 @@ class Restaurant(models.Model):
     current_status=models.CharField(max_length=100,null=True)
     opening_hours=models.DurationField(null=True)
     created_at=models.DateTimeField(auto_now_add=True)
-    updated_at=models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now=True)
     #cuisine  //to check
 
     def __str__(self):
@@ -33,12 +33,12 @@ class MenuItems(models.Model):
     restaurant_id=models.UUIDField(unique=True, editable=False,null=True);
     name=models.CharField(max_length=200,null=True);
     description=models.CharField(max_length=200,null=True);
-    price=models.DecimalField(max_digits=10, decimal_places=4,null=True) #check the params assigned values;
+    price=models.DecimalField(max_digits=10, decimal_places=4,null=True)
     category=models.CharField(max_length=300,null=True)
     photo_url=models.CharField(max_length=200,null=True)
     available=models.BooleanField(null=True);
     created_at=models.DateTimeField(auto_now_add=True)
-    updated_at=models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now=True)
 
     def __str__(self):
         print(f"this resto : {self.name}");
@@ -49,4 +49,4 @@ class OrderRequest(models.Model):
     menu_item_id=models.UUIDField(unique=True, editable=False,null=True);
     status=models.CharField(max_length=10,null=True); # we need to check order state
     created_at=models.DateTimeField(auto_now_add=True)
-    updated_at=models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now=True)
