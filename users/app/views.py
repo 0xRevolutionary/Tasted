@@ -18,17 +18,22 @@ class RegisterUser(APIView):
         username = request.data.get('username')
         email = request.data.get('email')
         password = request.data.get('password')
-        #check if i must add role too
-        if not username or not email or not password:
+        role = request.data.get('role')
+        if not username or not email or not password or not role:
             return Response({'err':"missing one or more required fields"}, status=400)
         username = username.lower()
         email = email.lower()
+        role = role.lower()
         if User.objects.filter(username=username).exists():
             return Response({'err':"username already exists"}, status=409)
         if User.objects.filter(email=email).exists():
             return Response({'err':"email already exists"}, status=409)
-        user = User.objects.create_user(username=username, email=email, password=password, follower_count=0)
+        if (role != "food_lover" and role != "restaurant")
+            return Response({'err':"invalid role"}, status=409)
+        user = User.objects.create_user(username=username, email=email, password=password, follower_count=0, role=role)
         refresh = RefreshToken.for_user(user)
+        refresh['role'] = user.role
+        refresh.access_token['role'] = user.role
         return Response({'refresh': str(refresh), 'access': str(refresh.access_token),})
 
 class LoginUser(APIView):
@@ -43,6 +48,8 @@ class LoginUser(APIView):
         if user is None:
             return Response({'err':"invalid credentials"}, status=401)
         refresh = RefreshToken.for_user(user)
+        refresh['role'] = user.role
+        refresh.access_token['role'] = user.role
         return Response({'refresh': str(refresh), 'access': str(refresh.access_token),})
 
 class UpdateUser(APIView):
@@ -101,9 +108,18 @@ class GetUserById(APIView):
         if not user:
             return Response({'err':"user does not exist"}, status=400)
         return Response({'username':user.username, 'role':user.role,
-                         'email':user.email, 'bio':user.bio,
+                         'email':user.email, 'bio':user.bio, 'avatar_url':user.avatar_url,
+                         'follower_count':user.follower_count, 'price_range':user.price_range,
                          'language':user.language, 'cuisine':user.cuisine,
-                         }) #add avatar later
+                         })
+
+class GetUsers(APIView):
+    permission_classes = [IsInternalService]
+    def get(self, request):
+        users = User.objects.values('id', 'username', 'email', 'role', 'bio', 'avatar_url', 'language', 'cuisine', 'price_range', 'follower_count')
+        if not users:
+            return Response({'err':"no users found"}, status=400)
+        return Response(list(users))
 
 class FollowUser(APIView):
     def post(self, request):
