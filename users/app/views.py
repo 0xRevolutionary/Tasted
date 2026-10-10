@@ -28,7 +28,7 @@ class RegisterUser(APIView):
             return Response({'err':"username already exists"}, status=409)
         if User.objects.filter(email=email).exists():
             return Response({'err':"email already exists"}, status=409)
-        if (role != "food_lover" and role != "restaurant")
+        if role != "food_lover" and role != "restaurant":
             return Response({'err':"invalid role"}, status=409)
         user = User.objects.create_user(username=username, email=email, password=password, follower_count=0, role=role)
         refresh = RefreshToken.for_user(user)
