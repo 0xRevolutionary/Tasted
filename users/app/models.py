@@ -16,6 +16,9 @@ class User(AbstractUser):
     language = ArrayField(models.CharField(max_length=50), blank=True, default=list) # check this later
     price_range = ArrayField(models.IntegerField(), blank=True, default=list) # check this later
 
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = ["username"]
+
 class Follow(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     follower_id = models.UUIDField(default=uuid.uuid4, editable=False)
