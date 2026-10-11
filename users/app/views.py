@@ -9,6 +9,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import authenticate
 from django.db.models import F
 from .permissions import IsInternalService
+from django.core.validators import validate_email
 
 # Create your views here.
 
@@ -23,12 +24,16 @@ class RegisterUser(APIView):
             return Response({'err':"missing one or more required fields"}, status=400)
         username = username.lower()
         email = email.lower()
+        try:
+            validate_email(email)
+        except:
+            return Response({'err':"invalid email"}, status=409)
         role = role.lower()
         if User.objects.filter(username=username).exists():
             return Response({'err':"username already exists"}, status=409)
         if User.objects.filter(email=email).exists():
             return Response({'err':"email already exists"}, status=409)
-        if (role != "food_lover" and role != "restaurant")
+        if role != "food_lover" and role != "restaurant":
             return Response({'err':"invalid role"}, status=409)
         user = User.objects.create_user(username=username, email=email, password=password, follower_count=0, role=role)
         refresh = RefreshToken.for_user(user)
@@ -39,12 +44,12 @@ class RegisterUser(APIView):
 class LoginUser(APIView):
     permission_classes = [AllowAny]
     def post(self, request):
-        username = request.data.get('username')
+        email = request.data.get('email')
         password = request.data.get('password')
-        if not username or not password:
+        if not email or not password:
             return Response({'err':"missing one or more required fields"}, status=400)
-        username = username.lower()
-        user = authenticate(username=username, password=password)
+        email = email.lower()
+        user = authenticate(username=email, password=password)
         if user is None:
             return Response({'err':"invalid credentials"}, status=401)
         refresh = RefreshToken.for_user(user)
