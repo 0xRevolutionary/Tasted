@@ -13,7 +13,7 @@ from .serializer import *
 class createResto(APIView):
 	authentication_classes = [TokenAuthentication]
 	def post(self, request):
-		if request.user.role != "resto":
+		if request.user.role != "restaurant":
 			return Response({'error':'unauthorized to create a resto'}, status=403);
 		if Restaurant.objects.filter(business_user_id=request.user.id).exists():
 			return Response({'error':'restaurant already exists'}, status=400)

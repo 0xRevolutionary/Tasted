@@ -13,8 +13,10 @@ class TokenAuthentication(BaseAuthentication):
 			return None
 		validated_token = jwt_auth.get_validated_token(raw_token)
 		user_id = validated_token.get('user_id')
+		role = validated_token.get('role')
 		class TokenUser:
 			is_authenticated =True
-			def __init__(self, uid):
+			def __init__(self, uid, role=None):
 				self.id = uid
-		return TokenUser(user_id), validated_token
+				self.role=role
+		return TokenUser(user_id,role), validated_token
