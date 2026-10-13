@@ -1,0 +1,13 @@
+/**
+ * Elevation tokens.
+ *
+ * PLACEHOLDER values pending the Figma design system. Depth steps are named so
+ * components ask for intent (sm/md/lg) rather than a specific blur.
+ */
+
+:root {
+  --ds-shadow-sm: 0 1px 2px rgb(26 24 21 / 0.06);
+  --ds-shadow-md: 0 4px 12px rgb(26 24 21 / 0.08);
+  --ds-shadow-lg: 0 12px 32px rgb(26 24 21 / 0.12);
+  --ds-shadow-focus: 0 0 0 3px var(--ds-color-focus-ring);
+}
