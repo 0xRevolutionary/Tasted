@@ -1,0 +1,15 @@
+/** Single source of truth for route paths. Never hardcode a path in a component. */
+export const paths = {
+  home: '/',
+  discover: '/discover',
+  search: '/search',
+  create: '/create',
+  messages: '/messages',
+  notifications: '/notifications',
+  settings: '/settings',
+  post: (postId: string) => `/post/${postId}`,
+  user: (userId: string) => `/user/${userId}`,
+  restaurant: (restaurantId: string) => `/restaurant/${restaurantId}`,
+  login: '/auth/login',
+  register: '/auth/register',
+} as const;

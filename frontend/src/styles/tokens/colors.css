@@ -1,0 +1,97 @@
+/**
+ * Raw design tokens. These are framework-agnostic CSS custom properties and are
+ * the only place raw design values are written.
+ *
+ * Colour values below are PLACEHOLDERS pending the Figma design system
+ * (docs/design/design-system.md:347-363 defines the roles, not the values).
+ * Replace the values here; the Tailwind theme in src/styles/globals/index.css
+ * maps these onto utility names and needs no change.
+ */
+
+:root {
+  /* Brand scales --------------------------------------------------------- */
+  --ds-color-primary-50: #fffaf0;
+  --ds-color-primary-100: #fef1d6;
+  --ds-color-primary-200: #fde3ad;
+  --ds-color-primary-300: #fbd07a;
+  --ds-color-primary-400: #f8b64a;
+  --ds-color-primary-500: #f59e0b;
+  --ds-color-primary-600: #d97706;
+  --ds-color-primary-700: #b45309;
+  --ds-color-primary-800: #92400e;
+  --ds-color-primary-900: #78350f;
+
+  --ds-color-secondary-100: #e9efd8;
+  --ds-color-secondary-200: #d3dfb4;
+  --ds-color-secondary-300: #b6cb88;
+  --ds-color-secondary-400: #97b55f;
+  --ds-color-secondary-500: #7ba044;
+  --ds-color-secondary-600: #5f8033;
+  --ds-color-secondary-700: #4a6527;
+  --ds-color-secondary-800: #3a4f21;
+  --ds-color-secondary-900: #2e3f1c;
+
+  --ds-color-accent-100: #f7d9e6;
+  --ds-color-accent-200: #eeb1cd;
+  --ds-color-accent-300: #e483ae;
+  --ds-color-accent-400: #d95a8e;
+  --ds-color-accent-500: #c13b71;
+  --ds-color-accent-600: #a02c5c;
+  --ds-color-accent-700: #7f244a;
+  --ds-color-accent-800: #5f1d3a;
+  --ds-color-accent-900: #47162c;
+
+  /* Status --------------------------------------------------------------- */
+  --ds-color-success-100: #dcfce7;
+  --ds-color-success-500: #16a34a;
+  --ds-color-success-700: #15803d;
+
+  --ds-color-warning-100: #fef3c7;
+  --ds-color-warning-500: #d97706;
+  --ds-color-warning-700: #b45309;
+
+  --ds-color-danger-100: #fee2e2;
+  --ds-color-danger-500: #dc2626;
+  --ds-color-danger-700: #b91c1c;
+
+  --ds-color-neutral-0: #ffffff;
+  --ds-color-neutral-50: #faf9f7;
+  --ds-color-neutral-100: #f4f2ef;
+  --ds-color-neutral-200: #e7e3dd;
+  --ds-color-neutral-300: #d3cdc4;
+  --ds-color-neutral-400: #a8a096;
+  --ds-color-neutral-500: #7c746a;
+  --ds-color-neutral-600: #5c554c;
+  --ds-color-neutral-700: #443f38;
+  --ds-color-neutral-800: #2b2823;
+  --ds-color-neutral-900: #1a1815;
+
+  /* Semantic roles ------------------------------------------------------- */
+  --ds-color-bg: var(--ds-color-neutral-50);
+  --ds-color-surface: var(--ds-color-neutral-0);
+  --ds-color-surface-muted: var(--ds-color-neutral-100);
+  --ds-color-border: var(--ds-color-neutral-200);
+  --ds-color-border-strong: var(--ds-color-neutral-300);
+
+  --ds-color-text: var(--ds-color-neutral-900);
+  --ds-color-text-muted: var(--ds-color-neutral-600);
+  --ds-color-text-subtle: var(--ds-color-neutral-500);
+  --ds-color-text-inverted: var(--ds-color-neutral-0);
+
+  --ds-color-primary: var(--ds-color-primary-600);
+  --ds-color-primary-hover: var(--ds-color-primary-700);
+  --ds-color-primary-soft: var(--ds-color-primary-100);
+  --ds-color-primary-contrast: var(--ds-color-neutral-0);
+
+  --ds-color-secondary: var(--ds-color-secondary-600);
+  --ds-color-secondary-soft: var(--ds-color-secondary-100);
+
+  --ds-color-accent: var(--ds-color-accent-500);
+  --ds-color-accent-soft: var(--ds-color-accent-100);
+
+  --ds-color-success: var(--ds-color-success-500);
+  --ds-color-warning: var(--ds-color-warning-500);
+  --ds-color-danger: var(--ds-color-danger-500);
+
+  --ds-color-focus-ring: var(--ds-color-primary-500);
+}

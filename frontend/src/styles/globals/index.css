@@ -1,0 +1,181 @@
+/**
+ * The single stylesheet entry. Imported once from src/main.tsx.
+ *
+ * Raw design tokens live in ../tokens and are consumed here to build the
+ * Tailwind theme. Components should only ever use the utility names created by
+ * the @theme blocks below, never raw values.
+ *
+ * `@theme inline` is used for token-backed values so the generated utilities
+ * reference the `--ds-*` custom property directly and stay live.
+ */
+
+@import 'tailwindcss';
+
+@import '../tokens/index.css';
+@import '../typography/base.css';
+
+@theme {
+  /* Breakpoints (docs/design/design-system.md:67-93, 381-389).
+     Added as aliases: `tablet:` and `desktop:` name the three-tier layout
+     system more clearly than the numeric `md:` / `lg:` defaults. */
+  --breakpoint-tablet: 48rem;
+  --breakpoint-desktop: 64rem;
+
+  /* Spacing (docs/design/design-system.md:303-322). The design-system scale is
+     the default numeric scale, so only the base unit is declared. */
+  --spacing: 0.25rem;
+}
+
+@theme inline {
+  /* Clear the default palettes so the design system is the only source. */
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  --color-primary-50: var(--ds-color-primary-50);
+  --color-primary-100: var(--ds-color-primary-100);
+  --color-primary-200: var(--ds-color-primary-200);
+  --color-primary-300: var(--ds-color-primary-300);
+  --color-primary-400: var(--ds-color-primary-400);
+  --color-primary-500: var(--ds-color-primary-500);
+  --color-primary-600: var(--ds-color-primary-600);
+  --color-primary-700: var(--ds-color-primary-700);
+  --color-primary-800: var(--ds-color-primary-800);
+  --color-primary-900: var(--ds-color-primary-900);
+
+  --color-secondary-100: var(--ds-color-secondary-100);
+  --color-secondary-200: var(--ds-color-secondary-200);
+  --color-secondary-300: var(--ds-color-secondary-300);
+  --color-secondary-400: var(--ds-color-secondary-400);
+  --color-secondary-500: var(--ds-color-secondary-500);
+  --color-secondary-600: var(--ds-color-secondary-600);
+  --color-secondary-700: var(--ds-color-secondary-700);
+  --color-secondary-800: var(--ds-color-secondary-800);
+  --color-secondary-900: var(--ds-color-secondary-900);
+
+  --color-accent-100: var(--ds-color-accent-100);
+  --color-accent-200: var(--ds-color-accent-200);
+  --color-accent-300: var(--ds-color-accent-300);
+  --color-accent-400: var(--ds-color-accent-400);
+  --color-accent-500: var(--ds-color-accent-500);
+  --color-accent-600: var(--ds-color-accent-600);
+  --color-accent-700: var(--ds-color-accent-700);
+  --color-accent-800: var(--ds-color-accent-800);
+  --color-accent-900: var(--ds-color-accent-900);
+
+  --color-success-100: var(--ds-color-success-100);
+  --color-success-500: var(--ds-color-success-500);
+  --color-success-700: var(--ds-color-success-700);
+
+  --color-warning-100: var(--ds-color-warning-100);
+  --color-warning-500: var(--ds-color-warning-500);
+  --color-warning-700: var(--ds-color-warning-700);
+
+  --color-danger-100: var(--ds-color-danger-100);
+  --color-danger-500: var(--ds-color-danger-500);
+  --color-danger-700: var(--ds-color-danger-700);
+
+  --color-neutral-0: var(--ds-color-neutral-0);
+  --color-neutral-50: var(--ds-color-neutral-50);
+  --color-neutral-100: var(--ds-color-neutral-100);
+  --color-neutral-200: var(--ds-color-neutral-200);
+  --color-neutral-300: var(--ds-color-neutral-300);
+  --color-neutral-400: var(--ds-color-neutral-400);
+  --color-neutral-500: var(--ds-color-neutral-500);
+  --color-neutral-600: var(--ds-color-neutral-600);
+  --color-neutral-700: var(--ds-color-neutral-700);
+  --color-neutral-800: var(--ds-color-neutral-800);
+  --color-neutral-900: var(--ds-color-neutral-900);
+
+  --color-bg: var(--ds-color-bg);
+  --color-surface: var(--ds-color-surface);
+  --color-surface-muted: var(--ds-color-surface-muted);
+  --color-border: var(--ds-color-border);
+  --color-border-strong: var(--ds-color-border-strong);
+  --color-text: var(--ds-color-text);
+  --color-text-muted: var(--ds-color-text-muted);
+  --color-text-subtle: var(--ds-color-text-subtle);
+  --color-text-inverted: var(--ds-color-text-inverted);
+  --color-primary: var(--ds-color-primary);
+  --color-primary-hover: var(--ds-color-primary-hover);
+  --color-primary-soft: var(--ds-color-primary-soft);
+  --color-primary-contrast: var(--ds-color-primary-contrast);
+  --color-secondary: var(--ds-color-secondary);
+  --color-secondary-soft: var(--ds-color-secondary-soft);
+  --color-accent: var(--ds-color-accent);
+  --color-accent-soft: var(--ds-color-accent-soft);
+  --color-success: var(--ds-color-success);
+  --color-warning: var(--ds-color-warning);
+  --color-danger: var(--ds-color-danger);
+  --color-focus-ring: var(--ds-color-focus-ring);
+
+  --font-sans: var(--ds-font-sans);
+  --font-display: var(--ds-font-display);
+  --font-mono: var(--ds-font-mono);
+
+  --text-h1: var(--ds-text-h1-size);
+  --text-h1--line-height: var(--ds-text-h1-line-height);
+  --text-h2: var(--ds-text-h2-size);
+  --text-h2--line-height: var(--ds-text-h2-line-height);
+  --text-h3: var(--ds-text-h3-size);
+  --text-h3--line-height: var(--ds-text-h3-line-height);
+  --text-body: var(--ds-text-body-size);
+  --text-body--line-height: var(--ds-text-body-line-height);
+  --text-caption: var(--ds-text-caption-size);
+  --text-caption--line-height: var(--ds-text-caption-line-height);
+  --text-button: var(--ds-text-button-size);
+  --text-button--line-height: var(--ds-text-button-line-height);
+
+  --radius-sm: var(--ds-radius-sm);
+  --radius-control: var(--ds-radius-control);
+  --radius-card: var(--ds-radius-card);
+  --radius-surface: var(--ds-radius-surface);
+  --radius-pill: var(--ds-radius-pill);
+  --radius-circle: var(--ds-radius-circle);
+
+  --shadow-sm: var(--ds-shadow-sm);
+  --shadow-md: var(--ds-shadow-md);
+  --shadow-lg: var(--ds-shadow-lg);
+  --shadow-focus: var(--ds-shadow-focus);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--ds-color-bg);
+    color: var(--ds-color-text);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-body-size);
+    line-height: var(--ds-text-body-line-height);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ds-color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Animation supports usability only, never decoration
+     (docs/design/design-system.md:356-364). */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

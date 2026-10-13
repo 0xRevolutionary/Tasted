@@ -1,0 +1,67 @@
+/**
+ * Element-level typography. Only the raw tokens are referenced, so this file does
+ * not depend on the Tailwind theme being in scope.
+ */
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--ds-font-display);
+    font-weight: var(--ds-font-weight-semibold);
+    letter-spacing: var(--ds-tracking-tight);
+    color: var(--ds-color-text);
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: var(--ds-text-h1-size);
+    line-height: var(--ds-text-h1-line-height);
+  }
+
+  h2 {
+    font-size: var(--ds-text-h2-size);
+    line-height: var(--ds-text-h2-line-height);
+  }
+
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: var(--ds-text-h3-size);
+    line-height: var(--ds-text-h3-line-height);
+  }
+
+  p,
+  li,
+  dd,
+  figcaption {
+    font-size: var(--ds-text-body-size);
+    line-height: var(--ds-text-body-line-height);
+  }
+
+  small,
+  figcaption {
+    font-size: var(--ds-text-caption-size);
+    line-height: var(--ds-text-caption-line-height);
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--ds-font-mono);
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  ::selection {
+    background-color: var(--ds-color-primary-soft);
+    color: var(--ds-color-text);
+  }
+}

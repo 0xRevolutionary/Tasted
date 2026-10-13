@@ -1,0 +1,16 @@
+/**
+ * Border radius tokens.
+ *
+ * PLACEHOLDER values pending the Figma design system; the named roles
+ * (control, card, surface) are the part that must not drift.
+ */
+
+:root {
+  --ds-radius-none: 0;
+  --ds-radius-sm: 0.25rem;
+  --ds-radius-control: 0.5rem;
+  --ds-radius-card: 0.75rem;
+  --ds-radius-surface: 1rem;
+  --ds-radius-pill: 9999px;
+  --ds-radius-circle: 50%;
+}
