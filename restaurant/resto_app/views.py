@@ -32,7 +32,7 @@ class createResto(APIView):
 		resto_instance.phone = request.data.get('phone')
 		resto_instance.save()
 		resto_id = Restaurant.objects.get(id=resto_instance.id)
-		return Response({'resto_id':resto_id.id},status=200)
+		return Response({'resto_id':resto_id.id, 'business_user_id':resto_id.business_user_id},status=200)
 
 class GetResto(APIView):
     authentication_classes=[]
@@ -99,11 +99,16 @@ class createMenuItem(APIView):
     authentication_classes=[TokenAuthentication]
     def post(self, request):
         #authorization check
-        resto_id = request.data.resto_id
-        restos = Restaurant.objects.get(business_user_id=request.user.id)
-        if not restos or restos.id != resto_id:
+#        restos = Restaurant.objects.get(business_user_id=request.user.id)
+#        if not restos or restos.id != resto_id:
+#            return Response({'error':'Unauthorized!'}, status=401)
+        if not request.user.role == "restaurant":
             return Response({'error':'Unauthorized!'}, status=401)
-        if not MenuItems.objects.filter(name=request.data.name).exists():
+        resto_id = request.data.get("resto_id")
+        if not Restaurant.objects.filter(id=resto_id).exists():
+             return Response({'error':'resto id not found'}, status=400)
+        name = request.data.get("name")
+        if not MenuItems.objects.filter(name=name).exists():
             return Response({'error':'item with this name already exists'}, status=400)
         serializer = serialize_items(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -114,8 +119,8 @@ class createMenuItem(APIView):
         restos= Restaurant.objects.get(business_user_id=request.user.id)
         if not restos or restos.id != request.query_params.get("resto_id"):
             return Response({'error':'Unauthorized!'}, status=401)
-        menu_items=MenuItems.objects.get(id=request.query_params.get("menu_id"))
-        serializer = serialize_items(instance=menu_items, data=request.data,partial=True)
+        menu_item=MenuItems.objects.get(id=request.query_params.get("item_id"))
+        serializer = serialize_items(instance=menu_item, data=request.data,partial=True)
         serializer.is_valid(raise_exception=True)
         menu_instance= serializer.save()
         return Response({'updated successfuly':menu_instance.name}, status=200)
@@ -137,9 +142,9 @@ class getItemBYid(APIView):
     permission_classes=[AllowAny]
     def get(self, request):
         if not request.query_params.get('item-id'):
-            return Response({'error':'invalid menu id'}, status=400)
-        menuId= request.query_params.get('item-id');
-        menuItem = MenuItems.objects.get(id =menuId)
+            return Response({'error':'invalid item id'}, status=400)
+        itemId= request.query_params.get('item-id');
+        menuItem = MenuItems.objects.get(id =itemId)
         serializer = serialize_items(menuItem)
 
         return Response(serializer.data, status=200);
@@ -147,15 +152,15 @@ class getItemBYid(APIView):
 class createOrder(APIView):
     authentication_classes=[TokenAuthentication]
     def post(self, request):
-        menu_items= MenuItems.objects.get(id=request.query_params.get("menu_id"))
+        menu_items= MenuItems.objects.get(id=request.query_params.get("item_id"))
         if not menu_items:
             return Response({'error':'item not found'}, status=400)
         serializer = serialize_order(data=request.data)
         serializer.is_valid(raise_exception=True)
-        order_instance=serializer.save(user_id=request.user.id, menu_item_id=request.query_params.get("menu_id"))
+        order_instance=serializer.save(user_id=request.user.id, menu_item_id=request.query_params.get("item_id"))
         return Response({'order-created-id':order_instance.id}, status=200);
     def delete(self, request):
-        menu_items=MenuItems.objects.get(id=request.query_params.get("menu_id"))
+        menu_items=MenuItems.objects.get(id=request.query_params.get("item_id"))
         menu_items.delete()
         return Response({'deleted successfuly!':menu_items.id}, status=200)
 class getOrders(APIView):
