@@ -4,6 +4,7 @@ import uuid
 # Create your models here.
 
 class Post(models.Model):
+
     class PostType(models.TextChoices):
         FOOD_LOVER = "food_lover", "Food Lover"
         FOOD_BUSINESS = "food_business", "Food Business"
