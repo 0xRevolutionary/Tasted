@@ -19,10 +19,6 @@ class Post(models.Model):
     updated_at = models.DateTimeField(auto_now=True, null=True, blank=True)
 
     # writable
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True, null=True, blank=True)
-
-    # writable
     restaurant_id = models.UUIDField()
     menu_item_id = models.UUIDField(null=True, blank=True)
     rating = models.IntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)], null=True, blank=True)
