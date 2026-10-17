@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from .models import Post, Like, Comment
-from django.conf import settings
-from urllib.parse import urlparse
+# from django.conf import settings
+# from urllib.parse import urlparse
 
 
 class PostSerializer(serializers.ModelSerializer):
