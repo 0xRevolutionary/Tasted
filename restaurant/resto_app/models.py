@@ -30,7 +30,7 @@ class Restaurant(models.Model):
 
 class MenuItems(models.Model):
     id=models.UUIDField(primary_key=True,default=uuid.uuid4, editable=False)
-    restaurant_id=models.UUIDField(unique=True, editable=False,null=True);
+    restaurant_id=models.UUIDField(editable=False,null=True);
     name=models.CharField(max_length=200,null=True);
     description=models.CharField(max_length=200,null=True);
     price=models.DecimalField(max_digits=10, decimal_places=4,null=True)
@@ -42,11 +42,17 @@ class MenuItems(models.Model):
 
     def __str__(self):
         print(f"this resto : {self.name}");
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['name', 'restaurant_id'],
+                                    name='unique_item_per_resto')
+        ]
 
 class OrderRequest(models.Model):
     id=models.UUIDField(primary_key=True,default=uuid.uuid4, editable=False)
     user_id=models.UUIDField(unique=True, editable=False,null=True)
     menu_item_id=models.UUIDField(unique=True, editable=False,null=True);
+    resto_id=models.UUIDField(unique=True, editable=False,null=True)
     status=models.CharField(max_length=10,null=True); # we need to check order state
     created_at=models.DateTimeField(auto_now_add=True)
     updated_at=models.DateTimeField(auto_now=True)

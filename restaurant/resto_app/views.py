@@ -108,33 +108,36 @@ class createMenuItem(APIView):
         if not Restaurant.objects.filter(id=resto_id).exists():
              return Response({'error':'resto id not found'}, status=400)
         name = request.data.get("name")
-        if not MenuItems.objects.filter(name=name).exists():
+        if MenuItems.objects.filter(name=name, restaurant_id=resto_id).exists():
             return Response({'error':'item with this name already exists'}, status=400)
         serializer = serialize_items(data=request.data)
         serializer.is_valid(raise_exception=True)
         menu_instance=serializer.save(restaurant_id=resto_id)
         return Response({'created-menuItem-id':menu_instance.id}, status=200);
 
+class updateMenuItem(APIView):
+    authentication_classes=[TokenAuthentication]
     def patch(self, request):
         restos= Restaurant.objects.get(business_user_id=request.user.id)
-        if not restos or restos.id != request.query_params.get("resto_id"):
+        if not restos or restos.id != request.data.get("resto_id"):
             return Response({'error':'Unauthorized!'}, status=401)
-        menu_item=MenuItems.objects.get(id=request.query_params.get("item_id"))
+        menu_item=MenuItems.objects.get(id=request.data.get("item_id"))
         serializer = serialize_items(instance=menu_item, data=request.data,partial=True)
         serializer.is_valid(raise_exception=True)
         menu_instance= serializer.save()
         return Response({'updated successfuly':menu_instance.name}, status=200)
+
 class getMenuOfresto(APIView):
     permission_classes=[AllowAny]
     def get(self, request):
-        if not request.query_params.get('resto-id'):
+        resto_id=request.query_params.get("resto_id")
+        if not resto_id:
             return Response({'error':'invalid resto-id'},status=400)
-        resto_id=request.query_params.get('resto_id')
        # menu_items=MenuItems.objects.all().filter(restaurant_id=resto_id)
        # if not menu_items:
        #     return Response({'error':'resto id not found'}, status=400)
-        items = MenuItems.objects.all.filter(restaurant_id=resto_id)
-        serializer = serialize_items(items)
+        items = MenuItems.objects.filter(restaurant_id=resto_id)
+        serializer = serialize_items(items, many=True)
 
         return Response(serializer.data, status=200)
 
@@ -143,7 +146,7 @@ class getItemBYid(APIView):
     def get(self, request):
         if not request.query_params.get('item-id'):
             return Response({'error':'invalid item id'}, status=400)
-        itemId= request.query_params.get('item-id');
+        itemId= request.query_params.get('item_id');
         menuItem = MenuItems.objects.get(id =itemId)
         serializer = serialize_items(menuItem)
 
@@ -152,17 +155,21 @@ class getItemBYid(APIView):
 class createOrder(APIView):
     authentication_classes=[TokenAuthentication]
     def post(self, request):
-        menu_items= MenuItems.objects.get(id=request.query_params.get("item_id"))
-        if not menu_items:
+        menu_item= MenuItems.objects.get(id=request.data.get("item_id"))
+        if not menu_item:
             return Response({'error':'item not found'}, status=400)
+        resto_id=request.data.get("resto_id")
+        if not resto_id or not Restaurant.objects.filter(id=resto_id).exists():
+            return Response({'error':'resto id not found'}, status=400)
         serializer = serialize_order(data=request.data)
         serializer.is_valid(raise_exception=True)
-        order_instance=serializer.save(user_id=request.user.id, menu_item_id=request.query_params.get("item_id"))
+        order_instance=serializer.save(user_id=request.user.id, menu_item_id=request.data.get("item_id"),resto_id=resto_id)
         return Response({'order-created-id':order_instance.id}, status=200);
     def delete(self, request):
         menu_items=MenuItems.objects.get(id=request.query_params.get("item_id"))
         menu_items.delete()
         return Response({'deleted successfuly!':menu_items.id}, status=200)
+
 class getOrders(APIView):
     authentication_classes = [TokenAuthentication]
     def get(self, request):

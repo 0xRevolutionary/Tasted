@@ -12,6 +12,7 @@ urlpatterns = [
         
         #menu routing
         path('add-menu', createMenuItem.as_view(), name='adding-menu'),
+        path('update-menu', updateMenuItem.as_view(), name='update-menu'),
         path('resto/menu/', getMenuOfresto.as_view(), name='getMainMenu'),
         path('menuItemId/', getItemBYid.as_view(), name='getMenuById'),
 
