@@ -26,8 +26,8 @@ export const DiscoveryPage = () => {
   return (
     <div className="flex flex-col gap-4">
       <header className="flex flex-col gap-1">
-        <h1 className="text-h2">Discover</h1>
-        <p className="text-body text-content-tertiary">
+        <h1 className="text-heading-m">Discover</h1>
+        <p className="text-l text-content-tertiary">
           Placeholder screen. Layout, routing and the data layer are wired; the design is not.
         </p>
       </header>
@@ -36,8 +36,8 @@ export const DiscoveryPage = () => {
         <CardHeader>
           <CardTitle>Discovery feed</CardTitle>
           <CardDescription>
-            Requesting <code className="font-mono text-caption">GET /api/discovery/feed</code> to
-            verify the query, API and error paths.
+            Requesting <code className="font-mono text-m">GET /api/discovery/feed</code> to verify
+            the query, API and error paths.
           </CardDescription>
         </CardHeader>
 
@@ -65,7 +65,7 @@ export const DiscoveryPage = () => {
           {isEmptyFeed(data) && !isError ? <EmptyState title="Nothing to show yet" /> : null}
 
           {data !== undefined && !isEmptyFeed(data) ? (
-            <pre className="max-h-96 overflow-auto rounded-control bg-bg-hover p-3 font-mono text-caption text-content-primary">
+            <pre className="max-h-96 overflow-auto rounded-control bg-bg-hover p-3 font-mono text-m text-content-primary">
               {JSON.stringify(data, null, 2)}
             </pre>
           ) : null}

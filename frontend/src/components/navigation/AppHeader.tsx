@@ -5,7 +5,7 @@ import { Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export const AppHeader = () => (
-  <header className="sticky top-0 z-30 border-b border-border-primary bg-surface-l0/90 backdrop-blur">
+  <header className="sticky top-0 z-30 border-b border-border-primary bg-white/90 backdrop-blur">
     <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-4 px-4">
       <Brand />
 

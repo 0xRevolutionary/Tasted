@@ -326,19 +326,19 @@ Avoid arbitrary spacing.
 
 # Typography
 
-Use a limited typography hierarchy.
+Roles mirror the Figma FDS type scale (identical values on web, iOS and Android).
 
-Heading 1
+Headings (Semibold): 5XL 72/80, 4XL 64/72, 3XL 56/64, 2XL 48/56, XL 40/48, L 32/40 — letter spacing -1px.
 
-Heading 2
+Headings M 24/32, S 20/28 and XS 16/24 use -.5px letter spacing; 2XS 14/20 uses 0.
 
-Heading 3
+Text: XL 20/28, L 16/24, M 14/20, S 12/16, XS 10/14 — letter spacing 0.
 
-Body
+Text styles come in Regular and Semibold; headings are always Semibold.
 
-Caption
+Values live in Figma and are mirrored in frontend/src/styles/tokens/typography.css.
 
-Button
+Utilities: text-heading-* and text-xl, text-l, text-m, text-s, text-xs — each carries size, line height and letter spacing.
 
 Avoid custom sizes unless necessary.
 
@@ -350,7 +350,7 @@ Two layers, mirroring Figma (FDS): primitives, then semantic roles.
 
 Primitives: Brand, Neutral, and the Blue, Purple, Violet, Red, Pink, Orange, Yellow, Green, Teal and Cyan scales.
 
-Semantic roles (what components use): Content, Background, Border, Surface.
+Semantic roles (what components use): Content, Background, Border; the "Primary/White" primitive is exposed directly as bg-white.
 
 Content: Primary, Secondary, Tertiary, their Inverses, Disabled, Brand, Link (default, hover, pressed), Info, Notice, Negative, Positive and their Bold variants.
 
@@ -358,7 +358,7 @@ Background: Primary, Hover, Pressed, Selected, Disabled, Inverse, Brand (default
 
 Border: Primary, Secondary, Tertiary, Disabled, Brand, Inverse, Focus, Info, Notice, Negative, Positive, Mono.
 
-Surface: L0 to L6 elevation levels (all white today).
+Figma's Surface L0-L6 elevation steps are deliberately unused; white backgrounds come from bg-white.
 
 Exact color values are maintained in Figma and mirrored in frontend/src/styles/tokens/colors.css; components use the semantic roles only.
 

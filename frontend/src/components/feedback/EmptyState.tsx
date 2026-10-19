@@ -19,9 +19,9 @@ export const EmptyState = ({ title, description, icon, action, className }: Empt
     ) : null}
 
     <div className="flex flex-col gap-1">
-      <h3 className="text-h3 text-content-primary">{title}</h3>
+      <h3 className="text-heading-s text-content-primary">{title}</h3>
       {description !== undefined ? (
-        <p className="max-w-prose text-body text-content-tertiary">{description}</p>
+        <p className="max-w-prose text-l text-content-tertiary">{description}</p>
       ) : null}
     </div>
 

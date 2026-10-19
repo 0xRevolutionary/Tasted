@@ -8,7 +8,7 @@ export type CardProps = HTMLAttributes<HTMLDivElement> & {
 export const Card = ({ className, ...rest }: CardProps) => (
   <div
     {...rest}
-    className={cn('rounded-card border border-border-primary bg-surface-l0 shadow-sm', className)}
+    className={cn('rounded-card border border-border-primary bg-white shadow-sm', className)}
   />
 );
 
@@ -21,11 +21,11 @@ export const CardHeader = ({ className, ...rest }: CardSectionProps) => (
 );
 
 export const CardTitle = ({ className, ...rest }: CardSectionProps) => (
-  <h3 {...rest} className={cn('text-h3 text-content-primary', className)} />
+  <h3 {...rest} className={cn('text-heading-s text-content-primary', className)} />
 );
 
 export const CardDescription = ({ className, ...rest }: CardSectionProps) => (
-  <p {...rest} className={cn('text-caption text-content-tertiary', className)} />
+  <p {...rest} className={cn('text-m text-content-tertiary', className)} />
 );
 
 export const CardBody = ({ className, ...rest }: CardSectionProps) => (

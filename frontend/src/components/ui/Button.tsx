@@ -12,21 +12,21 @@ export type ButtonStyleOptions = {
 };
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-control font-medium ' +
+  'inline-flex items-center justify-center gap-2 rounded-control font-semibold ' +
   'transition-colors duration-150 whitespace-nowrap ' +
   'disabled:pointer-events-none disabled:opacity-50';
 
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-bg-brand text-content-primary-inverse hover:bg-bg-brand-hover',
-  secondary: 'bg-surface-l0 text-content-primary border border-border-primary hover:bg-bg-hover',
+  secondary: 'bg-white text-content-primary border border-border-primary hover:bg-bg-hover',
   ghost: 'bg-transparent text-content-primary hover:bg-bg-hover',
   danger: 'bg-bg-negative text-content-primary-inverse hover:opacity-90',
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: 'min-h-9 px-3 text-caption',
-  md: 'min-h-11 px-4 text-button',
-  lg: 'min-h-12 px-6 text-button',
+  sm: 'min-h-9 px-3 text-m',
+  md: 'min-h-11 px-4 text-l',
+  lg: 'min-h-12 px-6 text-l',
 };
 
 /**

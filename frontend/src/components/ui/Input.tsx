@@ -18,7 +18,7 @@ export const Input = ({ className, label, hint, error, id, ...rest }: InputProps
   return (
     <div className="flex flex-col gap-1">
       {label !== undefined ? (
-        <label htmlFor={inputId} className="text-caption font-medium text-content-primary">
+        <label htmlFor={inputId} className="text-m font-semibold text-content-primary">
           {label}
         </label>
       ) : null}
@@ -29,7 +29,7 @@ export const Input = ({ className, label, hint, error, id, ...rest }: InputProps
         aria-invalid={error !== undefined || undefined}
         aria-describedby={description !== undefined ? describedById : undefined}
         className={cn(
-          'min-h-11 w-full rounded-control border bg-surface-l0 px-3 text-body text-content-primary',
+          'min-h-11 w-full rounded-control border bg-white px-3 text-l text-content-primary',
           'placeholder:text-content-disabled',
           'focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-border-focus',
           error !== undefined
@@ -44,7 +44,7 @@ export const Input = ({ className, label, hint, error, id, ...rest }: InputProps
         <p
           id={describedById}
           className={cn(
-            'text-caption',
+            'text-m',
             error !== undefined ? 'text-content-negative' : 'text-content-tertiary',
           )}
         >
