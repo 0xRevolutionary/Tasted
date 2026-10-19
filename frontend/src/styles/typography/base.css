@@ -12,41 +12,45 @@
   h6 {
     font-family: var(--ds-font-display);
     font-weight: var(--ds-font-weight-semibold);
-    letter-spacing: var(--ds-tracking-tight);
     color: var(--ds-color-content-primary);
     text-wrap: balance;
   }
 
   h1 {
-    font-size: var(--ds-text-h1-size);
-    line-height: var(--ds-text-h1-line-height);
+    font-size: var(--ds-heading-l-size);
+    line-height: var(--ds-heading-l-line-height);
+    letter-spacing: var(--ds-heading-l-letter-spacing);
   }
 
   h2 {
-    font-size: var(--ds-text-h2-size);
-    line-height: var(--ds-text-h2-line-height);
+    font-size: var(--ds-heading-m-size);
+    line-height: var(--ds-heading-m-line-height);
+    letter-spacing: var(--ds-heading-m-letter-spacing);
   }
 
   h3,
   h4,
   h5,
   h6 {
-    font-size: var(--ds-text-h3-size);
-    line-height: var(--ds-text-h3-line-height);
+    font-size: var(--ds-heading-s-size);
+    line-height: var(--ds-heading-s-line-height);
+    letter-spacing: var(--ds-heading-s-letter-spacing);
   }
 
   p,
   li,
   dd,
   figcaption {
-    font-size: var(--ds-text-body-size);
-    line-height: var(--ds-text-body-line-height);
+    font-size: var(--ds-text-l-size);
+    line-height: var(--ds-text-l-line-height);
+    letter-spacing: var(--ds-text-l-letter-spacing);
   }
 
   small,
   figcaption {
-    font-size: var(--ds-text-caption-size);
-    line-height: var(--ds-text-caption-line-height);
+    font-size: var(--ds-text-m-size);
+    line-height: var(--ds-text-m-line-height);
+    letter-spacing: var(--ds-text-m-letter-spacing);
   }
 
   code,
