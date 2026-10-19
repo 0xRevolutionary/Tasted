@@ -12,7 +12,7 @@ export type ButtonStyleOptions = {
 };
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-control font-semibold ' +
+  'inline-flex items-center justify-center gap-2 rounded-s font-semibold ' +
   'transition-colors duration-150 whitespace-nowrap ' +
   'disabled:pointer-events-none disabled:opacity-50';
 
@@ -31,7 +31,7 @@ const sizes: Record<ButtonSize, string> = {
 
 /**
  * Shared button styling so every action looks the same
- * (docs/design/design-system.md:263-264). Exported separately so links can
+ * (docs/design/design-system.md:57-63). Exported separately so links can
  * present as buttons without nesting interactive elements.
  */
 export const buttonStyles = ({

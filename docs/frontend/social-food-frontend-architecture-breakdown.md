@@ -514,16 +514,18 @@ Tokens are named values for repeatable design decisions, such as:
 - Shadows.
 - Breakpoints.
 
-The `--ds-*` prefix marks the project's design-system variables. Current values are placeholders and should be replaced with the agreed values from Figma.
+The `--ds-*` prefix marks the project's design-system variables. Values mirror the Figma FDS system, documented in `docs/design/design-system.md`.
 
 For example:
 
 ```css
 :root {
-  --ds-color-primary: #e86f45;
-  --ds-color-background: #ffffff;
-  --ds-color-text: #222222;
-  --ds-radius-card: 0.75rem;
+  --ds-color-content-primary: #1a1a1a;
+  --ds-color-bg-primary: #f2f2f2;
+  --ds-color-content-brand: #3355ff;
+  --ds-radius-m: 0.75rem;
+  --ds-space-l: 1rem;
+  --ds-shadow-l1: 0 2px 4px rgb(0 0 0 / 0.08);
 }
 ```
 

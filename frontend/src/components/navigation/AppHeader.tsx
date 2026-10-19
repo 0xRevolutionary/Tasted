@@ -13,7 +13,7 @@ export const AppHeader = () => (
         <Link
           to={paths.search}
           aria-label="Search"
-          className="flex size-11 items-center justify-center rounded-control text-content-tertiary transition-colors hover:bg-bg-hover hover:text-content-primary"
+          className="flex size-11 items-center justify-center rounded-s text-content-tertiary transition-colors hover:bg-bg-hover hover:text-content-primary"
         >
           <Search size={20} aria-hidden />
         </Link>

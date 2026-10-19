@@ -16,7 +16,7 @@ export const NavigationItem = ({ to, icon, label, end, className }: NavigationIt
     end={end}
     className={({ isActive }) =>
       cn(
-        'flex min-h-11 items-center gap-3 rounded-control px-3 text-l transition-colors',
+        'flex min-h-11 items-center gap-3 rounded-s px-3 text-l transition-colors',
         isActive
           ? 'bg-bg-selected font-semibold text-content-brand'
           : 'text-content-tertiary hover:bg-bg-hover hover:text-content-primary',

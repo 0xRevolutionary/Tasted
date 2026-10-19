@@ -21,7 +21,7 @@ export const ErrorMessage = ({
   <div
     role="alert"
     className={cn(
-      'flex flex-col items-start gap-3 rounded-card border border-border-negative bg-bg-negative-subtle/40 p-4',
+      'flex flex-col items-start gap-3 rounded-m border border-border-negative bg-bg-negative-subtle/40 p-4',
       className,
     )}
   >

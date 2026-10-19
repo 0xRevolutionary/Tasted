@@ -8,7 +8,7 @@ export type CardProps = HTMLAttributes<HTMLDivElement> & {
 export const Card = ({ className, ...rest }: CardProps) => (
   <div
     {...rest}
-    className={cn('rounded-card border border-border-primary bg-white shadow-sm', className)}
+    className={cn('rounded-m border border-border-primary bg-white shadow-l1', className)}
   />
 );
 

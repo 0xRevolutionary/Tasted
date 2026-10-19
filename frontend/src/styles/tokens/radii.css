@@ -1,19 +1,16 @@
 /**
- * Border radius tokens.
+ * Border radius tokens: the Figma FDS radius scale.
  *
- * PLACEHOLDER values pending the Figma design system; the named roles
- * (control, card, surface) are the part that must not drift.
+ * The xs..l steps map to 4/8/12/16px; pill and circle are geometric values,
+ * not scale steps. Values are rem so corners scale with the root font size.
  */
 
 :root {
   --ds-radius-none: 0;
-  --ds-radius-xs: 4px;
-  --ds-radius-s: 8px;
-  --ds-radius-m: 12px;
-  --ds-radius-s: 16px;
-  --ds-radius-control: 0.5rem;
-  --ds-radius-card: 0.75rem;
-  --ds-radius-surface: 1rem;
+  --ds-radius-xs: 0.25rem; /* 4px */
+  --ds-radius-s: 0.5rem; /* 8px */
+  --ds-radius-m: 0.75rem; /* 12px */
+  --ds-radius-l: 1rem; /* 16px */
   --ds-radius-pill: 9999px;
   --ds-radius-circle: 50%;
 }
