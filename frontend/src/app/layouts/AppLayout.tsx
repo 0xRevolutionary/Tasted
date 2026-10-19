@@ -8,7 +8,7 @@ import { Outlet } from 'react-router-dom';
  * (docs/engineering/architecture/frontend.md:10).
  */
 export const AppLayout = () => (
-  <div className="flex min-h-dvh flex-col bg-bg">
+  <div className="flex min-h-dvh flex-col bg-bg-primary">
     <AppHeader />
 
     <div className="mx-auto flex w-full max-w-6xl flex-1 gap-6 px-4">

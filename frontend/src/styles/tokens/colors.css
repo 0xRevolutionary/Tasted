@@ -2,96 +2,228 @@
  * Raw design tokens. These are framework-agnostic CSS custom properties and are
  * the only place raw design values are written.
  *
- * Colour values below are PLACEHOLDERS pending the Figma design system
- * (docs/design/design-system.md:347-363 defines the roles, not the values).
- * Replace the values here; the Tailwind theme in src/styles/globals/index.css
- * maps these onto utility names and needs no change.
+ * Values mirror the Figma FDS design system 1:1:
+ * - Primitives below match Figma's "Primitive colors" exactly (name + step) and
+ *   carry no meaning on their own.
+ * - Semantic tokens reference primitives only, never literal hex values, and
+ *   mirror Figma's "Semantic colors" groups: Content, Background, Border,
+ *   Surface.
+ *
+ * Only the semantic tokens are exposed as Tailwind utilities (the @theme block
+ * in src/styles/globals/index.css); components must use those, not primitives.
  */
 
 :root {
-  /* Brand scales --------------------------------------------------------- */
-  --ds-color-primary-50: #fffaf0;
-  --ds-color-primary-100: #fef1d6;
-  --ds-color-primary-200: #fde3ad;
-  --ds-color-primary-300: #fbd07a;
-  --ds-color-primary-400: #f8b64a;
-  --ds-color-primary-500: #f59e0b;
-  --ds-color-primary-600: #d97706;
-  --ds-color-primary-700: #b45309;
-  --ds-color-primary-800: #92400e;
-  --ds-color-primary-900: #78350f;
+  /* Primitives ----------------------------------------------------------- */
 
-  --ds-color-secondary-100: #e9efd8;
-  --ds-color-secondary-200: #d3dfb4;
-  --ds-color-secondary-300: #b6cb88;
-  --ds-color-secondary-400: #97b55f;
-  --ds-color-secondary-500: #7ba044;
-  --ds-color-secondary-600: #5f8033;
-  --ds-color-secondary-700: #4a6527;
-  --ds-color-secondary-800: #3a4f21;
-  --ds-color-secondary-900: #2e3f1c;
+  /* Brand. Byte-identical to Blue in Figma; kept as its own scale so the two
+     can diverge independently later. */
+  --ds-color-brand-100: #d6ddff;
+  --ds-color-brand-200: #adbbff;
+  --ds-color-brand-300: #8599ff;
+  --ds-color-brand-400: #5c77ff;
+  --ds-color-brand-500: #3355ff;
+  --ds-color-brand-600: #2944cc;
+  --ds-color-brand-700: #1f3399;
+  --ds-color-brand-800: #142266;
+  --ds-color-brand-900: #0a1133;
 
-  --ds-color-accent-100: #f7d9e6;
-  --ds-color-accent-200: #eeb1cd;
-  --ds-color-accent-300: #e483ae;
-  --ds-color-accent-400: #d95a8e;
-  --ds-color-accent-500: #c13b71;
-  --ds-color-accent-600: #a02c5c;
-  --ds-color-accent-700: #7f244a;
-  --ds-color-accent-800: #5f1d3a;
-  --ds-color-accent-900: #47162c;
+  /* Neutral. Pure greys in 5% lightness steps. */
+  --ds-color-neutral-50: #f2f2f2;
+  --ds-color-neutral-100: #e5e5e5;
+  --ds-color-neutral-150: #d9d9d9;
+  --ds-color-neutral-200: #cccccc;
+  --ds-color-neutral-250: #bfbfbf;
+  --ds-color-neutral-300: #b2b2b2;
+  --ds-color-neutral-350: #a6a6a6;
+  --ds-color-neutral-400: #999999;
+  --ds-color-neutral-450: #8c8c8c;
+  --ds-color-neutral-500: #808080;
+  --ds-color-neutral-550: #737373;
+  --ds-color-neutral-600: #666666;
+  --ds-color-neutral-650: #595959;
+  --ds-color-neutral-700: #4d4d4d;
+  --ds-color-neutral-750: #404040;
+  --ds-color-neutral-800: #333333;
+  --ds-color-neutral-850: #262626;
+  --ds-color-neutral-900: #1a1a1a;
+  --ds-color-neutral-950: #0d0d0d;
 
-  /* Status --------------------------------------------------------------- */
-  --ds-color-success-100: #dcfce7;
-  --ds-color-success-500: #16a34a;
-  --ds-color-success-700: #15803d;
+  /* "Primary/White" — Figma's white primitive, outside the Neutral scale. */
+  --ds-color-white: #ffffff;
 
-  --ds-color-warning-100: #fef3c7;
-  --ds-color-warning-500: #d97706;
-  --ds-color-warning-700: #b45309;
+  /* Blue — hsl 230° */
+  --ds-color-blue-100: #d6ddff;
+  --ds-color-blue-200: #adbbff;
+  --ds-color-blue-300: #8599ff;
+  --ds-color-blue-400: #5c77ff;
+  --ds-color-blue-500: #3355ff;
+  --ds-color-blue-600: #2944cc;
+  --ds-color-blue-700: #1f3399;
+  --ds-color-blue-800: #142266;
+  --ds-color-blue-900: #0a1133;
 
-  --ds-color-danger-100: #fee2e2;
-  --ds-color-danger-500: #dc2626;
-  --ds-color-danger-700: #b91c1c;
+  /* Purple — hsl 260° */
+  --ds-color-purple-100: #e4d6ff;
+  --ds-color-purple-200: #c9adff;
+  --ds-color-purple-300: #ad85ff;
+  --ds-color-purple-400: #925cff;
+  --ds-color-purple-500: #7733ff;
+  --ds-color-purple-600: #5f29cc;
+  --ds-color-purple-700: #471f99;
+  --ds-color-purple-800: #301466;
+  --ds-color-purple-900: #180a33;
 
-  --ds-color-neutral-0: #ffffff;
-  --ds-color-neutral-50: #faf9f7;
-  --ds-color-neutral-100: #f4f2ef;
-  --ds-color-neutral-200: #e7e3dd;
-  --ds-color-neutral-300: #d3cdc4;
-  --ds-color-neutral-400: #a8a096;
-  --ds-color-neutral-500: #7c746a;
-  --ds-color-neutral-600: #5c554c;
-  --ds-color-neutral-700: #443f38;
-  --ds-color-neutral-800: #2b2823;
-  --ds-color-neutral-900: #1a1815;
+  /* Violet — hsl 280° */
+  --ds-color-violet-100: #f1d6ff;
+  --ds-color-violet-200: #e4adff;
+  --ds-color-violet-300: #d685ff;
+  --ds-color-violet-400: #c95cff;
+  --ds-color-violet-500: #bb33ff;
+  --ds-color-violet-600: #9629cc;
+  --ds-color-violet-700: #701f99;
+  --ds-color-violet-800: #4b1466;
+  --ds-color-violet-900: #250a33;
 
-  /* Semantic roles ------------------------------------------------------- */
-  --ds-color-bg: var(--ds-color-neutral-50);
-  --ds-color-surface: var(--ds-color-neutral-0);
-  --ds-color-surface-muted: var(--ds-color-neutral-100);
-  --ds-color-border: var(--ds-color-neutral-200);
-  --ds-color-border-strong: var(--ds-color-neutral-300);
+  /* Red — hsl 0° */
+  --ds-color-red-100: #facccc;
+  --ds-color-red-200: #f59999;
+  --ds-color-red-300: #ef6666;
+  --ds-color-red-400: #ea3333;
+  --ds-color-red-500: #e50000;
+  --ds-color-red-600: #b70000;
+  --ds-color-red-700: #890000;
+  --ds-color-red-800: #5c0000;
+  --ds-color-red-900: #2e0000;
 
-  --ds-color-text: var(--ds-color-neutral-900);
-  --ds-color-text-muted: var(--ds-color-neutral-600);
-  --ds-color-text-subtle: var(--ds-color-neutral-500);
-  --ds-color-text-inverted: var(--ds-color-neutral-0);
+  /* Pink — hsl 350° */
+  --ds-color-pink-100: #ffd6dd;
+  --ds-color-pink-200: #ffadbb;
+  --ds-color-pink-300: #ff8599;
+  --ds-color-pink-400: #ff5c77;
+  --ds-color-pink-500: #ff3355;
+  --ds-color-pink-600: #cc2944;
+  --ds-color-pink-700: #991f33;
+  --ds-color-pink-800: #661422;
+  --ds-color-pink-900: #330a11;
 
-  --ds-color-primary: var(--ds-color-primary-600);
-  --ds-color-primary-hover: var(--ds-color-primary-700);
-  --ds-color-primary-soft: var(--ds-color-primary-100);
-  --ds-color-primary-contrast: var(--ds-color-neutral-0);
+  /* Orange — hsl 30° */
+  --ds-color-orange-100: #ffe6cc;
+  --ds-color-orange-200: #ffcc99;
+  --ds-color-orange-300: #ffb366;
+  --ds-color-orange-400: #ff9933;
+  --ds-color-orange-500: #ff8000;
+  --ds-color-orange-600: #cc6600;
+  --ds-color-orange-700: #994d00;
+  --ds-color-orange-800: #663300;
+  --ds-color-orange-900: #331a00;
 
-  --ds-color-secondary: var(--ds-color-secondary-600);
-  --ds-color-secondary-soft: var(--ds-color-secondary-100);
+  /* Yellow — hsl 48° */
+  --ds-color-yellow-100: #fff5cc;
+  --ds-color-yellow-200: #ffeb99;
+  --ds-color-yellow-300: #ffe066;
+  --ds-color-yellow-400: #ffd633;
+  --ds-color-yellow-500: #ffcc00;
+  --ds-color-yellow-600: #cca300;
+  --ds-color-yellow-700: #997a00;
+  --ds-color-yellow-800: #665200;
+  --ds-color-yellow-900: #332900;
 
-  --ds-color-accent: var(--ds-color-accent-500);
-  --ds-color-accent-soft: var(--ds-color-accent-100);
+  /* Green — hsl 140° */
+  --ds-color-green-100: #ccebd6;
+  --ds-color-green-200: #99d6ad;
+  --ds-color-green-300: #66c285;
+  --ds-color-green-400: #33ad5c;
+  --ds-color-green-500: #009933;
+  --ds-color-green-600: #007a29;
+  --ds-color-green-700: #005c1f;
+  --ds-color-green-800: #003d14;
+  --ds-color-green-900: #001f0a;
 
-  --ds-color-success: var(--ds-color-success-500);
-  --ds-color-warning: var(--ds-color-warning-500);
-  --ds-color-danger: var(--ds-color-danger-500);
+  /* Teal — hsl 180° */
+  --ds-color-teal-100: #ccf5f5;
+  --ds-color-teal-200: #99ebeb;
+  --ds-color-teal-300: #66e0e0;
+  --ds-color-teal-400: #33d6d6;
+  --ds-color-teal-500: #00cccc;
+  --ds-color-teal-600: #00a3a3;
+  --ds-color-teal-700: #007a7a;
+  --ds-color-teal-800: #005252;
+  --ds-color-teal-900: #002929;
 
-  --ds-color-focus-ring: var(--ds-color-primary-500);
+  /* Cyan — hsl 200° */
+  --ds-color-cyan-100: #cceeff;
+  --ds-color-cyan-200: #99ddff;
+  --ds-color-cyan-300: #66ccff;
+  --ds-color-cyan-400: #33bbff;
+  --ds-color-cyan-500: #00aaff;
+  --ds-color-cyan-600: #0088cc;
+  --ds-color-cyan-700: #006699;
+  --ds-color-cyan-800: #004466;
+  --ds-color-cyan-900: #002233;
+
+  /* Semantic: Content ---------------------------------------------------- */
+  --ds-color-content-primary: var(--ds-color-neutral-900);
+  --ds-color-content-secondary: var(--ds-color-neutral-800);
+  --ds-color-content-tertiary: var(--ds-color-neutral-600);
+  --ds-color-content-primary-inverse: var(--ds-color-neutral-50);
+  --ds-color-content-secondary-inverse: var(--ds-color-neutral-100);
+  --ds-color-content-tertiary-inverse: var(--ds-color-neutral-300);
+  --ds-color-content-disabled: var(--ds-color-neutral-300);
+  --ds-color-content-brand: var(--ds-color-brand-500);
+  --ds-color-content-link: var(--ds-color-blue-500);
+  --ds-color-content-link-hover: var(--ds-color-blue-600);
+  --ds-color-content-link-pressed: var(--ds-color-blue-700);
+  --ds-color-content-info: var(--ds-color-blue-500);
+  --ds-color-content-info-bold: var(--ds-color-blue-600);
+  --ds-color-content-notice: var(--ds-color-orange-500);
+  --ds-color-content-notice-bold: var(--ds-color-orange-700);
+  --ds-color-content-negative: var(--ds-color-red-500);
+  --ds-color-content-negative-bold: var(--ds-color-red-600);
+  --ds-color-content-positive: var(--ds-color-green-500);
+  --ds-color-content-positive-bold: var(--ds-color-green-600);
+
+  /* Semantic: Background ------------------------------------------------- */
+  --ds-color-bg-primary: var(--ds-color-neutral-50);
+  --ds-color-bg-hover: var(--ds-color-neutral-100);
+  --ds-color-bg-pressed: var(--ds-color-neutral-150);
+  --ds-color-bg-selected: var(--ds-color-brand-100);
+  --ds-color-bg-disabled: var(--ds-color-neutral-100);
+  --ds-color-bg-inverse: var(--ds-color-neutral-900);
+  --ds-color-bg-brand: var(--ds-color-brand-500);
+  --ds-color-bg-brand-hover: var(--ds-color-brand-600);
+  --ds-color-bg-brand-pressed: var(--ds-color-brand-700);
+  --ds-color-bg-info: var(--ds-color-blue-500);
+  --ds-color-bg-info-subtle: var(--ds-color-blue-100);
+  --ds-color-bg-notice: var(--ds-color-yellow-500);
+  --ds-color-bg-notice-subtle: var(--ds-color-yellow-100);
+  --ds-color-bg-negative: var(--ds-color-red-500);
+  --ds-color-bg-negative-hover: var(--ds-color-red-600);
+  --ds-color-bg-negative-pressed: var(--ds-color-red-700);
+  --ds-color-bg-negative-subtle: var(--ds-color-red-100);
+  --ds-color-bg-positive: var(--ds-color-green-500);
+  --ds-color-bg-positive-subtle: var(--ds-color-green-100);
+
+  /* Semantic: Border ----------------------------------------------------- */
+  --ds-color-border-primary: var(--ds-color-neutral-250);
+  --ds-color-border-secondary: var(--ds-color-neutral-200);
+  --ds-color-border-tertiary: var(--ds-color-neutral-150);
+  --ds-color-border-disabled: var(--ds-color-neutral-200);
+  --ds-color-border-brand: var(--ds-color-brand-500);
+  --ds-color-border-inverse: var(--ds-color-neutral-50);
+  --ds-color-border-focus: var(--ds-color-brand-400);
+  --ds-color-border-info: var(--ds-color-blue-500);
+  --ds-color-border-notice: var(--ds-color-yellow-500);
+  --ds-color-border-negative: var(--ds-color-red-500);
+  --ds-color-border-positive: var(--ds-color-green-500);
+  --ds-color-border-mono: var(--ds-color-neutral-900);
+
+  /* Semantic: Surface (elevation — all white in Figma today) ------------- */
+  --ds-color-surface-l0: var(--ds-color-white);
+  --ds-color-surface-l1: var(--ds-color-white);
+  --ds-color-surface-l2: var(--ds-color-white);
+  --ds-color-surface-l3: var(--ds-color-white);
+  --ds-color-surface-l4: var(--ds-color-white);
+  --ds-color-surface-l5: var(--ds-color-white);
+  --ds-color-surface-l6: var(--ds-color-white);
 }

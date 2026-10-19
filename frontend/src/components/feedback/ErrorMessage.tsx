@@ -21,13 +21,13 @@ export const ErrorMessage = ({
   <div
     role="alert"
     className={cn(
-      'flex flex-col items-start gap-3 rounded-card border border-danger-100 bg-danger-100/40 p-4',
+      'flex flex-col items-start gap-3 rounded-card border border-border-negative bg-bg-negative-subtle/40 p-4',
       className,
     )}
   >
     <div className="flex flex-col gap-1">
-      <h3 className="text-h3 text-text">{title}</h3>
-      <p className="text-body text-text-muted">{message}</p>
+      <h3 className="text-h3 text-content-primary">{title}</h3>
+      <p className="text-body text-content-tertiary">{message}</p>
     </div>
 
     {onRetry !== undefined ? (

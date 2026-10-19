@@ -18,8 +18,8 @@ export const NavigationItem = ({ to, icon, label, end, className }: NavigationIt
       cn(
         'flex min-h-11 items-center gap-3 rounded-control px-3 text-button transition-colors',
         isActive
-          ? 'bg-primary-soft font-semibold text-primary'
-          : 'text-text-muted hover:bg-surface-muted hover:text-text',
+          ? 'bg-bg-selected font-semibold text-content-brand'
+          : 'text-content-tertiary hover:bg-bg-hover hover:text-content-primary',
         className,
       )
     }

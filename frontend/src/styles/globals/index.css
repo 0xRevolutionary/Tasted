@@ -34,82 +34,68 @@
   --radius-*: initial;
   --shadow-*: initial;
 
-  --color-primary-50: var(--ds-color-primary-50);
-  --color-primary-100: var(--ds-color-primary-100);
-  --color-primary-200: var(--ds-color-primary-200);
-  --color-primary-300: var(--ds-color-primary-300);
-  --color-primary-400: var(--ds-color-primary-400);
-  --color-primary-500: var(--ds-color-primary-500);
-  --color-primary-600: var(--ds-color-primary-600);
-  --color-primary-700: var(--ds-color-primary-700);
-  --color-primary-800: var(--ds-color-primary-800);
-  --color-primary-900: var(--ds-color-primary-900);
+  /* Semantic colour tokens only (Figma FDS). Primitive scales exist solely as
+     --ds-* custom properties; components use these role-based utilities. */
+  --color-content-primary: var(--ds-color-content-primary);
+  --color-content-secondary: var(--ds-color-content-secondary);
+  --color-content-tertiary: var(--ds-color-content-tertiary);
+  --color-content-primary-inverse: var(--ds-color-content-primary-inverse);
+  --color-content-secondary-inverse: var(--ds-color-content-secondary-inverse);
+  --color-content-tertiary-inverse: var(--ds-color-content-tertiary-inverse);
+  --color-content-disabled: var(--ds-color-content-disabled);
+  --color-content-brand: var(--ds-color-content-brand);
+  --color-content-link: var(--ds-color-content-link);
+  --color-content-link-hover: var(--ds-color-content-link-hover);
+  --color-content-link-pressed: var(--ds-color-content-link-pressed);
+  --color-content-info: var(--ds-color-content-info);
+  --color-content-info-bold: var(--ds-color-content-info-bold);
+  --color-content-notice: var(--ds-color-content-notice);
+  --color-content-notice-bold: var(--ds-color-content-notice-bold);
+  --color-content-negative: var(--ds-color-content-negative);
+  --color-content-negative-bold: var(--ds-color-content-negative-bold);
+  --color-content-positive: var(--ds-color-content-positive);
+  --color-content-positive-bold: var(--ds-color-content-positive-bold);
 
-  --color-secondary-100: var(--ds-color-secondary-100);
-  --color-secondary-200: var(--ds-color-secondary-200);
-  --color-secondary-300: var(--ds-color-secondary-300);
-  --color-secondary-400: var(--ds-color-secondary-400);
-  --color-secondary-500: var(--ds-color-secondary-500);
-  --color-secondary-600: var(--ds-color-secondary-600);
-  --color-secondary-700: var(--ds-color-secondary-700);
-  --color-secondary-800: var(--ds-color-secondary-800);
-  --color-secondary-900: var(--ds-color-secondary-900);
+  --color-bg-primary: var(--ds-color-bg-primary);
+  --color-bg-hover: var(--ds-color-bg-hover);
+  --color-bg-pressed: var(--ds-color-bg-pressed);
+  --color-bg-selected: var(--ds-color-bg-selected);
+  --color-bg-disabled: var(--ds-color-bg-disabled);
+  --color-bg-inverse: var(--ds-color-bg-inverse);
+  --color-bg-brand: var(--ds-color-bg-brand);
+  --color-bg-brand-hover: var(--ds-color-bg-brand-hover);
+  --color-bg-brand-pressed: var(--ds-color-bg-brand-pressed);
+  --color-bg-info: var(--ds-color-bg-info);
+  --color-bg-info-subtle: var(--ds-color-bg-info-subtle);
+  --color-bg-notice: var(--ds-color-bg-notice);
+  --color-bg-notice-subtle: var(--ds-color-bg-notice-subtle);
+  --color-bg-negative: var(--ds-color-bg-negative);
+  --color-bg-negative-hover: var(--ds-color-bg-negative-hover);
+  --color-bg-negative-pressed: var(--ds-color-bg-negative-pressed);
+  --color-bg-negative-subtle: var(--ds-color-bg-negative-subtle);
+  --color-bg-positive: var(--ds-color-bg-positive);
+  --color-bg-positive-subtle: var(--ds-color-bg-positive-subtle);
 
-  --color-accent-100: var(--ds-color-accent-100);
-  --color-accent-200: var(--ds-color-accent-200);
-  --color-accent-300: var(--ds-color-accent-300);
-  --color-accent-400: var(--ds-color-accent-400);
-  --color-accent-500: var(--ds-color-accent-500);
-  --color-accent-600: var(--ds-color-accent-600);
-  --color-accent-700: var(--ds-color-accent-700);
-  --color-accent-800: var(--ds-color-accent-800);
-  --color-accent-900: var(--ds-color-accent-900);
+  --color-border-primary: var(--ds-color-border-primary);
+  --color-border-secondary: var(--ds-color-border-secondary);
+  --color-border-tertiary: var(--ds-color-border-tertiary);
+  --color-border-disabled: var(--ds-color-border-disabled);
+  --color-border-brand: var(--ds-color-border-brand);
+  --color-border-inverse: var(--ds-color-border-inverse);
+  --color-border-focus: var(--ds-color-border-focus);
+  --color-border-info: var(--ds-color-border-info);
+  --color-border-notice: var(--ds-color-border-notice);
+  --color-border-negative: var(--ds-color-border-negative);
+  --color-border-positive: var(--ds-color-border-positive);
+  --color-border-mono: var(--ds-color-border-mono);
 
-  --color-success-100: var(--ds-color-success-100);
-  --color-success-500: var(--ds-color-success-500);
-  --color-success-700: var(--ds-color-success-700);
-
-  --color-warning-100: var(--ds-color-warning-100);
-  --color-warning-500: var(--ds-color-warning-500);
-  --color-warning-700: var(--ds-color-warning-700);
-
-  --color-danger-100: var(--ds-color-danger-100);
-  --color-danger-500: var(--ds-color-danger-500);
-  --color-danger-700: var(--ds-color-danger-700);
-
-  --color-neutral-0: var(--ds-color-neutral-0);
-  --color-neutral-50: var(--ds-color-neutral-50);
-  --color-neutral-100: var(--ds-color-neutral-100);
-  --color-neutral-200: var(--ds-color-neutral-200);
-  --color-neutral-300: var(--ds-color-neutral-300);
-  --color-neutral-400: var(--ds-color-neutral-400);
-  --color-neutral-500: var(--ds-color-neutral-500);
-  --color-neutral-600: var(--ds-color-neutral-600);
-  --color-neutral-700: var(--ds-color-neutral-700);
-  --color-neutral-800: var(--ds-color-neutral-800);
-  --color-neutral-900: var(--ds-color-neutral-900);
-
-  --color-bg: var(--ds-color-bg);
-  --color-surface: var(--ds-color-surface);
-  --color-surface-muted: var(--ds-color-surface-muted);
-  --color-border: var(--ds-color-border);
-  --color-border-strong: var(--ds-color-border-strong);
-  --color-text: var(--ds-color-text);
-  --color-text-muted: var(--ds-color-text-muted);
-  --color-text-subtle: var(--ds-color-text-subtle);
-  --color-text-inverted: var(--ds-color-text-inverted);
-  --color-primary: var(--ds-color-primary);
-  --color-primary-hover: var(--ds-color-primary-hover);
-  --color-primary-soft: var(--ds-color-primary-soft);
-  --color-primary-contrast: var(--ds-color-primary-contrast);
-  --color-secondary: var(--ds-color-secondary);
-  --color-secondary-soft: var(--ds-color-secondary-soft);
-  --color-accent: var(--ds-color-accent);
-  --color-accent-soft: var(--ds-color-accent-soft);
-  --color-success: var(--ds-color-success);
-  --color-warning: var(--ds-color-warning);
-  --color-danger: var(--ds-color-danger);
-  --color-focus-ring: var(--ds-color-focus-ring);
+  --color-surface-l0: var(--ds-color-surface-l0);
+  --color-surface-l1: var(--ds-color-surface-l1);
+  --color-surface-l2: var(--ds-color-surface-l2);
+  --color-surface-l3: var(--ds-color-surface-l3);
+  --color-surface-l4: var(--ds-color-surface-l4);
+  --color-surface-l5: var(--ds-color-surface-l5);
+  --color-surface-l6: var(--ds-color-surface-l6);
 
   --font-sans: var(--ds-font-sans);
   --font-display: var(--ds-font-display);
@@ -154,15 +140,15 @@
 
   body {
     min-height: 100dvh;
-    background-color: var(--ds-color-bg);
-    color: var(--ds-color-text);
+    background-color: var(--ds-color-bg-primary);
+    color: var(--ds-color-content-primary);
     font-family: var(--ds-font-sans);
     font-size: var(--ds-text-body-size);
     line-height: var(--ds-text-body-line-height);
   }
 
   :focus-visible {
-    outline: 2px solid var(--ds-color-focus-ring);
+    outline: 2px solid var(--ds-color-border-focus);
     outline-offset: 2px;
   }
 

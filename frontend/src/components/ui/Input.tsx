@@ -18,7 +18,7 @@ export const Input = ({ className, label, hint, error, id, ...rest }: InputProps
   return (
     <div className="flex flex-col gap-1">
       {label !== undefined ? (
-        <label htmlFor={inputId} className="text-caption font-medium text-text">
+        <label htmlFor={inputId} className="text-caption font-medium text-content-primary">
           {label}
         </label>
       ) : null}
@@ -29,11 +29,13 @@ export const Input = ({ className, label, hint, error, id, ...rest }: InputProps
         aria-invalid={error !== undefined || undefined}
         aria-describedby={description !== undefined ? describedById : undefined}
         className={cn(
-          'min-h-11 w-full rounded-control border bg-surface px-3 text-body text-text',
-          'placeholder:text-text-subtle',
-          'focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus-ring',
-          error !== undefined ? 'border-danger' : 'border-border hover:border-border-strong',
-          'disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-text-subtle',
+          'min-h-11 w-full rounded-control border bg-surface-l0 px-3 text-body text-content-primary',
+          'placeholder:text-content-disabled',
+          'focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-border-focus',
+          error !== undefined
+            ? 'border-border-negative'
+            : 'border-border-primary hover:border-border-secondary',
+          'disabled:cursor-not-allowed disabled:bg-bg-hover disabled:text-content-disabled',
           className,
         )}
       />
@@ -41,7 +43,10 @@ export const Input = ({ className, label, hint, error, id, ...rest }: InputProps
       {description !== undefined ? (
         <p
           id={describedById}
-          className={cn('text-caption', error !== undefined ? 'text-danger' : 'text-text-muted')}
+          className={cn(
+            'text-caption',
+            error !== undefined ? 'text-content-negative' : 'text-content-tertiary',
+          )}
         >
           {description}
         </p>

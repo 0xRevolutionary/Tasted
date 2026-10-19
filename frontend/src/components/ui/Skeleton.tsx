@@ -17,7 +17,7 @@ export const Skeleton = ({ className, rounded = 'md' }: SkeletonProps) => (
   <div
     aria-hidden="true"
     role="presentation"
-    className={cn('animate-pulse bg-neutral-200', roundedMap[rounded], className)}
+    className={cn('animate-pulse bg-bg-pressed', roundedMap[rounded], className)}
   />
 );
 

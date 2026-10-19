@@ -13,7 +13,7 @@
     font-family: var(--ds-font-display);
     font-weight: var(--ds-font-weight-semibold);
     letter-spacing: var(--ds-tracking-tight);
-    color: var(--ds-color-text);
+    color: var(--ds-color-content-primary);
     text-wrap: balance;
   }
 
@@ -61,7 +61,7 @@
   }
 
   ::selection {
-    background-color: var(--ds-color-primary-soft);
-    color: var(--ds-color-text);
+    background-color: var(--ds-color-bg-selected);
+    color: var(--ds-color-content-primary);
   }
 }
