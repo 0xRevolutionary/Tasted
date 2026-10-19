@@ -7,7 +7,10 @@
 
 :root {
   --ds-radius-none: 0;
-  --ds-radius-sm: 0.25rem;
+  --ds-radius-xs: 4px;
+  --ds-radius-s: 8px;
+  --ds-radius-m: 12px;
+  --ds-radius-s: 16px;
   --ds-radius-control: 0.5rem;
   --ds-radius-card: 0.75rem;
   --ds-radius-surface: 1rem;
