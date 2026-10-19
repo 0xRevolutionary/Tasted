@@ -6,8 +6,10 @@
  */
 
 :root {
-  --ds-shadow-sm: 0 1px 2px rgb(26 24 21 / 0.06);
-  --ds-shadow-md: 0 4px 12px rgb(26 24 21 / 0.08);
-  --ds-shadow-lg: 0 12px 32px rgb(26 24 21 / 0.12);
-  --ds-shadow-focus: 0 0 0 3px var(--ds-color-border-focus);
+  --ds-shadow-L1: 0 2px 4px rgb(00 00 00/0.08);
+  --ds-shadow-L2: 0 4px 8px rgb(00 00 00 / 0.1);
+  --ds-shadow-L3: 0 8px 16px rgb(00 00 00 / 0.1);
+  --ds-shadow-L4: 0 10px 20px rgb(00 00 00 / 0.1);
+  --ds-shadow-L5: 0 12px 24px rgb(00 00 00 / 0.1);
+  --ds-shadow-L6: 0 16px 32px rgb(00 00 00 / 0.1);
 }
