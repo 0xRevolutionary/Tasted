@@ -5,7 +5,7 @@ import { Outlet } from 'react-router-dom';
 
 /** Layout for the authentication screens. Keeps them clear of app navigation. */
 export const AuthLayout = () => (
-  <div className="flex min-h-dvh flex-col bg-bg">
+  <div className="flex min-h-dvh flex-col bg-bg-primary">
     <header className="px-4 py-6">
       <div className="mx-auto w-full max-w-md">
         <Brand />

@@ -17,10 +17,10 @@ const base =
   'disabled:pointer-events-none disabled:opacity-50';
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-primary-contrast hover:bg-primary-hover',
-  secondary: 'bg-surface text-text border border-border hover:bg-surface-muted',
-  ghost: 'bg-transparent text-text hover:bg-surface-muted',
-  danger: 'bg-danger text-text-inverted hover:opacity-90',
+  primary: 'bg-bg-brand text-content-primary-inverse hover:bg-bg-brand-hover',
+  secondary: 'bg-surface-l0 text-content-primary border border-border-primary hover:bg-bg-hover',
+  ghost: 'bg-transparent text-content-primary hover:bg-bg-hover',
+  danger: 'bg-bg-negative text-content-primary-inverse hover:opacity-90',
 };
 
 const sizes: Record<ButtonSize, string> = {

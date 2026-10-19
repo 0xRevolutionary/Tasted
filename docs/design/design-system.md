@@ -346,21 +346,21 @@ Avoid custom sizes unless necessary.
 
 # Colors
 
-Primary
+Two layers, mirroring Figma (FDS): primitives, then semantic roles.
 
-Secondary
+Primitives: Brand, Neutral, and the Blue, Purple, Violet, Red, Pink, Orange, Yellow, Green, Teal and Cyan scales.
 
-Accent
+Semantic roles (what components use): Content, Background, Border, Surface.
 
-Success
+Content: Primary, Secondary, Tertiary, their Inverses, Disabled, Brand, Link (default, hover, pressed), Info, Notice, Negative, Positive and their Bold variants.
 
-Warning
+Background: Primary, Hover, Pressed, Selected, Disabled, Inverse, Brand (default, hover, pressed), Info, Notice, Negative, Positive and their Subtle variants.
 
-Danger
+Border: Primary, Secondary, Tertiary, Disabled, Brand, Inverse, Focus, Info, Notice, Negative, Positive, Mono.
 
-Neutral
+Surface: L0 to L6 elevation levels (all white today).
 
-Exact color values are maintained in Figma.
+Exact color values are maintained in Figma and mirrored in frontend/src/styles/tokens/colors.css; components use the semantic roles only.
 
 ---
 
