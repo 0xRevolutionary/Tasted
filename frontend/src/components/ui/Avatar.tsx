@@ -13,11 +13,11 @@ export type AvatarProps = {
 };
 
 const sizeMap: Record<AvatarSize, string> = {
-  xs: 'size-6 text-[0.625rem]',
-  sm: 'size-8 text-xs',
-  md: 'size-10 text-caption',
-  lg: 'size-14 text-body',
-  xl: 'size-20 text-h3',
+  xs: 'size-6 text-xs',
+  sm: 'size-8 text-s',
+  md: 'size-10 text-m',
+  lg: 'size-14 text-l',
+  xl: 'size-20 text-heading-s',
 };
 
 const initialsOf = (name: string): string =>
@@ -36,7 +36,7 @@ export const Avatar = ({ src, name, alt, size = 'md', className }: AvatarProps) 
     <span
       className={cn(
         'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-circle',
-        'bg-bg-selected font-medium text-content-brand',
+        'bg-bg-selected font-semibold text-content-brand',
         sizeMap[size],
         className,
       )}

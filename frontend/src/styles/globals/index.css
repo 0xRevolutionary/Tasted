@@ -89,30 +89,61 @@
   --color-border-positive: var(--ds-color-border-positive);
   --color-border-mono: var(--ds-color-border-mono);
 
-  --color-surface-l0: var(--ds-color-surface-l0);
-  --color-surface-l1: var(--ds-color-surface-l1);
-  --color-surface-l2: var(--ds-color-surface-l2);
-  --color-surface-l3: var(--ds-color-surface-l3);
-  --color-surface-l4: var(--ds-color-surface-l4);
-  --color-surface-l5: var(--ds-color-surface-l5);
-  --color-surface-l6: var(--ds-color-surface-l6);
+  /* FDS "Primary/White" primitive, exposed directly — the Surface elevation
+     semantics were dropped as unused, and white is the only remaining source
+     for card/button/header backgrounds. */
+  --color-white: var(--ds-color-white);
 
   --font-sans: var(--ds-font-sans);
   --font-display: var(--ds-font-display);
   --font-mono: var(--ds-font-mono);
 
-  --text-h1: var(--ds-text-h1-size);
-  --text-h1--line-height: var(--ds-text-h1-line-height);
-  --text-h2: var(--ds-text-h2-size);
-  --text-h2--line-height: var(--ds-text-h2-line-height);
-  --text-h3: var(--ds-text-h3-size);
-  --text-h3--line-height: var(--ds-text-h3-line-height);
-  --text-body: var(--ds-text-body-size);
-  --text-body--line-height: var(--ds-text-body-line-height);
-  --text-caption: var(--ds-text-caption-size);
-  --text-caption--line-height: var(--ds-text-caption-line-height);
-  --text-button: var(--ds-text-button-size);
-  --text-button--line-height: var(--ds-text-button-line-height);
+  --text-heading-5xl: var(--ds-heading-5xl-size);
+  --text-heading-5xl--line-height: var(--ds-heading-5xl-line-height);
+  --text-heading-5xl--letter-spacing: var(--ds-heading-5xl-letter-spacing);
+  --text-heading-4xl: var(--ds-heading-4xl-size);
+  --text-heading-4xl--line-height: var(--ds-heading-4xl-line-height);
+  --text-heading-4xl--letter-spacing: var(--ds-heading-4xl-letter-spacing);
+  --text-heading-3xl: var(--ds-heading-3xl-size);
+  --text-heading-3xl--line-height: var(--ds-heading-3xl-line-height);
+  --text-heading-3xl--letter-spacing: var(--ds-heading-3xl-letter-spacing);
+  --text-heading-2xl: var(--ds-heading-2xl-size);
+  --text-heading-2xl--line-height: var(--ds-heading-2xl-line-height);
+  --text-heading-2xl--letter-spacing: var(--ds-heading-2xl-letter-spacing);
+  --text-heading-xl: var(--ds-heading-xl-size);
+  --text-heading-xl--line-height: var(--ds-heading-xl-line-height);
+  --text-heading-xl--letter-spacing: var(--ds-heading-xl-letter-spacing);
+  --text-heading-l: var(--ds-heading-l-size);
+  --text-heading-l--line-height: var(--ds-heading-l-line-height);
+  --text-heading-l--letter-spacing: var(--ds-heading-l-letter-spacing);
+  --text-heading-m: var(--ds-heading-m-size);
+  --text-heading-m--line-height: var(--ds-heading-m-line-height);
+  --text-heading-m--letter-spacing: var(--ds-heading-m-letter-spacing);
+  --text-heading-s: var(--ds-heading-s-size);
+  --text-heading-s--line-height: var(--ds-heading-s-line-height);
+  --text-heading-s--letter-spacing: var(--ds-heading-s-letter-spacing);
+  --text-heading-xs: var(--ds-heading-xs-size);
+  --text-heading-xs--line-height: var(--ds-heading-xs-line-height);
+  --text-heading-xs--letter-spacing: var(--ds-heading-xs-letter-spacing);
+  --text-heading-2xs: var(--ds-heading-2xs-size);
+  --text-heading-2xs--line-height: var(--ds-heading-2xs-line-height);
+  --text-heading-2xs--letter-spacing: var(--ds-heading-2xs-letter-spacing);
+
+  --text-xl: var(--ds-text-xl-size);
+  --text-xl--line-height: var(--ds-text-xl-line-height);
+  --text-xl--letter-spacing: var(--ds-text-xl-letter-spacing);
+  --text-l: var(--ds-text-l-size);
+  --text-l--line-height: var(--ds-text-l-line-height);
+  --text-l--letter-spacing: var(--ds-text-l-letter-spacing);
+  --text-m: var(--ds-text-m-size);
+  --text-m--line-height: var(--ds-text-m-line-height);
+  --text-m--letter-spacing: var(--ds-text-m-letter-spacing);
+  --text-s: var(--ds-text-s-size);
+  --text-s--line-height: var(--ds-text-s-line-height);
+  --text-s--letter-spacing: var(--ds-text-s-letter-spacing);
+  --text-xs: var(--ds-text-xs-size);
+  --text-xs--line-height: var(--ds-text-xs-line-height);
+  --text-xs--letter-spacing: var(--ds-text-xs-letter-spacing);
 
   --radius-sm: var(--ds-radius-sm);
   --radius-control: var(--ds-radius-control);
@@ -143,8 +174,8 @@
     background-color: var(--ds-color-bg-primary);
     color: var(--ds-color-content-primary);
     font-family: var(--ds-font-sans);
-    font-size: var(--ds-text-body-size);
-    line-height: var(--ds-text-body-line-height);
+    font-size: var(--ds-text-l-size);
+    line-height: var(--ds-text-l-line-height);
   }
 
   :focus-visible {
