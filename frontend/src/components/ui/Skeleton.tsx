@@ -3,17 +3,17 @@ import { type ReactNode } from 'react';
 
 export type SkeletonProps = {
   readonly className?: ClassValue;
-  readonly rounded?: 'sm' | 'md' | 'pill' | 'circle';
+  readonly rounded?: 'xs' | 's' | 'pill' | 'circle';
 };
 
 const roundedMap: Record<NonNullable<SkeletonProps['rounded']>, string> = {
-  sm: 'rounded-sm',
-  md: 'rounded-control',
+  xs: 'rounded-xs',
+  s: 'rounded-s',
   pill: 'rounded-pill',
   circle: 'rounded-circle',
 };
 
-export const Skeleton = ({ className, rounded = 'md' }: SkeletonProps) => (
+export const Skeleton = ({ className, rounded = 's' }: SkeletonProps) => (
   <div
     aria-hidden="true"
     role="presentation"

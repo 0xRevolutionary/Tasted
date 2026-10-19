@@ -65,7 +65,7 @@ export const DiscoveryPage = () => {
           {isEmptyFeed(data) && !isError ? <EmptyState title="Nothing to show yet" /> : null}
 
           {data !== undefined && !isEmptyFeed(data) ? (
-            <pre className="max-h-96 overflow-auto rounded-control bg-bg-hover p-3 font-mono text-m text-content-primary">
+            <pre className="max-h-96 overflow-auto rounded-s bg-bg-hover p-3 font-mono text-m text-content-primary">
               {JSON.stringify(data, null, 2)}
             </pre>
           ) : null}

@@ -302,25 +302,35 @@ Never mix icon sets.
 
 # Spacing
 
-Use a consistent spacing scale.
+Spacing follows the Figma FDS scale on a 4px grid.
 
-Example
+Named steps: 2XS 2, XS 4, S 8, M 12, L 16, XL 24, 2XL 32, 3XL 40.
 
-4px
+Larger steps: 4XL 48, 5XL 56, 6XL 64, 7XL 72, 8XL 80, 9XL 88, 10XL 96, 11XL 104, 12XL 112.
 
-8px
-
-12px
-
-16px
-
-24px
-
-32px
-
-48px
+Tailwind's numeric scale expresses the same values (p-4 = 16px); named steps are also available (p-l, gap-xl).
 
 Avoid arbitrary spacing.
+
+---
+
+# Radius
+
+Corners follow the Figma FDS scale.
+
+Steps: XS 4px, S 8px, M 12px, L 16px.
+
+Pill and circle use 9999px and 50%.
+
+Utilities: rounded-xs, rounded-s, rounded-m, rounded-l, rounded-pill, rounded-circle.
+
+---
+
+# Elevation
+
+Shadows follow the Figma FDS scale, L1 through L6.
+
+Use the level that matches the component's depth; do not invent custom shadows.
 
 ---
 
@@ -358,7 +368,7 @@ Background: Primary, Hover, Pressed, Selected, Disabled, Inverse, Brand (default
 
 Border: Primary, Secondary, Tertiary, Disabled, Brand, Inverse, Focus, Info, Notice, Negative, Positive, Mono.
 
-Figma's Surface L0-L6 elevation steps are deliberately unused; white backgrounds come from bg-white.
+Figma's Surface L0-L6 colour steps are deliberately unused; elevation is expressed with shadow-l1 to shadow-l6, and white backgrounds come from bg-white.
 
 Exact color values are maintained in Figma and mirrored in frontend/src/styles/tokens/colors.css; components use the semantic roles only.
 

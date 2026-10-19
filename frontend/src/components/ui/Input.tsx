@@ -29,7 +29,7 @@ export const Input = ({ className, label, hint, error, id, ...rest }: InputProps
         aria-invalid={error !== undefined || undefined}
         aria-describedby={description !== undefined ? describedById : undefined}
         className={cn(
-          'min-h-11 w-full rounded-control border bg-white px-3 text-l text-content-primary',
+          'min-h-11 w-full rounded-s border bg-white px-3 text-l text-content-primary',
           'placeholder:text-content-disabled',
           'focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-border-focus',
           error !== undefined

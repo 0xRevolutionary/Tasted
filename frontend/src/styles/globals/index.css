@@ -15,14 +15,14 @@
 @import '../typography/base.css';
 
 @theme {
-  /* Breakpoints (docs/design/design-system.md:67-93, 381-389).
+  /* Breakpoints (docs/design/design-system.md:67-93, 391-402).
      Added as aliases: `tablet:` and `desktop:` name the three-tier layout
      system more clearly than the numeric `md:` / `lg:` defaults. */
   --breakpoint-tablet: 48rem;
   --breakpoint-desktop: 64rem;
 
-  /* Spacing (docs/design/design-system.md:303-322). The design-system scale is
-     the default numeric scale, so only the base unit is declared. */
+  /* Spacing (docs/design/design-system.md:303-313). The FDS scale sits on the
+     4px grid, so the numeric scale and the named steps below are equivalent. */
   --spacing: 0.25rem;
 }
 
@@ -145,16 +145,42 @@
   --text-xs--line-height: var(--ds-text-xs-line-height);
   --text-xs--letter-spacing: var(--ds-text-xs-letter-spacing);
 
-  --radius-sm: var(--ds-radius-sm);
-  --radius-control: var(--ds-radius-control);
-  --radius-card: var(--ds-radius-card);
-  --radius-surface: var(--ds-radius-surface);
+  /* FDS spacing steps (docs/design/design-system.md:303-313). Named utilities
+     (p-l, gap-xl) coexist with the numeric 4px scale (p-4). */
+  --spacing-2xs: var(--ds-space-2xs);
+  --spacing-xs: var(--ds-space-xs);
+  --spacing-s: var(--ds-space-s);
+  --spacing-m: var(--ds-space-m);
+  --spacing-l: var(--ds-space-l);
+  --spacing-xl: var(--ds-space-xl);
+  --spacing-2xl: var(--ds-space-2xl);
+  --spacing-3xl: var(--ds-space-3xl);
+  --spacing-4xl: var(--ds-space-4xl);
+  --spacing-5xl: var(--ds-space-5xl);
+  --spacing-6xl: var(--ds-space-6xl);
+  --spacing-7xl: var(--ds-space-7xl);
+  --spacing-8xl: var(--ds-space-8xl);
+  --spacing-9xl: var(--ds-space-9xl);
+  --spacing-10xl: var(--ds-space-10xl);
+  --spacing-11xl: var(--ds-space-11xl);
+  --spacing-12xl: var(--ds-space-12xl);
+
+  /* Radius (docs/design/design-system.md:317-327). */
+  --radius-none: var(--ds-radius-none);
+  --radius-xs: var(--ds-radius-xs);
+  --radius-s: var(--ds-radius-s);
+  --radius-m: var(--ds-radius-m);
+  --radius-l: var(--ds-radius-l);
   --radius-pill: var(--ds-radius-pill);
   --radius-circle: var(--ds-radius-circle);
 
-  --shadow-sm: var(--ds-shadow-sm);
-  --shadow-md: var(--ds-shadow-md);
-  --shadow-lg: var(--ds-shadow-lg);
+  /* Elevation (docs/design/design-system.md:329-335). */
+  --shadow-l1: var(--ds-shadow-l1);
+  --shadow-l2: var(--ds-shadow-l2);
+  --shadow-l3: var(--ds-shadow-l3);
+  --shadow-l4: var(--ds-shadow-l4);
+  --shadow-l5: var(--ds-shadow-l5);
+  --shadow-l6: var(--ds-shadow-l6);
   --shadow-focus: var(--ds-shadow-focus);
 }
 
@@ -184,7 +210,7 @@
   }
 
   /* Animation supports usability only, never decoration
-     (docs/design/design-system.md:356-364). */
+     (docs/design/design-system.md:406-416). */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
