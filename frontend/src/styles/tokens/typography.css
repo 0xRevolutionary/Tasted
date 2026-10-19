@@ -1,36 +1,87 @@
 /**
  * Typography tokens.
  *
- * The type roles follow docs/design/design-system.md:327-344 (Heading 1-3, Body,
- * Caption, Button). Typeface selection is a PLACEHOLDER: the design system does
- * not name a typeface, so a system stack is used and no webfont is loaded.
+ * Values mirror the Figma FDS type spec. The Web-Desktop, Web-Mobile, iOS and
+ * Android tabs define identical values, so one scale serves every target.
+ * Two role families:
+ * - Heading 5XL..2XS: always Semibold; letter spacing tightens by step.
+ * - Text XL..XS: size only; the style is Regular or Semibold, chosen at
+ *   usage via --ds-font-weight-*.
+ *
+ * Typeface selection is a PLACEHOLDER: the FDS spec does not name a typeface,
+ * so a system stack is used and no webfont is loaded.
  */
 
 :root {
+  /* Typefaces ----------------------------------------------------------- */
   --ds-font-sans:
     ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --ds-font-display: var(--ds-font-sans);
   --ds-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
+  /* Weights — FDS defines Regular and Semibold only. --------------------- */
   --ds-font-weight-regular: 400;
-  --ds-font-weight-medium: 500;
   --ds-font-weight-semibold: 600;
-  --ds-font-weight-bold: 700;
 
-  --ds-text-h1-size: 1.875rem;
-  --ds-text-h1-line-height: 2.25rem;
-  --ds-text-h2-size: 1.5rem;
-  --ds-text-h2-line-height: 2rem;
-  --ds-text-h3-size: 1.25rem;
-  --ds-text-h3-line-height: 1.75rem;
-  --ds-text-body-size: 1rem;
-  --ds-text-body-line-height: 1.5rem;
-  --ds-text-caption-size: 0.875rem;
-  --ds-text-caption-line-height: 1.25rem;
-  --ds-text-button-size: 0.9375rem;
-  --ds-text-button-line-height: 1.25rem;
+  /* Heading scale — Semibold at every step. ----------------------------- */
+  --ds-heading-5xl-size: 4.5rem;
+  --ds-heading-5xl-line-height: 5rem;
+  --ds-heading-5xl-letter-spacing: -1px;
 
-  --ds-tracking-tight: -0.01em;
-  --ds-tracking-normal: 0;
-  --ds-tracking-wide: 0.02em;
+  --ds-heading-4xl-size: 4rem;
+  --ds-heading-4xl-line-height: 4.5rem;
+  --ds-heading-4xl-letter-spacing: -1px;
+
+  --ds-heading-3xl-size: 3.5rem;
+  --ds-heading-3xl-line-height: 4rem;
+  --ds-heading-3xl-letter-spacing: -1px;
+
+  --ds-heading-2xl-size: 3rem;
+  --ds-heading-2xl-line-height: 3.5rem;
+  --ds-heading-2xl-letter-spacing: -1px;
+
+  --ds-heading-xl-size: 2.5rem;
+  --ds-heading-xl-line-height: 3rem;
+  --ds-heading-xl-letter-spacing: -1px;
+
+  --ds-heading-l-size: 2rem;
+  --ds-heading-l-line-height: 2.5rem;
+  --ds-heading-l-letter-spacing: -1px;
+
+  --ds-heading-m-size: 1.5rem;
+  --ds-heading-m-line-height: 2rem;
+  --ds-heading-m-letter-spacing: -0.5px;
+
+  --ds-heading-s-size: 1.25rem;
+  --ds-heading-s-line-height: 1.75rem;
+  --ds-heading-s-letter-spacing: -0.5px;
+
+  --ds-heading-xs-size: 1rem;
+  --ds-heading-xs-line-height: 1.5rem;
+  --ds-heading-xs-letter-spacing: -0.5px;
+
+  --ds-heading-2xs-size: 0.875rem;
+  --ds-heading-2xs-line-height: 1.25rem;
+  --ds-heading-2xs-letter-spacing: 0;
+
+  /* Text scale — letter spacing 0 at every step. ------------------------ */
+  --ds-text-xl-size: 1.25rem;
+  --ds-text-xl-line-height: 1.75rem;
+  --ds-text-xl-letter-spacing: 0;
+
+  --ds-text-l-size: 1rem;
+  --ds-text-l-line-height: 1.5rem;
+  --ds-text-l-letter-spacing: 0;
+
+  --ds-text-m-size: 0.875rem;
+  --ds-text-m-line-height: 1.25rem;
+  --ds-text-m-letter-spacing: 0;
+
+  --ds-text-s-size: 0.75rem;
+  --ds-text-s-line-height: 1rem;
+  --ds-text-s-letter-spacing: 0;
+
+  --ds-text-xs-size: 0.625rem;
+  --ds-text-xs-line-height: 0.875rem;
+  --ds-text-xs-letter-spacing: 0;
 }

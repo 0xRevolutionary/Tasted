@@ -5,7 +5,7 @@ export const Brand = ({ className }: { className?: string }) => (
     to="/"
     className={
       className ??
-      'font-display text-h3 font-bold tracking-tight text-content-primary transition-opacity hover:opacity-80'
+      'font-display text-heading-s font-semibold text-content-primary transition-opacity hover:opacity-80'
     }
   >
     Tasted
