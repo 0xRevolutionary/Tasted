@@ -15,7 +15,7 @@
 @import '../typography/base.css';
 
 @theme {
-  /* Breakpoints (docs/design/design-system.md:67-93, 391-402).
+  /* Breakpoints (docs/design/design-system.md:67-93, 395-406).
      Added as aliases: `tablet:` and `desktop:` name the three-tier layout
      system more clearly than the numeric `md:` / `lg:` defaults. */
   --breakpoint-tablet: 48rem;
@@ -33,6 +33,7 @@
   --text-*: initial;
   --radius-*: initial;
   --shadow-*: initial;
+  --blur-*: initial;
 
   /* Semantic colour tokens only (Figma FDS). Primitive scales exist solely as
      --ds-* custom properties; components use these role-based utilities. */
@@ -182,6 +183,13 @@
   --shadow-l5: var(--ds-shadow-l5);
   --shadow-l6: var(--ds-shadow-l6);
   --shadow-focus: var(--ds-shadow-focus);
+
+  /* Blur (docs/design/design-system.md:329-337). Both `blur-*` and
+     `backdrop-blur-*` utilities resolve from these. */
+  --blur-xs: var(--ds-blur-xs);
+  --blur-s: var(--ds-blur-s);
+  --blur-m: var(--ds-blur-m);
+  --blur-l: var(--ds-blur-l);
 }
 
 @layer base {
@@ -210,7 +218,7 @@
   }
 
   /* Animation supports usability only, never decoration
-     (docs/design/design-system.md:406-416). */
+     (docs/design/design-system.md:410-420). */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
