@@ -4,7 +4,7 @@ import { NavLink } from 'react-router-dom';
 
 /**
  * Mobile navigation. Fixed to the bottom of the viewport with 44px minimum touch
- * targets (docs/design/design-system.md:69-75, 379-381).
+ * targets (docs/design/design-system.md:69-75, 383-385).
  */
 export const BottomNavigation = () => (
   <nav

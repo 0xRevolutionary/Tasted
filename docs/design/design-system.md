@@ -332,6 +332,10 @@ Shadows follow the Figma FDS scale, L1 through L6.
 
 Use the level that matches the component's depth; do not invent custom shadows.
 
+Blur steps (xs, s, m, l) mirror the Figma FDS blur scale for background blur.
+
+Use backdrop-blur-* behind translucent surfaces; do not invent custom blur radii.
+
 ---
 
 # Typography
