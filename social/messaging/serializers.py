@@ -1,6 +1,7 @@
+import uuid
+from django.db.models import Q
 from rest_framework import serializers
 from .models import Conversation, Message
-import uuid
 
 class ConversationSerializer(serializers.ModelSerializer):
     class Meta:
@@ -24,12 +25,19 @@ class ConversationSerializer(serializers.ModelSerializer):
         convo, created = Conversation.objects.get_or_create(user1_id=ids[0], user2_id=ids[1])
         return convo
 
+# shrink the queryset to only get the user conversation and not others
+class OwnConversationField(serializers.PrimaryKeyRelatedField):
+    def get_queryset(self):
+        caller_id = self.context['request'].user.id
+        return Conversation.objects.filter(Q(user1_id=caller_id) | Q(user2_id=caller_id))
+
 class MessageSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Message
         fields= '__all__'
         read_only_fields = ['id', 'sender_id', 'sent_at']
+        conversation = OwnConversationField()
 
     def validate(self, attrs):
         caller_id = uuid.UUID(self.context['request'].user.id)
