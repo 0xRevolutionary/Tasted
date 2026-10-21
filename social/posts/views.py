@@ -21,6 +21,7 @@ class PostViewSet(viewsets.ModelViewSet):
         if self.request.user.role not in Post.PostType.values:
             raise ValidationError({"PostType": ["Invalid PostType"]})
         serializer.save(user_id=self.request.user.id, post_type=self.request.user.role)
+    
     def get_queryset(self):
         queryset = Post.objects.all()
         restaurant_id = self.request.query_params.get('restaurant_id')
