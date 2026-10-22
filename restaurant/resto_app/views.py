@@ -5,6 +5,7 @@ from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny
 from rest_framework.permissions import IsAuthenticated
 from .authentication import TokenAuthentication
+# from rest_framework_simplejwt.authentication import JWTStatelessUserAuthentication
 from .models import *
 from .serializer import *
 
@@ -39,6 +40,11 @@ class GetResto(APIView):
     permission_classes=[AllowAny]
     def get(self, request):
         resto_id = request.query_params.get("id");
+        try:
+            resto_id = uuid.UUID(resto_id)
+        except ValueError:
+            return Response({'error':'invalid resto_id'}, status=400)
+
         if not resto_id:
             return Response({'error':'invalid resto_id'}, status=400);
         restaurant = Restaurant.objects.filter(id=resto_id)
@@ -98,59 +104,109 @@ class UpdateResto(APIView):
 class createMenuItem(APIView):
     authentication_classes=[TokenAuthentication]
     def post(self, request):
-        #authorization check
-#        restos = Restaurant.objects.get(business_user_id=request.user.id)
-#        if not restos or restos.id != resto_id:
-#            return Response({'error':'Unauthorized!'}, status=401)
+        #authorization check----
+        restos = Restaurant.objects.filter(business_user_id=request.user.id).first()
+        if not restos:
+            return Response({'error':'restaurant not found!'}, status=401)
         if not request.user.role == "restaurant":
             return Response({'error':'Unauthorized!'}, status=401)
-        resto_id = request.data.get("resto_id")
-        if not Restaurant.objects.filter(id=resto_id).exists():
-             return Response({'error':'resto id not found'}, status=400)
+        #------
+        #resto_id = request.data.get("resto_id")
+        #if not resto_id:
+        #    return Response({'error':'resto_id is required'}, status=400)
+        #try:
+        #    resto_id = uuid.UUID(resto_id)
+        #except ValueError:
+        #    return Response({'error':'invalid resto_id'}, status=400)
+
+        #if not Restaurant.objects.filter(id=resto_id).exists():
+        #     return Response({'error':'resto id not found'}, status=400)
         name = request.data.get("name")
-        if MenuItems.objects.filter(name=name, restaurant_id=resto_id).exists():
+        if not name:
+            return Response({'error':'name is required'}, status=400)
+        if MenuItems.objects.filter(name=name, restaurant_id=restos.id).exists():
             return Response({'error':'item with this name already exists'}, status=400)
         serializer = serialize_items(data=request.data)
         serializer.is_valid(raise_exception=True)
-        menu_instance=serializer.save(restaurant_id=resto_id)
+        menu_instance=serializer.save(restaurant_id=restos.id)
         return Response({'created-menuItem-id':menu_instance.id}, status=200);
 
 class updateMenuItem(APIView):
     authentication_classes=[TokenAuthentication]
     def patch(self, request):
-        restos= Restaurant.objects.get(business_user_id=request.user.id)
-        if not restos or restos.id != request.data.get("resto_id"):
-            return Response({'error':'Unauthorized!'}, status=401)
-        menu_item=MenuItems.objects.get(id=request.data.get("item_id"))
+        restos= Restaurant.objects.filter(business_user_id=request.user.id).first()
+        if not restos:
+            return Response({'error':'restaurant not found!'}, status=401)
+        menu_item=request.query_params.get("item_id")
+        if not menu_item:
+            return Response({'error':'item_id error!'}, status=400)
+        try:
+            menu_item=uuid.UUID(menu_item)
+        except ValueError:
+            return Response({'error':'invalid item_id'}, status=400)
+
+        menu_item=MenuItems.objects.filter(id=menu_item, restaurant_id=restos.id).first()
+        if not menu_item:
+            return Response({'error':'menu item not found!'}, status=400)
         serializer = serialize_items(instance=menu_item, data=request.data,partial=True)
         serializer.is_valid(raise_exception=True)
         menu_instance= serializer.save()
         return Response({'updated successfuly':menu_instance.name}, status=200)
 
 class getMenuOfresto(APIView):
+    authentication_classes= []
     permission_classes=[AllowAny]
     def get(self, request):
         resto_id=request.query_params.get("resto_id")
         if not resto_id:
-            return Response({'error':'invalid resto-id'},status=400)
-       # menu_items=MenuItems.objects.all().filter(restaurant_id=resto_id)
-       # if not menu_items:
-       #     return Response({'error':'resto id not found'}, status=400)
+            return Response({'error':'invalid resto_id'},status=400)
+        try:
+            resto_id=uuid.UUID(resto_id)
+        except ValueError:
+            return Response({'error':'invalid resto_id!'},status=400)
         items = MenuItems.objects.filter(restaurant_id=resto_id)
-        serializer = serialize_items(items, many=True)
+        if not items:
+            return Response({'error':'no items found for this resto'}, status=400)
 
+        serializer = serialize_items(items, many=True)
         return Response(serializer.data, status=200)
 
 class getItemBYid(APIView):
+    authentication_classes=[]
     permission_classes=[AllowAny]
     def get(self, request):
-        if not request.query_params.get('item-id'):
-            return Response({'error':'invalid item id'}, status=400)
-        itemId= request.query_params.get('item_id');
-        menuItem = MenuItems.objects.get(id =itemId)
-        serializer = serialize_items(menuItem)
+        item_id=request.query_params.get("item_id")
+        if not item_id:
+            return Response({'error':'item_id error!'}, status=400)
+        try:
+            item_id=uuid.UUID(item_id)
+        except ValueError:
+            return Response({'error':'invalid item_id'}, status=400)
+        menuItem = MenuItems.objects.filter(id=item_id)
+        if not menuItem:
+            return Response({'error':'menu item not found!'}, status=400)
+        serializer = serialize_items(menuItem.first())
 
         return Response(serializer.data, status=200);
+
+class deleteMenuItem(APIView):
+    authentication_classes=[TokenAuthentication]
+    def delete(self, request):
+        restos= Restaurant.objects.filter(business_user_id=request.user.id).first()
+        if not restos:
+            return Response({'error':'restaurant not found!'}, status=401)
+        item_id=request.query_params.get("item_id")
+        if not item_id:
+            return Response({'error':'item_id error!'}, status=400)
+        try:
+            item_id=uuid.UUID(item_id)
+        except ValueError:
+            return Response({'error':'invalid item_id'}, status=400)
+        menu_items=MenuItems.objects.filter(id=item_id, restaurant_id=restos.id).first()
+        if not menu_items:
+            return Response({'error':'menu item not found!'}, status=400)
+        menu_items.delete()
+        return Response({'deleted successfuly!':menu_items.id}, status=200)
 
 class createOrder(APIView):
     authentication_classes=[TokenAuthentication]
@@ -165,10 +221,6 @@ class createOrder(APIView):
         serializer.is_valid(raise_exception=True)
         order_instance=serializer.save(user_id=request.user.id, menu_item_id=request.data.get("item_id"),resto_id=resto_id)
         return Response({'order-created-id':order_instance.id}, status=200);
-    def delete(self, request):
-        menu_items=MenuItems.objects.get(id=request.query_params.get("item_id"))
-        menu_items.delete()
-        return Response({'deleted successfuly!':menu_items.id}, status=200)
 
 class getOrders(APIView):
     authentication_classes = [TokenAuthentication]

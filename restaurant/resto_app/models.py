@@ -31,7 +31,7 @@ class Restaurant(models.Model):
 class MenuItems(models.Model):
     id=models.UUIDField(primary_key=True,default=uuid.uuid4, editable=False)
     restaurant_id=models.UUIDField(editable=False,null=True);
-    name=models.CharField(max_length=200,null=True);
+    name=models.CharField(unique=True, max_length=200,null=True);
     description=models.CharField(max_length=200,null=True);
     price=models.DecimalField(max_digits=10, decimal_places=4,null=True)
     category=models.CharField(max_length=300,null=True)
@@ -40,8 +40,6 @@ class MenuItems(models.Model):
     created_at=models.DateTimeField(auto_now_add=True)
     updated_at=models.DateTimeField(auto_now=True)
 
-    def __str__(self):
-        print(f"this resto : {self.name}");
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=['name', 'restaurant_id'],

@@ -3,7 +3,6 @@ from .views import *
 
 urlpatterns = [
         path('create', createResto.as_view(), name='resto-create'),
-        path('add-order', createOrder.as_view(), name='adding-order'),
         #        path('<uuid:resto_id>/',GetResto.as_view(), name='resto-id'),
         path('user/', GetRestoOFuser.as_view(), name='resto-user-id'),#to change so it be the home page /restaurant/
         path('update/id', UpdateResto.as_view(), name='update-resto'),
@@ -12,12 +11,12 @@ urlpatterns = [
         
         #menu routing
         path('add-menu', createMenuItem.as_view(), name='adding-menu'),
-        path('update-menu', updateMenuItem.as_view(), name='update-menu'),
-        path('resto/menu/', getMenuOfresto.as_view(), name='getMainMenu'),
-        path('menuItemId/', getItemBYid.as_view(), name='getMenuById'),
+        path('update-menu/', updateMenuItem.as_view(), name='update-menu'),
+        path('menu/items/', getMenuOfresto.as_view(), name='getMainMenu'),
+        path('menu/itemId/', getItemBYid.as_view(), name='getMenuById'),
+        path('delete/Item/', deleteMenuItem.as_view(), name='deleteItem'),
 
         #order routing
         path('add-order/', createOrder.as_view(), name='createOrder'),
-        path('del-order/', createOrder.as_view(), name='deleteOrder'),
         path('get-order/', getOrders.as_view(), name='get-order'),
 ]
