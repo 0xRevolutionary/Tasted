@@ -21,7 +21,11 @@ class JWTAuthMiddleware:
         scope["user"] = None
 
         # Extract the token from the URL
-        query_string = scope.get("query_string", b"").decode()
+        try:
+            query_string = scope.get("query_string", b"").decode()
+        except UnicodeDecodeError:
+            return await self.app(scope, receive, send)
+
         params = parse_qs(query_string)
         tokens = params.get("token", [])
 

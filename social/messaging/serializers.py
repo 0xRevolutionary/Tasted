@@ -3,6 +3,48 @@ from django.db.models import Q
 from rest_framework import serializers
 from .models import Conversation, Message
 
+import json
+import os
+from urllib.parse import urlencode
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+from rest_framework.exceptions import APIException
+
+class UserServiceUnavailable(APIException):
+    status_code = 503
+    default_detail = "Could not verify the recipient. Please try again."
+    default_code = "user_service_unavailable"
+
+def check_recipient_exists(user_id, authorization):
+    base_url = os.environ.get(
+        "USER_SERVICE_URL",
+        "http://user-management:8000",
+    ).rstrip("/")
+    query = urlencode({"user_id": str(user_id)})
+
+    request = Request(
+        f"{base_url}/api/getUserById?{query}",
+        headers={
+            "Authorization": authorization,
+            "Accept": "application/json",
+        },
+    )
+    try:
+        with urlopen(request, timeout=3) as response:
+            if response.status != 200:
+                raise UserServiceUnavailable()
+    except HTTPError as exc:
+        with exc:
+            try:
+                body = json.load(exc)
+            except (ValueError, UnicodeError):
+                body = None
+        if (exc.code == 400 and isinstance(body, dict) and body.get("err") == "user does not exist"):
+            raise serializers.ValidationError({"other_user_id": "This user does not exist."}) from exc
+        raise UserServiceUnavailable() from exc
+    except (URLError, OSError) as exc:
+        raise UserServiceUnavailable() from exc
+
 class ConversationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Conversation
@@ -12,10 +54,18 @@ class ConversationSerializer(serializers.ModelSerializer):
     other_user_id = serializers.UUIDField(write_only=True)
 
     def validate(self, attrs):
+        request = self.context['request']
         caller_id = uuid.UUID(self.context['request'].user.id)
         other_id = attrs['other_user_id']
         if other_id == caller_id:
             raise serializers.ValidationError({"detail": ["You can't start a conversation with yourself"]})
+        user_id, user2_id = sorted([caller_id, other_id])
+        conversation_exists = Conversation.objects.filter(
+            user1_id=user_id,
+            user2_id=user2_id
+        ).exists()
+        if not conversation_exists:
+            check_recipient_exists(other_id, request.headers.get("Authorization", ""))
         return attrs
 
     def create(self, validated_data):
@@ -33,11 +83,12 @@ class OwnConversationField(serializers.PrimaryKeyRelatedField):
 
 class MessageSerializer(serializers.ModelSerializer):
 
+    conversation = OwnConversationField()
+
     class Meta:
         model = Message
         fields= '__all__'
         read_only_fields = ['id', 'sender_id', 'sent_at']
-        conversation = OwnConversationField()
 
     def validate(self, attrs):
         caller_id = uuid.UUID(self.context['request'].user.id)
