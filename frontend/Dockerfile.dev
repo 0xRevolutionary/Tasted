@@ -1,0 +1,20 @@
+# syntax=docker/dockerfile:1
+
+# Development image: runs the Vite dev server with HMR.
+#
+# The compose file bind-mounts the source over /app and keeps this image's
+# node_modules alive through an anonymous volume, so the image only needs to be
+# rebuilt when dependencies change.
+
+FROM node:24-alpine
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+
+EXPOSE 5173
+
+CMD ["npm", "run", "dev"]

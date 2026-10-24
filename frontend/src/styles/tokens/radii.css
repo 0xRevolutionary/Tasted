@@ -1,0 +1,16 @@
+/**
+ * Border radius tokens: the Figma FDS radius scale.
+ *
+ * The xs..l steps map to 4/8/12/16px; pill and circle are geometric values,
+ * not scale steps. Values are rem so corners scale with the root font size.
+ */
+
+:root {
+  --ds-radius-none: 0;
+  --ds-radius-xs: 0.25rem; /* 4px */
+  --ds-radius-s: 0.5rem; /* 8px */
+  --ds-radius-m: 0.75rem; /* 12px */
+  --ds-radius-l: 1rem; /* 16px */
+  --ds-radius-pill: 9999px;
+  --ds-radius-circle: 50%;
+}
