@@ -16,8 +16,8 @@
  */
 
 :root {
-  --ds-blur-xs: 4px; /* PLACEHOLDER */
-  --ds-blur-s: 8px; /* PLACEHOLDER */
-  --ds-blur-m: 12px; /* PLACEHOLDER */
-  --ds-blur-l: 16px; /* PLACEHOLDER */
+  --ds-blur-sm: 8px; /* PLACEHOLDER */
+  --ds-blur-md: 16px; /* PLACEHOLDER */
+  --ds-blur-lg: 24px; /* PLACEHOLDER */
+  --ds-blur-xl: 40px; /* PLACEHOLDER */
 }
