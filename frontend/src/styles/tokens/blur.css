@@ -1,0 +1,23 @@
+/**
+ * Blur effect tokens: the Figma FDS blur scale.
+ *
+ * PLACEHOLDER VALUES — replace the px values below with the actual numbers
+ * from the Figma "Effects" section and rename the steps if Figma uses
+ * different names.
+ *
+ * Figma distinguishes two kinds of blur:
+ * - Background blur: frosted glass behind translucent surfaces (headers,
+ *   sheets, modals). This is what UI chrome uses; CSS: backdrop-filter.
+ * - Layer blur: blurs the element itself. Not used for UI chrome.
+ *
+ * Blur stays in px on purpose: it is an optical effect, not layout, so it
+ * should not scale with the root font size (same reasoning as shadows).
+ * Both `blur-*` and `backdrop-blur-*` utilities read these tokens.
+ */
+
+:root {
+  --ds-blur-sm: 8px; /* PLACEHOLDER */
+  --ds-blur-md: 16px; /* PLACEHOLDER */
+  --ds-blur-lg: 24px; /* PLACEHOLDER */
+  --ds-blur-xl: 40px; /* PLACEHOLDER */
+}

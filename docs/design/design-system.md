@@ -302,43 +302,57 @@ Never mix icon sets.
 
 # Spacing
 
-Use a consistent spacing scale.
+Spacing follows the Figma FDS scale on a 4px grid.
 
-Example
+Named steps: 2XS 2, XS 4, S 8, M 12, L 16, XL 24, 2XL 32, 3XL 40.
 
-4px
+Larger steps: 4XL 48, 5XL 56, 6XL 64, 7XL 72, 8XL 80, 9XL 88, 10XL 96, 11XL 104, 12XL 112.
 
-8px
-
-12px
-
-16px
-
-24px
-
-32px
-
-48px
+Tailwind's numeric scale expresses the same values (p-4 = 16px); named steps are also available (p-l, gap-xl).
 
 Avoid arbitrary spacing.
 
 ---
 
+# Radius
+
+Corners follow the Figma FDS scale.
+
+Steps: XS 4px, S 8px, M 12px, L 16px.
+
+Pill and circle use 9999px and 50%.
+
+Utilities: rounded-xs, rounded-s, rounded-m, rounded-l, rounded-pill, rounded-circle.
+
+---
+
+# Elevation
+
+Shadows follow the Figma FDS scale, L1 through L6.
+
+Use the level that matches the component's depth; do not invent custom shadows.
+
+Blur steps (xs, s, m, l) mirror the Figma FDS blur scale for background blur.
+
+Use backdrop-blur-* behind translucent surfaces; do not invent custom blur radii.
+
+---
+
 # Typography
 
-Use a limited typography hierarchy.
+Roles mirror the Figma FDS type scale (identical values on web, iOS and Android).
 
-Heading 1
+Headings (Semibold): 5XL 72/80, 4XL 64/72, 3XL 56/64, 2XL 48/56, XL 40/48, L 32/40 — letter spacing -1px.
 
-Heading 2
+Headings M 24/32, S 20/28 and XS 16/24 use -.5px letter spacing; 2XS 14/20 uses 0.
 
-Heading 3
+Text: XL 20/28, L 16/24, M 14/20, S 12/16, XS 10/14 — letter spacing 0.
 
-Body
+Text styles come in Regular and Semibold; headings are always Semibold.
 
-Caption
+Values live in Figma and are mirrored in frontend/src/styles/tokens/typography.css.
 
-Button
+Utilities: text-heading-* and text-xl, text-l, text-m, text-s, text-xs — each carries size, line height and letter spacing.
 
 Avoid custom sizes unless necessary.
 
@@ -346,21 +360,21 @@ Avoid custom sizes unless necessary.
 
 # Colors
 
-Primary
+Two layers, mirroring Figma (FDS): primitives, then semantic roles.
 
-Secondary
+Primitives: Brand, Neutral, and the Blue, Purple, Violet, Red, Pink, Orange, Yellow, Green, Teal and Cyan scales.
 
-Accent
+Semantic roles (what components use): Content, Background, Border; the "Primary/White" primitive is exposed directly as bg-white.
 
-Success
+Content: Primary, Secondary, Tertiary, their Inverses, Disabled, Brand, Link (default, hover, pressed), Info, Notice, Negative, Positive and their Bold variants.
 
-Warning
+Background: Primary, Hover, Pressed, Selected, Disabled, Inverse, Brand (default, hover, pressed), Info, Notice, Negative, Positive and their Subtle variants.
 
-Danger
+Border: Primary, Secondary, Tertiary, Disabled, Brand, Inverse, Focus, Info, Notice, Negative, Positive, Mono.
 
-Neutral
+Figma's Surface L0-L6 colour steps are deliberately unused; elevation is expressed with shadow-l1 to shadow-l6, and white backgrounds come from bg-white.
 
-Exact color values are maintained in Figma.
+Exact color values are maintained in Figma and mirrored in frontend/src/styles/tokens/colors.css; components use the semantic roles only.
 
 ---
 
