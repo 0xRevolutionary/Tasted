@@ -211,12 +211,25 @@ class deleteMenuItem(APIView):
 class createOrder(APIView):
     authentication_classes=[TokenAuthentication]
     def post(self, request):
-        menu_item= MenuItems.objects.get(id=request.data.get("item_id"))
+        item_id = request.data.get("item_id")
+        if not item_id:
+            return Response({'error':'invalid item_id'})
+        try:
+            item_id = uuid.UUID(item_id)
+        except ValueError:
+            return Response({'error':'invalid item_id'}, status=400)
+        menu_item= MenuItems.objects.filter(id=item_id).first()
         if not menu_item:
             return Response({'error':'item not found'}, status=400)
         resto_id=request.data.get("resto_id")
-        if not resto_id or not Restaurant.objects.filter(id=resto_id).exists():
-            return Response({'error':'resto id not found'}, status=400)
+        if not resto_id:
+            return Response({'error':'invalid item_id'})
+        try:
+            resto_id = uuid.UUID(resto_id)
+        except ValueError:
+            return Response({'error':'invalid resto_id'}, status=400)
+        if not resto_id or not Restaurant.objects.filter(id=resto_id).first():
+            return Response({'error':'resto not found'}, status=400)
         serializer = serialize_order(data=request.data)
         serializer.is_valid(raise_exception=True)
         order_instance=serializer.save(user_id=request.user.id, menu_item_id=request.data.get("item_id"),resto_id=resto_id)
@@ -225,7 +238,14 @@ class createOrder(APIView):
 class getOrders(APIView):
     authentication_classes = [TokenAuthentication]
     def get(self, request):
-        orders=OrderRequest.objects.all().filter(request.user.id);
+        order_id = request.query_params.get('order_id')
+        try:
+            order_id = uuid.UUID(order_id)
+        except ValueError:
+            return Response({'error':'invalid order_id'})
+        orders=OrderRequest.objects.filter(user_id=request.user.id, id=order_id);
+        if not orders.first():
+            return Response({'error':'no orders for now'}, status=400)
         serializer= serialize_orders(orders,many=True)
         serializer.is_valid(raise_exception=True)
         return Response({'order-data':serializer.data}, status=200)

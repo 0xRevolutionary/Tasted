@@ -2,8 +2,8 @@ from django.urls import path
 from .views import *
 
 urlpatterns = [
+        # resto routing       
         path('create', createResto.as_view(), name='resto-create'),
-        #        path('<uuid:resto_id>/',GetResto.as_view(), name='resto-id'),
         path('user/', GetRestoOFuser.as_view(), name='resto-user-id'),#to change so it be the home page /restaurant/
         path('update/id', UpdateResto.as_view(), name='update-resto'),
         path('s/', GetAllRestos.as_view(),name='all-resto'),
