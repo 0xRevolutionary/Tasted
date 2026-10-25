@@ -17,12 +17,13 @@ services:
   upload:
     build: ./upload
     volumes:
-      - media_data:/media/avatar_pic
+      - media_data:/data
     ports:
       - "8888:8888"
     environment:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      UPLOAD_DATA_DIR: /data
 
   resto_management:
     build: ./restaurant
