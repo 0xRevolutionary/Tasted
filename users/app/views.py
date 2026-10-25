@@ -10,6 +10,9 @@ from django.contrib.auth import authenticate
 from django.db.models import F
 from .permissions import IsInternalService
 from django.core.validators import validate_email
+from django.utils import timezone
+from django.shortcuts import get_object_or_404
+from datetime import timedelta
 
 # Create your views here.
 
@@ -165,3 +168,19 @@ class UpdateAvatar(APIView):
         user.avatar_url = request.data.get('avatar_url')
         user.save()
         return Response({'status': 'updated'})
+
+class Heartbeat(APIView):
+    def post(self, request):
+        request.user.last_seen = timezone.now()
+        request.user.save(update_fields=["last_seen"])
+        return Response({'status': 'updated'})
+
+    def get(self, request):
+        username = request.query_params.get('username')
+        if not username:
+            return Response({'err':"missing username"}, status=400)
+        target = get_object_or_404(User, username=username)
+        if target.last_seen is None or timezone.now() - target.last_seen > timedelta(minutes=1):
+            return Response({'status': 'offline'})
+        return Response({'status': 'online'})
+
