@@ -16,6 +16,8 @@ class TokenOnlyAuthentication(BaseAuthentication):
 
         validated_token = jwt_auth.get_validated_token(raw_token)
         user_id = validated_token.get('user_id')
+        if not user_id:
+            raise InvalidToken("Token does not contain a user_id")
 
         class TokenUser:
             is_authenticated = True
