@@ -40,6 +40,10 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    networks:
+      default:
+        aliases:
+          - restaurant-service
   social_service:
     build: ./social
     environment:
@@ -50,6 +54,7 @@ services:
       DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME}
       DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL}
       DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD}
+      RESTAURANT_SERVICE_URL: http://restaurant-service:9000
     ports:
       - "10000:10000"
     depends_on:
