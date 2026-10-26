@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <rect width="32" height="32" rx="8" fill="var(--ds-color-brand-600, #2944cc)" />
+  <path
+    d="M10 9v7a2 2 0 0 0 2 2h0v5"
+    fill="none"
+    stroke="#fffdf7"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
+  <path
+    d="M14 9v6a2 2 0 0 1-2 2"
+    fill="none"
+    stroke="#fffdf7"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
+  <path
+    d="M22 9c-2 0-3 2-3 4s1 3 2 3v7"
+    fill="none"
+    stroke="#fffdf7"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
+</svg>

@@ -1,0 +1,15 @@
+/**
+ * Breakpoints follow the mobile-first layout rules in
+ * docs/design/design-system.md:67-93 and 395-406.
+ *
+ * Media query values cannot reference CSS custom properties, so the two
+ * additional steps are declared as theme variables in src/styles/globals/index.css
+ * (producing the `tablet:` and `desktop:` variants). They are recorded here as
+ * documentation of the same scale.
+ */
+
+:root {
+  --ds-breakpoint-mobile: 0rem;
+  --ds-breakpoint-tablet: 48rem;
+  --ds-breakpoint-desktop: 64rem;
+}
