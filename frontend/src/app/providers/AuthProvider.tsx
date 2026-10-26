@@ -11,6 +11,7 @@ export type AuthContextValue = {
   readonly user: User | null;
   readonly isAuthenticated: boolean;
   readonly signOut: () => void;
+  readonly signIn: (access: string, refresh: string) => void;
 };
 
 const unauthenticated: AuthContextValue = {
@@ -18,6 +19,7 @@ const unauthenticated: AuthContextValue = {
   user: null,
   isAuthenticated: false,
   signOut: () => undefined,
+  signIn: () => undefined,
 };
 
 const AuthContext = createContext<AuthContextValue>(unauthenticated);
@@ -36,7 +38,7 @@ export const useAuth = (): AuthContextValue => useContext(AuthContext);
  */
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [status, setStatus] = useState<AuthStatus>(() =>
-    authTokenStore.get() === null ? 'unauthenticated' : 'loading',
+    authTokenStore.getAccess() === null ? 'unauthenticated' : 'loading',
   );
   const [user, setUser] = useState<User | null>(null);
 
@@ -86,11 +88,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setStatus('unauthenticated');
   }, []);
 
+  const signIn = useCallback((access: string, refresh: string) => {
+    authTokenStore.set(access, refresh);
+    setUser(null);
+    setStatus('loading');
+  }, []);
+
   const value: AuthContextValue = {
     status,
     user,
     isAuthenticated: status === 'authenticated',
     signOut,
+    signIn,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
