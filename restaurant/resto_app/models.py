@@ -7,7 +7,7 @@ class Restaurant(models.Model):
     id=models.UUIDField(primary_key=True,default=uuid.uuid4, editable=False)
     business_user_id = models.UUIDField(unique=True, editable=False, null=True) # to add a check in views about multiple resto of the same user
     name = models.CharField(max_length=200);
-    slug = models.CharField(max_length=200);
+    slug = models.CharField(max_length=200, null=True);
     description=models.TextField(null=True);
     address=models.CharField(max_length=200,null=True)
     city=models.CharField(max_length=200,null=True)
@@ -21,8 +21,8 @@ class Restaurant(models.Model):
     logo_url=models.ImageField(upload_to = "logo/",null=True)
     current_status=models.CharField(max_length=100,null=True)
     opening_hours=models.DurationField(null=True)
-    created_at=models.DateTimeField()
-    updated_at=models.DateTimeField()
+    created_at=models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now=True)
     #cuisine  //to check
 
     def __str__(self):
@@ -30,23 +30,27 @@ class Restaurant(models.Model):
 
 class MenuItems(models.Model):
     id=models.UUIDField(primary_key=True,default=uuid.uuid4, editable=False)
-    restaurant_id=models.UUIDField(unique=True, editable=False,null=True);
-    name=models.CharField(max_length=200,null=True);
+    restaurant_id=models.UUIDField(editable=False,null=True);
+    name=models.CharField(unique=True, max_length=200,null=True);
     description=models.CharField(max_length=200,null=True);
-    price=models.DecimalField(max_digits=10, decimal_places=4,null=True) #check the params assigned values;
+    price=models.DecimalField(max_digits=10, decimal_places=4,null=True)
     category=models.CharField(max_length=300,null=True)
     photo_url=models.CharField(max_length=200,null=True)
     available=models.BooleanField(null=True);
-    created_at=models.DateTimeField(null=True)
-    updated_at=models.DateTimeField(null=True)
+    created_at=models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now=True)
 
-    def __str__(self):
-        print(f"this resto : {self.name}");
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['name', 'restaurant_id'],
+                                    name='unique_item_per_resto')
+        ]
 
 class OrderRequest(models.Model):
     id=models.UUIDField(primary_key=True,default=uuid.uuid4, editable=False)
     user_id=models.UUIDField(unique=True, editable=False,null=True)
     menu_item_id=models.UUIDField(unique=True, editable=False,null=True);
+    resto_id=models.UUIDField(unique=True, editable=False,null=True)
     status=models.CharField(max_length=10,null=True); # we need to check order state
-    created_at=models.DateTimeField(null=True)
-    updated_at=models.DateTimeField(null=True)
+    created_at=models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now=True)

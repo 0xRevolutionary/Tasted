@@ -152,11 +152,7 @@ REST_FRAMEWORK = {
     'PAGE_SIZE': 10
 }
 
-# ALLOWED_MEDIA_HOSTS = [
-#     host.strip()
-#     for host in os.environ.get(
-#         "ALLOWED_MEDIA_HOSTS",
-#         ""
-#     ).split(",")
-#     if host.strip()
-# ]
+RESTAURANT_SERVICE_URL = os.environ.get(
+    "RESTAURANT_SERVICE_URL",
+    "http://localhost:9000",
+)
