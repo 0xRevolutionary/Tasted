@@ -9,6 +9,10 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import authenticate
 from django.db.models import F
 from .permissions import IsInternalService
+from django.core.validators import validate_email
+from django.utils import timezone
+from django.shortcuts import get_object_or_404
+from datetime import timedelta
 
 # Create your views here.
 
@@ -18,31 +22,42 @@ class RegisterUser(APIView):
         username = request.data.get('username')
         email = request.data.get('email')
         password = request.data.get('password')
-        #check if i must add role too
-        if not username or not email or not password:
+        role = request.data.get('role')
+        if not username or not email or not password or not role:
             return Response({'err':"missing one or more required fields"}, status=400)
         username = username.lower()
         email = email.lower()
+        try:
+            validate_email(email)
+        except:
+            return Response({'err':"invalid email"}, status=409)
+        role = role.lower()
         if User.objects.filter(username=username).exists():
             return Response({'err':"username already exists"}, status=409)
         if User.objects.filter(email=email).exists():
             return Response({'err':"email already exists"}, status=409)
-        user = User.objects.create_user(username=username, email=email, password=password, follower_count=0)
+        if role != "food_lover" and role != "restaurant":
+            return Response({'err':"invalid role"}, status=409)
+        user = User.objects.create_user(username=username, email=email, password=password, follower_count=0, role=role)
         refresh = RefreshToken.for_user(user)
+        refresh['role'] = user.role
+        refresh.access_token['role'] = user.role
         return Response({'refresh': str(refresh), 'access': str(refresh.access_token),})
 
 class LoginUser(APIView):
     permission_classes = [AllowAny]
     def post(self, request):
-        username = request.data.get('username')
+        email = request.data.get('email')
         password = request.data.get('password')
-        if not username or not password:
+        if not email or not password:
             return Response({'err':"missing one or more required fields"}, status=400)
-        username = username.lower()
-        user = authenticate(username=username, password=password)
+        email = email.lower()
+        user = authenticate(username=email, password=password)
         if user is None:
             return Response({'err':"invalid credentials"}, status=401)
         refresh = RefreshToken.for_user(user)
+        refresh['role'] = user.role
+        refresh.access_token['role'] = user.role
         return Response({'refresh': str(refresh), 'access': str(refresh.access_token),})
 
 class UpdateUser(APIView):
@@ -101,9 +116,18 @@ class GetUserById(APIView):
         if not user:
             return Response({'err':"user does not exist"}, status=400)
         return Response({'username':user.username, 'role':user.role,
-                         'email':user.email, 'bio':user.bio,
+                         'email':user.email, 'bio':user.bio, 'avatar_url':user.avatar_url,
+                         'follower_count':user.follower_count, 'price_range':user.price_range,
                          'language':user.language, 'cuisine':user.cuisine,
-                         }) #add avatar later
+                         })
+
+class GetUsers(APIView):
+    permission_classes = [IsInternalService]
+    def get(self, request):
+        users = User.objects.values('id', 'username', 'email', 'role', 'bio', 'avatar_url', 'language', 'cuisine', 'price_range', 'follower_count')
+        if not users:
+            return Response({'err':"no users found"}, status=400)
+        return Response(list(users))
 
 class FollowUser(APIView):
     def post(self, request):
@@ -144,3 +168,19 @@ class UpdateAvatar(APIView):
         user.avatar_url = request.data.get('avatar_url')
         user.save()
         return Response({'status': 'updated'})
+
+class Heartbeat(APIView):
+    def post(self, request):
+        request.user.last_seen = timezone.now()
+        request.user.save(update_fields=["last_seen"])
+        return Response({'status': 'updated'})
+
+    def get(self, request):
+        username = request.query_params.get('username')
+        if not username:
+            return Response({'err':"missing username"}, status=400)
+        target = get_object_or_404(User, username=username)
+        if target.last_seen is None or timezone.now() - target.last_seen > timedelta(minutes=1):
+            return Response({'status': 'offline'})
+        return Response({'status': 'online'})
+

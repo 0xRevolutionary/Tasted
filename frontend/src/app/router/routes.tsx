@@ -1,0 +1,62 @@
+import { AppLayout, AuthLayout, PublicLayout } from '@/app/layouts';
+import { RequireAuthLayout } from '@/app/router/RequireAuth';
+import { RouteErrorElement } from '@/app/router/RouteErrorElement';
+import { HomePage } from '@/pages/HomePage';
+import { NotFoundPage } from '@/pages/NotFoundPage';
+import { LoginPage } from '@/pages/auth/LoginPage';
+import { RegisterPage } from '@/pages/auth/RegisterPage';
+import { DiscoveryPage } from '@/pages/discovery/DiscoveryPage';
+import { SearchPage } from '@/pages/discovery/SearchPage';
+import { MessagesPage } from '@/pages/messaging/MessagesPage';
+import { NotificationsPage } from '@/pages/notifications/NotificationsPage';
+import { CreatePostPage } from '@/pages/posts/CreatePostPage';
+import { PostDetailPage } from '@/pages/posts/PostDetailPage';
+import { RestaurantDetailPage } from '@/pages/restaurants/RestaurantDetailPage';
+import { SettingsPage } from '@/pages/settings/SettingsPage';
+import { UserProfilePage } from '@/pages/users/UserProfilePage';
+import type { RouteObject } from 'react-router-dom';
+
+/**
+ * Route tree. Layout is chosen here and nowhere else, so pages never implement
+ * their own navigation (docs/engineering/architecture/frontend.md:10).
+ *
+ * Public routes stay reachable without a session; the rest sit behind
+ * RequireAuth. Whether individual content pages are public or authenticated is
+ * a product decision (frontend.md:9.1) and can be tightened one route at a time.
+ */
+export const routes: RouteObject[] = [
+  {
+    element: <PublicLayout />,
+    errorElement: <RouteErrorElement />,
+    children: [{ index: true, element: <HomePage /> }],
+  },
+  {
+    element: <AuthLayout />,
+    errorElement: <RouteErrorElement />,
+    children: [
+      { path: 'auth/login', element: <LoginPage /> },
+      { path: 'auth/register', element: <RegisterPage /> },
+    ],
+  },
+  {
+    element: <AppLayout />,
+    errorElement: <RouteErrorElement />,
+    children: [
+      { path: 'discover', element: <DiscoveryPage /> },
+      { path: 'search', element: <SearchPage /> },
+      { path: 'post/:postId', element: <PostDetailPage /> },
+      { path: 'user/:userId', element: <UserProfilePage /> },
+      { path: 'restaurant/:restaurantId', element: <RestaurantDetailPage /> },
+      {
+        element: <RequireAuthLayout />,
+        children: [
+          { path: 'create', element: <CreatePostPage /> },
+          { path: 'messages', element: <MessagesPage /> },
+          { path: 'notifications', element: <NotificationsPage /> },
+          { path: 'settings', element: <SettingsPage /> },
+        ],
+      },
+    ],
+  },
+  { path: '*', element: <NotFoundPage /> },
+];

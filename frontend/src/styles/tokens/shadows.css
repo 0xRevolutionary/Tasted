@@ -1,0 +1,18 @@
+/**
+ * Elevation shadow tokens: the Figma FDS shadow scale (L1-L6).
+ *
+ * Offsets and blur stay in px because shadows are decorative, unlike spacing
+ * and radii which scale with the root font size.
+ */
+
+:root {
+  --ds-shadow-l1: 0 2px 4px rgb(0 0 0 / 0.08);
+  --ds-shadow-l2: 0 4px 8px rgb(0 0 0 / 0.1);
+  --ds-shadow-l3: 0 8px 16px rgb(0 0 0 / 0.1);
+  --ds-shadow-l4: 0 10px 20px rgb(0 0 0 / 0.1);
+  --ds-shadow-l5: 0 12px 24px rgb(0 0 0 / 0.1);
+  --ds-shadow-l6: 0 16px 32px rgb(0 0 0 / 0.1);
+
+  /* Focus ring for clipped/overflow contexts; :focus-visible uses an outline. */
+  --ds-shadow-focus: 0 0 0 3px var(--ds-color-border-focus);
+}

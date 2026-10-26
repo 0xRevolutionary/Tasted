@@ -1,0 +1,71 @@
+/**
+ * Element-level typography. Only the raw tokens are referenced, so this file does
+ * not depend on the Tailwind theme being in scope.
+ */
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--ds-font-display);
+    font-weight: var(--ds-font-weight-semibold);
+    color: var(--ds-color-content-primary);
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: var(--ds-heading-l-size);
+    line-height: var(--ds-heading-l-line-height);
+    letter-spacing: var(--ds-heading-l-letter-spacing);
+  }
+
+  h2 {
+    font-size: var(--ds-heading-m-size);
+    line-height: var(--ds-heading-m-line-height);
+    letter-spacing: var(--ds-heading-m-letter-spacing);
+  }
+
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: var(--ds-heading-s-size);
+    line-height: var(--ds-heading-s-line-height);
+    letter-spacing: var(--ds-heading-s-letter-spacing);
+  }
+
+  p,
+  li,
+  dd,
+  figcaption {
+    font-size: var(--ds-text-l-size);
+    line-height: var(--ds-text-l-line-height);
+    letter-spacing: var(--ds-text-l-letter-spacing);
+  }
+
+  small,
+  figcaption {
+    font-size: var(--ds-text-m-size);
+    line-height: var(--ds-text-m-line-height);
+    letter-spacing: var(--ds-text-m-letter-spacing);
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--ds-font-mono);
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  ::selection {
+    background-color: var(--ds-color-bg-selected);
+    color: var(--ds-color-content-primary);
+  }
+}
