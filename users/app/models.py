@@ -15,6 +15,7 @@ class User(AbstractUser):
     cuisine = ArrayField(models.CharField(max_length=50), blank=True, default=list) # check this later
     language = ArrayField(models.CharField(max_length=50), blank=True, default=list) # check this later
     price_range = ArrayField(models.IntegerField(), blank=True, default=list) # check this later
+    last_seen = models.DateTimeField(null=True, blank=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["username"]
