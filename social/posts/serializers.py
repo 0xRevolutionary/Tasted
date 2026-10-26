@@ -148,5 +148,3 @@ class LikeSerializer(serializers.ModelSerializer):
         model = Like
         fields = '__all__'
         read_only_fields = ['id', 'user_id', 'created_at']
-
-
