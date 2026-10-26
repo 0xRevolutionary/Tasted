@@ -27,8 +27,14 @@ class Post(models.Model):
     updated_at = models.DateTimeField(auto_now=True, null=True, blank=True)
 
     # writable
+    post_type = models.CharField(max_length=20, choices=PostType.choices, default=PostType.FOOD_LOVER) # default type is temporary until we got it from the JWT # keeping it or removing it is a decision for later
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True, null=True, blank=True)
+
+    # writable
     restaurant_id = models.UUIDField()
     menu_item_id = models.UUIDField(null=True, blank=True)
+    rating = models.IntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)], null=True, blank=True)
     rating = models.IntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)], null=True, blank=True)
     caption = models.CharField(max_length=500)
     photo_url = models.URLField()
@@ -56,3 +62,4 @@ class Like(models.Model):
         constraints = [
             models.UniqueConstraint(fields=['post', 'user_id'], name='unique_post_user_like')
         ]
+
