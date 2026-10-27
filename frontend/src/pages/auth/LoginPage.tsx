@@ -52,16 +52,11 @@ export const LoginPage = () => {
     }
   };
 
-  const handleForgotPassword = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    alert('Forgot password flow not implemented yet');
-  };
-
   return (
-    <div className="min-h-dvh flex flex-col justify-center w-full px-6 py-8 bg-[#fafafa]">
+    <div className="flex-1 flex flex-col justify-center w-full px-6 py-4 bg-[#fafafa]">
 
       {/* Logo */}
-      <div className="flex justify-center mb-10 overflow-hidden">
+      <div className="flex justify-center mb-6 overflow-hidden">
         <img
           src="/tasted.svg"
           alt="Tasted"
@@ -174,27 +169,6 @@ export const LoginPage = () => {
             'Log in'
           )}
         </button>
-
-        {/* Divider */}
-        <div className="relative my-6">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-[#dbdbdb]" />
-          </div>
-          <div className="relative flex justify-center text-sm">
-            <span className="bg-[#fafafa] px-2 text-[#737373] font-semibold">OR</span>
-          </div>
-        </div>
-
-        {/* Forgot Password */}
-        <div className="text-center">
-          <button
-            type="button"
-            onClick={handleForgotPassword}
-            className="text-sm text-[#00376b] hover:underline font-medium"
-          >
-            Forgot password?
-          </button>
-        </div>
       </form>
 
       {/* Bottom Switch Link */}
