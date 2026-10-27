@@ -49,12 +49,8 @@ export const RegisterPage = () => {
       const { access, refresh } = await authApi.register({ username, email, password, role });
       signIn(access, refresh);
       navigate(paths.home);
-    } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Registration failed. Please try again.');
-      }
+    } catch {
+      setError('Registration failed');
     } finally {
       setIsLoading(false);
     }
@@ -173,7 +169,7 @@ export const RegisterPage = () => {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#0095f6] hover:text-[#1877f2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0095f6] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#8bbbc9] hover:text-[#78aab8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8bbbc9] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? 'Hide' : 'Show'}
@@ -221,11 +217,11 @@ export const RegisterPage = () => {
           type="submit"
           disabled={!isFormValid || isLoading}
           className={cn(
-            'w-full py-[9px] rounded-[8px] text-sm font-bold text-white transition-colors',
-            'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0095f6] focus-visible:ring-offset-2',
+            'w-full py-[9px] rounded-[8px] text-sm font-bold text-white transition-all duration-200',
+            'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8bbbc9] focus-visible:ring-offset-2',
             isFormValid && !isLoading
-              ? 'bg-[#0095f6] hover:bg-[#1877f2] cursor-pointer'
-              : 'bg-[#0095f6] opacity-30 cursor-not-allowed pointer-events-none'
+              ? 'bg-[#8bbbc9] hover:bg-[#78aab8] active:bg-[#6b9ba9] cursor-pointer'
+              : 'bg-[#8bbbc9] opacity-40 cursor-not-allowed pointer-events-none'
           )}
         >
           {isLoading ? (
@@ -244,7 +240,7 @@ export const RegisterPage = () => {
         Have an account?{' '}
         <Link
           to={paths.login}
-          className="font-semibold text-[#0095f6] hover:underline"
+          className="font-semibold text-[#8bbbc9] hover:text-[#78aab8] hover:underline"
         >
           Log in
         </Link>

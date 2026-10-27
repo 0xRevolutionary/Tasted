@@ -41,12 +41,8 @@ export const LoginPage = () => {
       const { access, refresh } = await authApi.login({ email, password });
       signIn(access, refresh);
       navigate(paths.home);
-    } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Invalid credentials. Please try again.');
-      }
+    } catch {
+      setError('Login failed');
     } finally {
       setIsLoading(false);
     }
@@ -94,7 +90,7 @@ export const LoginPage = () => {
               'peer-[&:not(:placeholder-shown)]:top-1.5 peer-[&:not(:placeholder-shown)]:text-[10px] peer-[&:not(:placeholder-shown)]:text-[#8e8e8e]'
             )}
           >
-            Phone number, username, or email
+            Email
           </label>
         </div>
 
@@ -133,7 +129,7 @@ export const LoginPage = () => {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#0095f6] hover:text-[#1877f2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0095f6] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#8bbbc9] hover:text-[#78aab8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8bbbc9] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? 'Hide' : 'Show'}
@@ -143,7 +139,7 @@ export const LoginPage = () => {
 
         {/* Error Message */}
         {error && (
-          <div className="text-center text-xs text-[#ed4956] min-h-[18px]">
+          <div className="text-center text-sm font-medium text-[#ed4956] min-h-[22px]">
             {error}
           </div>
         )}
@@ -153,11 +149,11 @@ export const LoginPage = () => {
           type="submit"
           disabled={!isFormValid || isLoading}
           className={cn(
-            'w-full py-[9px] rounded-[8px] text-sm font-bold text-white transition-colors',
-            'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0095f6] focus-visible:ring-offset-2',
+            'w-full py-[9px] rounded-[8px] text-sm font-bold text-white transition-all duration-200',
+            'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8bbbc9] focus-visible:ring-offset-2',
             isFormValid && !isLoading
-              ? 'bg-[#0095f6] hover:bg-[#1877f2] cursor-pointer'
-              : 'bg-[#0095f6] opacity-30 cursor-not-allowed pointer-events-none'
+              ? 'bg-[#8bbbc9] hover:bg-[#78aab8] active:bg-[#6b9ba9] cursor-pointer'
+              : 'bg-[#8bbbc9] opacity-40 cursor-not-allowed pointer-events-none'
           )}
         >
           {isLoading ? (
@@ -176,7 +172,7 @@ export const LoginPage = () => {
         Don&apos;t have an account?{' '}
         <Link
           to={paths.register}
-          className="font-semibold text-[#0095f6] hover:underline"
+          className="font-semibold text-[#8bbbc9] hover:text-[#78aab8] hover:underline"
         >
           Sign up
         </Link>

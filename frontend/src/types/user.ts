@@ -1,10 +1,9 @@
 /**
- * PLACEHOLDER: the Users & Identity contract is not defined.
+ * Users & Identity contract.
  *
- * Only the identifier is modelled. Field names will mirror the service response
- * (snake_case) once the contract is agreed; see
- * docs/engineering/architecture/communication.md:339-352 and the models in
- * users/app/models.py.
+ * Mirrors the response from users/app/views.py GetUserById endpoint:
+ * { username, role, email, bio, avatar_url, follower_count, price_range,
+ *   language, cuisine }
  */
 
 export type UserId = string;
@@ -14,4 +13,13 @@ export type UserAccountType = 'food_lover' | 'food_business';
 
 export type User = {
   readonly id: UserId;
+  readonly username: string;
+  readonly email: string;
+  readonly role: UserAccountType;
+  readonly bio: string;
+  readonly avatarUrl: string;
+  readonly followerCount: number;
+  readonly priceRange: readonly number[];
+  readonly language: readonly string[];
+  readonly cuisine: readonly string[];
 };
