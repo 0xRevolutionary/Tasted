@@ -6,12 +6,13 @@
  * - POST /api/login     -> { email, password }
  * - POST /api/token_refresh -> { refresh }
  *
- * Both endpoints return { refresh: string, access: string } (JWT pair).
- * Errors return { err: string } with appropriate HTTP status.
+ * Both endpoints return { refresh: string, access: string } (JWT pair) directly
+ * at the response root (no envelope). Errors return { err: string } with
+ * appropriate HTTP status.
  */
 
-import type { ApiEnvelope, AuthTokens } from '@/types';
-import { apiClient, requestData } from './client';
+import type { AuthTokens } from '@/types';
+import { apiClient } from './client';
 
 export type LoginRequest = {
   readonly email: string;
@@ -25,13 +26,19 @@ export type RegisterRequest = {
   readonly role: 'food_lover' | 'restaurant';
 };
 
+/** Unwraps bare payload responses (current backend behavior). */
+const requestBare = async <T>(request: Promise<import('axios').AxiosResponse<T>>): Promise<T> => {
+  const response = await request;
+  return response.data;
+};
+
 export const authApi = {
   login(credentials: LoginRequest) {
-    return requestData(apiClient.post<ApiEnvelope<AuthTokens>>('/api/login', credentials));
+    return requestBare(apiClient.post<AuthTokens>('/api/login', credentials));
   },
 
   register(payload: RegisterRequest) {
-    return requestData(apiClient.post<ApiEnvelope<AuthTokens>>('/api/register', payload));
+    return requestBare(apiClient.post<AuthTokens>('/api/register', payload));
   },
 
   logout() {
@@ -40,8 +47,8 @@ export const authApi = {
   },
 
   refresh(refreshToken: string) {
-    return requestData(
-      apiClient.post<ApiEnvelope<Partial<AuthTokens>>>('/api/token_refresh', {
+    return requestBare(
+      apiClient.post<Partial<AuthTokens>>('/api/token_refresh', {
         refresh: refreshToken,
       }),
     );
