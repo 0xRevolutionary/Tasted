@@ -61,9 +61,9 @@ export const RegisterPage = () => {
   };
 
   return (
-    <div className="min-h-dvh flex flex-col justify-center w-full px-6 py-8 bg-[#fafafa]">
+    <div className="flex-1 flex flex-col justify-center w-full px-6 py-4 bg-[#fafafa]">
         {/* Logo */}
-        <div className="flex justify-center mb-10 overflow-hidden">
+        <div className="flex justify-center mb-6 overflow-hidden">
           <img
           src="/tasted.svg"
           alt="Tasted"
