@@ -40,7 +40,7 @@ export const LoginPage = () => {
     try {
       const { access, refresh } = await authApi.login({ email, password });
       signIn(access, refresh);
-      navigate(paths.home);
+      navigate(paths.homeAuthed);
     } catch {
       setError('Login failed');
     } finally {

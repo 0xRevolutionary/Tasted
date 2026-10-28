@@ -48,7 +48,7 @@ export const RegisterPage = () => {
     try {
       const { access, refresh } = await authApi.register({ username, email, password, role });
       signIn(access, refresh);
-      navigate(paths.home);
+      navigate(paths.homeAuthed);
     } catch {
       setError('Registration failed');
     } finally {

@@ -6,22 +6,26 @@ import { Outlet } from 'react-router-dom';
  * navigation, and the routed page. Pages render inside `AppLayout` instead of
  * implementing their own navigation
  * (docs/engineering/architecture/frontend.md:10).
+ *
+ * Mobile viewport: locked to h-dvh max-w-md mx-auto flex flex-col justify-between bg-[#fafafa] overflow-hidden
  */
 export const AppLayout = () => (
-  <div className="flex min-h-dvh flex-col bg-bg-primary">
+  <div className="h-dvh max-w-md mx-auto flex flex-col justify-between bg-[#fafafa] overflow-hidden">
     <AppHeader />
 
-    <div className="mx-auto flex w-full max-w-6xl flex-1 gap-6 px-4">
-      <aside className="hidden w-52 shrink-0 tablet:block">
-        <div className="sticky top-14 py-4">
-          <SidebarNav />
-        </div>
-      </aside>
+    <main className="flex-1 overflow-y-auto pb-20 tablet:pb-8">
+      <div className="mx-auto flex w-full max-w-6xl flex-1 gap-6 px-4">
+        <aside className="hidden w-52 shrink-0 tablet:block">
+          <div className="sticky top-14 py-4">
+            <SidebarNav />
+          </div>
+        </aside>
 
-      <main className="min-w-0 flex-1 py-6 pb-20 tablet:pb-8">
-        <Outlet />
-      </main>
-    </div>
+        <section className="min-w-0 flex-1 py-6">
+          <Outlet />
+        </section>
+      </div>
+    </main>
 
     <BottomNavigation />
   </div>
