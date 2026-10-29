@@ -14,6 +14,15 @@ services:
       db:
         condition: service_healthy
 
+  nginx:
+    build: ./nginx
+    ports:
+      - "8080:80"
+    depends_on:
+      - user-management
+      - resto_management
+      - social_service
+
   upload:
     build: ./upload
     volumes:
