@@ -88,5 +88,5 @@ volumes:
     driver_opts:
       o: bind
       type: none
-      device: /home/linus/transcendance/ft_trans/restaurant
-      #device: /tmp/transcendance/ft_trans/restaurant
+      #device: /home/linus/transcendance/ft_trans/restaurant
+      device: /tmp/transcendance/ft_trans/restaurant
