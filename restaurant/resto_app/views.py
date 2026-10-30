@@ -10,29 +10,32 @@ from .authentication import TokenAuthentication
 from rest_framework.permissions import AllowAny
 from rest_framework.permissions import IsAuthenticated
 
-class createResto(APIView):
-	authentication_classes = [TokenAuthentication]
-	def post(self, request):
-		if request.user.role != "restaurant":
-			return Response({'error':'unauthorized to create a resto'}, status=403)
-		if Restaurant.objects.filter(business_user_id=request.user.id).exists():
-			return Response({'error':'restaurant already exists'}, status=400)
-#		resto_instance = Restaurant.objects.create(business_user_id=request.user.id)
-		serializer = serialize_resto_user(data=request.data)
-		serializer.is_valid(raise_exception=True)
-		resto_instance=serializer.save(business_user_id=request.user.id)
+from .serializer import *
 
-		resto_instance.slug = request.data.get('slug')
-		resto_instance.description = request.data.get('description')
-		resto_instance.country= request.data.get('country')
-		resto_instance.latitude = request.data.get('latitude')
-		resto_instance.longitude = request.data.get('longitude')
-		resto_instance.timezone = request.data.get('timezone')
-		resto_instance.price_range  = request.data.get('price_range')
-		resto_instance.phone = request.data.get('phone')
-		resto_instance.save()
-		resto_id = Restaurant.objects.get(id=resto_instance.id)
-		return Response({'resto_id':resto_id.id, 'business_user_id':resto_id.business_user_id},status=200)
+class createResto(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        if request.user.role != "food_business":
+            return Response({'error':'unauthorized to create a resto'}, status=403)
+        if Restaurant.objects.filter(business_user_id=request.user.id).exists():
+            return Response({'error':'restaurant already exists'}, status=400)
+        #resto_instance = Restaurant.objects.create(business_user_id=request.user.id)
+        serializer = serialize_resto_user(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        resto_instance=serializer.save(business_user_id=request.user.id)
+
+        resto_instance.description = request.data.get('description')
+        resto_instance.country= request.data.get('country')
+        resto_instance.latitude = request.data.get('latitude')
+        resto_instance.longitude = request.data.get('longitude')
+        resto_instance.timezone = request.data.get('timezone')
+        resto_instance.price_range  = request.data.get('price_range')
+        resto_instance.phone = request.data.get('phone')
+        resto_instance.save()
+        resto_id = Restaurant.objects.get(id=resto_instance.id)
+        return Response({'resto_id':resto_id.id, 'business_user_id':resto_id.business_user_id},status=200)
 
 class GetResto(APIView):
     authentication_classes=[TokenAuthentication]
@@ -57,7 +60,7 @@ class GetAllRestos(APIView):
     def get(self, request):
         restos = Restaurant.objects.all()
         serializer_resto= getresto_serializer(restos,many=True)
-        return Response(serializer_resto.data, status=400)
+        return Response(serializer_resto.data, status=200)
 
 class GetRestoOFuser(APIView):
     authentication_classes= [TokenAuthentication]
@@ -78,35 +81,18 @@ class UpdateResto(APIView):
         serializer = serialize_resto_user(instance=restaurant, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         restaurant = serializer.save()
-        slug = request.data.get('slug')
-        description = request.data.get('description')
-        country= request.data.get('country')
-        latitude = request.data.get('latitude')
-        longitude = request.data.get('longitude')
-        timezone = request.data.get('timezone')
-        price_range  = request.data.get('price_range')
-        phone = request.data.get('phone')
-
-        restaurant.slug = slug
-        restaurant.description = description 
-        restaurant.country = country
-        restaurant.latitude=latitude
-        restaurant.longitude=longitude
-        restaurant.timezone=timezone
-        restaurant.price_range = price_range
-        restaurant.phone = phone
-        restaurant.save()
         return Response({'resto':'updated!'},status=200)
 
 
 class createMenuItem(APIView):
     authentication_classes=[TokenAuthentication]
+    permission_classes=[IsAuthenticated]
     def post(self, request):
         #authorization check----
         restos = Restaurant.objects.filter(business_user_id=request.user.id).first()
         if not restos:
             return Response({'error':'restaurant not found!'}, status=401)
-        if not request.user.role == "restaurant":
+        if not request.user.role == "food_business":
             return Response({'error':'Unauthorized!'}, status=401)
         #------
         #resto_id = request.data.get("resto_id")
@@ -131,6 +117,7 @@ class createMenuItem(APIView):
 
 class updateMenuItem(APIView):
     authentication_classes=[TokenAuthentication]
+    permission_classes=[IsAuthenticated]
     def patch(self, request):
         restos= Restaurant.objects.filter(business_user_id=request.user.id).first()
         if not restos:
@@ -187,6 +174,7 @@ class getItemBYid(APIView):
 
 class deleteMenuItem(APIView):
     authentication_classes=[TokenAuthentication]
+    permission_classes=[IsAuthenticated]
     def delete(self, request):
         restos= Restaurant.objects.filter(business_user_id=request.user.id).first()
         if not restos:
@@ -201,18 +189,20 @@ class deleteMenuItem(APIView):
         menu_items=MenuItems.objects.filter(id=item_id, restaurant_id=restos.id).first()
         if not menu_items:
             return Response({'error':'menu item not found!'}, status=400)
+        deleted_id=menu_items.id
         menu_items.delete()
-        return Response({'deleted successfuly!':menu_items.id}, status=200)
+        return Response({'deleted successfuly!':deleted_id}, status=200)
 
 class createOrder(APIView):
     authentication_classes=[TokenAuthentication]
+    permission_classes=[IsAuthenticated]
     def post(self, request):
         item_id = request.data.get("item_id")
         if not item_id:
             return Response({'error':'invalid item_id'})
         try:
             item_id = uuid.UUID(item_id)
-        except ValueError:
+        except (ValueError, TypeError, AttributeError):
             return Response({'error':'invalid item_id'}, status=400)
         menu_item= MenuItems.objects.filter(id=item_id).first()
         if not menu_item:
@@ -226,6 +216,9 @@ class createOrder(APIView):
             return Response({'error':'invalid resto_id'}, status=400)
         if not resto_id or not Restaurant.objects.filter(id=resto_id).first():
             return Response({'error':'resto not found'}, status=400)
+        if menu_item.restaurant_id != resto_id:
+            return Response({"error": "item does not belong to this restaurant"}, status=400,)
+        
         serializer = serialize_order(data=request.data)
         serializer.is_valid(raise_exception=True)
         order_instance=serializer.save(user_id=request.user.id, menu_item_id=request.data.get("item_id"),resto_id=resto_id)
@@ -233,16 +226,15 @@ class createOrder(APIView):
 
 class getOrders(APIView):
     authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
     def get(self, request):
-        order_id = request.query_params.get('order_id')
+        order_id = request.query_params.get("order_id")
         try:
             order_id = uuid.UUID(order_id)
-        except ValueError:
-            return Response({'error':'invalid order_id'})
+        except (ValueError, TypeError, AttributeError):
+            return Response({'error':'invalid order_id'}, status=400)
         orders=OrderRequest.objects.filter(user_id=request.user.id, id=order_id)
         if not orders.first():
             return Response({'error':'no orders for now'}, status=400)
         serializer= serialize_orders(orders,many=True)
-        serializer.is_valid(raise_exception=True)
         return Response({'order-data':serializer.data}, status=200)
-OrderRequest
