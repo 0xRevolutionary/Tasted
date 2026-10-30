@@ -4,8 +4,8 @@ from .models import *
 class serialize_resto_user(serializers.ModelSerializer):
 	class Meta:
 		model = Restaurant
-		fields = ["name","address","city","email","opening_hours"]
-		
+		fields = ["name", "address", "city", "email", "opening_hours", "slug", "description", "country", "latitude", "longitude", "timezone", "price_range", "phone"]
+
 class getresto_serializer(serializers.ModelSerializer):
     class Meta:
         model = Restaurant
@@ -26,6 +26,7 @@ class serialize_order(serializers.ModelSerializer):
     class Meta:
         model = OrderRequest
         fields=["status"]
+        read_only_fields = ["status"]
 
 class serialize_orders(serializers.ModelSerializer):
     class Meta:
