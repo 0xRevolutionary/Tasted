@@ -1,20 +1,21 @@
-import uuid
-from .models import *
-from .serializer import *
-from rest_framework import status
 from django.http import HttpResponse
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from django.shortcuts import get_object_or_404
-from .authentication import TokenAuthentication
+from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny
 from rest_framework.permissions import IsAuthenticated
+from .authentication import TokenAuthentication
+# from rest_framework_simplejwt.authentication import JWTStatelessUserAuthentication
+from .models import *
+from .serializer import *
+
+# Create your views here.
 
 class createResto(APIView):
 	authentication_classes = [TokenAuthentication]
 	def post(self, request):
 		if request.user.role != "restaurant":
-			return Response({'error':'unauthorized to create a resto'}, status=403)
+			return Response({'error':'unauthorized to create a resto'}, status=403);
 		if Restaurant.objects.filter(business_user_id=request.user.id).exists():
 			return Response({'error':'restaurant already exists'}, status=400)
 #		resto_instance = Restaurant.objects.create(business_user_id=request.user.id)
@@ -22,8 +23,8 @@ class createResto(APIView):
 		serializer.is_valid(raise_exception=True)
 		resto_instance=serializer.save(business_user_id=request.user.id)
 
-		resto_instance.slug = request.data.get('slug')
-		resto_instance.description = request.data.get('description')
+		resto_instance.slug = request.data.get('slug');
+		resto_instance.description = request.data.get('description');
 		resto_instance.country= request.data.get('country')
 		resto_instance.latitude = request.data.get('latitude')
 		resto_instance.longitude = request.data.get('longitude')
@@ -35,21 +36,22 @@ class createResto(APIView):
 		return Response({'resto_id':resto_id.id, 'business_user_id':resto_id.business_user_id},status=200)
 
 class GetResto(APIView):
-    authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
-
+    authentication_classes=[]
+    permission_classes=[AllowAny]
     def get(self, request):
-        resto_id = request.query_params.get("id")
-        if not resto_id:
-            return Response({'error':'id is required'}, status=400)
+        resto_id = request.query_params.get("id");
         try:
             resto_id = uuid.UUID(resto_id)
         except ValueError:
             return Response({'error':'invalid resto_id'}, status=400)
-        
-        restaurant = get_object_or_404(Restaurant, id=resto_id)
-        serializer = getresto_serializer(restaurant)
-        return Response(serializer.data,status=200)
+
+        if not resto_id:
+            return Response({'error':'invalid resto_id'}, status=400);
+        restaurant = Restaurant.objects.filter(id=resto_id)
+#        if not restaurant:
+#            return Response({'error':'resto doesn\'t exist'},status=400);
+        serializer_resto = getresto_serializer(restaurant, many=True);
+        return Response(serializer_resto.data,status=200)
 
 class GetAllRestos(APIView):
     authentication_classes= []
@@ -65,8 +67,8 @@ class GetRestoOFuser(APIView):
     def get(self, request):
         #       restos= Restaurant.objects.all()
         restaurant = Restaurant.objects.filter(business_user_id=request.user.id)
-        serializer_resto= getresto_serializer(restaurant, many=True)
-        return Response(serializer_resto.data, status=200)
+        serializer_resto= getresto_serializer(restaurant, many=True);
+        return Response(serializer_resto.data, status=200);
 
 class UpdateResto(APIView):
     authentication_classes= [TokenAuthentication]
@@ -78,8 +80,8 @@ class UpdateResto(APIView):
         serializer = serialize_resto_user(instance=restaurant, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         restaurant = serializer.save()
-        slug = request.data.get('slug')
-        description = request.data.get('description')
+        slug = request.data.get('slug');
+        description = request.data.get('description');
         country= request.data.get('country')
         latitude = request.data.get('latitude')
         longitude = request.data.get('longitude')
@@ -87,16 +89,16 @@ class UpdateResto(APIView):
         price_range  = request.data.get('price_range')
         phone = request.data.get('phone')
 
-        restaurant.slug = slug
+        restaurant.slug = slug;
         restaurant.description = description 
-        restaurant.country = country
-        restaurant.latitude=latitude
-        restaurant.longitude=longitude
-        restaurant.timezone=timezone
+        restaurant.country = country;
+        restaurant.latitude=latitude;
+        restaurant.longitude=longitude;
+        restaurant.timezone=timezone;
         restaurant.price_range = price_range
         restaurant.phone = phone
         restaurant.save()
-        return Response({'resto':'updated!'},status=200)
+        return Response({'resto':'updated!'},status=200);
 
 
 class createMenuItem(APIView):
@@ -127,7 +129,7 @@ class createMenuItem(APIView):
         serializer = serialize_items(data=request.data)
         serializer.is_valid(raise_exception=True)
         menu_instance=serializer.save(restaurant_id=restos.id)
-        return Response({'created-menuItem-id':menu_instance.id}, status=200)
+        return Response({'created-menuItem-id':menu_instance.id}, status=200);
 
 class updateMenuItem(APIView):
     authentication_classes=[TokenAuthentication]
@@ -170,8 +172,8 @@ class getMenuOfresto(APIView):
         return Response(serializer.data, status=200)
 
 class getItemBYid(APIView):
-    authentication_classes=[TokenAuthentication]
-    permission_classes=[IsAuthenticated]
+    authentication_classes=[]
+    permission_classes=[AllowAny]
     def get(self, request):
         item_id=request.query_params.get("item_id")
         if not item_id:
@@ -180,10 +182,12 @@ class getItemBYid(APIView):
             item_id=uuid.UUID(item_id)
         except ValueError:
             return Response({'error':'invalid item_id'}, status=400)
-        menuItem = get_object_or_404(MenuItems, id=item_id)
-        serializer = serialize_items(menuItem)
+        menuItem = MenuItems.objects.filter(id=item_id)
+        if not menuItem:
+            return Response({'error':'menu item not found!'}, status=400)
+        serializer = serialize_items(menuItem.first())
 
-        return Response(serializer.data, status=200)
+        return Response(serializer.data, status=200);
 
 class deleteMenuItem(APIView):
     authentication_classes=[TokenAuthentication]
@@ -229,7 +233,7 @@ class createOrder(APIView):
         serializer = serialize_order(data=request.data)
         serializer.is_valid(raise_exception=True)
         order_instance=serializer.save(user_id=request.user.id, menu_item_id=request.data.get("item_id"),resto_id=resto_id)
-        return Response({'order-created-id':order_instance.id}, status=200)
+        return Response({'order-created-id':order_instance.id}, status=200);
 
 class getOrders(APIView):
     authentication_classes = [TokenAuthentication]
@@ -239,10 +243,10 @@ class getOrders(APIView):
             order_id = uuid.UUID(order_id)
         except ValueError:
             return Response({'error':'invalid order_id'})
-        orders=OrderRequest.objects.filter(user_id=request.user.id, id=order_id)
+        orders=OrderRequest.objects.filter(user_id=request.user.id, id=order_id);
         if not orders.first():
             return Response({'error':'no orders for now'}, status=400)
         serializer= serialize_orders(orders,many=True)
         serializer.is_valid(raise_exception=True)
         return Response({'order-data':serializer.data}, status=200)
-OrderRequest
+

@@ -51,6 +51,20 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    ),
+}
+
+
+SIMPLE_JWT = {
+    "SIGNING_KEY": os.environ.get("JWT_SECRET_KEY"),
+}
+
 ROOT_URLCONF = 'resto_manager.urls'
 
 TEMPLATES = [
@@ -71,9 +85,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'resto_manager.wsgi.application'
 
-SIMPLE_JWT = {
-    "SIGNING_KEY": os.environ["JWT_SECRET_KEY"],
-}
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
