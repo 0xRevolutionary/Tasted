@@ -20,5 +20,3 @@ export { Input } from './Input';
 export type { InputProps } from './Input';
 export { Skeleton, SkeletonBlock, SkeletonText } from './Skeleton';
 export type { SkeletonBlockProps, SkeletonProps, SkeletonTextProps } from './Skeleton';
-export { UserProfileSidebar } from './menu';
-export type { NavItem, LogoutItem, UserProfileSidebarProps } from './menu';
