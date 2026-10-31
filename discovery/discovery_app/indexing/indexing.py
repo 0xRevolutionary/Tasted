@@ -19,8 +19,20 @@ def index_post(post):
             "rating": post["rating"],
             "searchable_text": searchable_text,
             "published_at": post["created_at"],
-            "is_active": True,
         },
     )
 
     return document, created
+
+
+def delete_post(source_id):
+    """
+    Delete a DiscoveryDocument using its original Social post ID.
+
+    Returns True if a document was deleted.
+    Returns False if no matching document exists.
+    """
+
+    deleted_count, _ = DiscoveryDocument.objects.filter(source_id=source_id).delete()
+
+    return deleted_count > 0

@@ -1,5 +1,6 @@
-from discovery_app.models import DiscoveryDocument
 from django.db.models import Q
+
+from discovery_app.models import DiscoveryDocument
 
 
 def search_posts(query):
@@ -12,8 +13,6 @@ def search_posts(query):
     if not query:
         return DiscoveryDocument.objects.none()
 
-    return (
-        DiscoveryDocument.objects.filter(is_active=True)
-        .filter(Q(caption__icontains=query) | Q(searchable_text__icontains=query))
-        .order_by("-published_at")
-    )
+    return DiscoveryDocument.objects.filter(
+        Q(caption__icontains=query) | Q(searchable_text__icontains=query)
+    ).order_by("-published_at")
