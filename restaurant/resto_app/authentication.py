@@ -5,6 +5,10 @@ from uuid import UUID
 from rest_framework.exceptions import AuthenticationFailed
 
 class TokenAuthentication(BaseAuthentication):
+
+	def authenticate_header(self, request):
+		return "Bearer"
+
 	def authenticate(self, request):
 		jwt_auth= JWTAuthentication()
 		header = jwt_auth.get_header(request)
