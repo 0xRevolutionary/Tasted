@@ -27,6 +27,76 @@ class DiscoveryIndexingTests(TestCase):
             "created_at": timezone.now(),
         }
 
+    def create_multiple_posts(self):
+        """
+        Create posts with different authors, restaurants,
+        menu items, and ratings.
+        """
+
+        user_1 = uuid.uuid4()
+        user_2 = uuid.uuid4()
+
+        restaurant_1 = uuid.uuid4()
+        restaurant_2 = uuid.uuid4()
+
+        menu_item_1 = uuid.uuid4()
+        menu_item_2 = uuid.uuid4()
+
+        posts = [
+            {
+                "id": uuid.uuid4(),
+                "user_id": user_1,
+                "restaurant_id": restaurant_1,
+                "menu_item_id": menu_item_1,
+                "caption": "Delicious chicken tajine",
+                "photo_url": "https://example.com/1.jpg",
+                "rating": 5,
+                "created_at": timezone.now(),
+            },
+            {
+                "id": uuid.uuid4(),
+                "user_id": user_1,
+                "restaurant_id": restaurant_2,
+                "menu_item_id": menu_item_2,
+                "caption": "Amazing beef burger",
+                "photo_url": "https://example.com/2.jpg",
+                "rating": 4,
+                "created_at": timezone.now(),
+            },
+            {
+                "id": uuid.uuid4(),
+                "user_id": user_2,
+                "restaurant_id": restaurant_1,
+                "menu_item_id": None,
+                "caption": "Average restaurant experience",
+                "photo_url": "https://example.com/3.jpg",
+                "rating": 3,
+                "created_at": timezone.now(),
+            },
+            {
+                "id": uuid.uuid4(),
+                "user_id": user_2,
+                "restaurant_id": restaurant_2,
+                "menu_item_id": menu_item_1,
+                "caption": "Excellent pizza",
+                "photo_url": "https://example.com/4.jpg",
+                "rating": 2,
+                "created_at": timezone.now(),
+            },
+        ]
+
+        for post in posts:
+            index_post(post)
+
+        return {
+            "user_1": user_1,
+            "user_2": user_2,
+            "restaurant_1": restaurant_1,
+            "restaurant_2": restaurant_2,
+            "menu_item_1": menu_item_1,
+            "menu_item_2": menu_item_2,
+        }
+
     def test_index_post_creates_document(self):
         post = self.create_fake_post()
 
@@ -106,6 +176,80 @@ class DiscoveryIndexingTests(TestCase):
         results = search_posts("   ")
 
         self.assertEqual(results.count(), 0)
+
+    def test_filter_by_user(self):
+        ids = self.create_multiple_posts()
+
+        results = search_posts(user_id=ids["user_1"])
+
+        self.assertEqual(results.count(), 2)
+
+        for document in results:
+            self.assertEqual(document.user_id, ids["user_1"])
+
+    def test_filter_by_restaurant(self):
+        ids = self.create_multiple_posts()
+
+        results = search_posts(restaurant_id=ids["restaurant_1"])
+
+        self.assertEqual(results.count(), 2)
+
+        for document in results:
+            self.assertEqual(
+                document.restaurant_id,
+                ids["restaurant_1"],
+            )
+
+    def test_filter_by_menu_item(self):
+        ids = self.create_multiple_posts()
+
+        results = search_posts(menu_item_id=ids["menu_item_1"])
+
+        self.assertEqual(results.count(), 2)
+
+        for document in results:
+            self.assertEqual(
+                document.menu_item_id,
+                ids["menu_item_1"],
+            )
+
+    def test_filter_by_minimum_rating(self):
+        self.create_multiple_posts()
+
+        results = search_posts(min_rating=4)
+
+        self.assertEqual(results.count(), 2)
+
+        for document in results:
+            self.assertGreaterEqual(document.rating, 4)
+
+    def test_combine_multiple_filters(self):
+        ids = self.create_multiple_posts()
+
+        results = search_posts(
+            user_id=ids["user_1"],
+            restaurant_id=ids["restaurant_1"],
+            min_rating=4,
+        )
+
+        self.assertEqual(results.count(), 1)
+
+        document = results.first()
+
+        self.assertEqual(document.user_id, ids["user_1"])
+        self.assertEqual(
+            document.restaurant_id,
+            ids["restaurant_1"],
+        )
+        self.assertGreaterEqual(document.rating, 4)
+
+    def test_filter_by_menu_item_excludes_posts_without_menu_item(self):
+        ids = self.create_multiple_posts()
+
+        results = search_posts(menu_item_id=ids["menu_item_1"])
+
+        for document in results:
+            self.assertIsNotNone(document.menu_item_id)
 
 
 class DiscoverySeedingTests(TestCase):

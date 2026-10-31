@@ -3,16 +3,47 @@ from django.db.models import Q
 from discovery_app.models import DiscoveryDocument
 
 
-def search_posts(query):
+def search_posts(
+    query=None,
+    user_id=None,
+    restaurant_id=None,
+    menu_item_id=None,
+    min_rating=None,
+):
     """
-    Search active post documents by caption or searchable text.
+    Search and filter Discovery documents.
+
+    All parameters are optional.
     """
 
-    query = query.strip()
+    documents = DiscoveryDocument.objects.all()
 
-    if not query:
-        return DiscoveryDocument.objects.none()
+    # Text search
+    if query is not None:
+        query = query.strip()
 
-    return DiscoveryDocument.objects.filter(
-        Q(caption__icontains=query) | Q(searchable_text__icontains=query)
-    ).order_by("-published_at")
+        if not query:
+            return DiscoveryDocument.objects.none()
+
+        if query:
+            documents = documents.filter(
+                Q(caption__icontains=query) | Q(searchable_text__icontains=query)
+            )
+
+    # Author filter
+    if user_id is not None:
+        documents = documents.filter(user_id=user_id)
+
+    # Restaurant filter
+    if restaurant_id is not None:
+        documents = documents.filter(restaurant_id=restaurant_id)
+
+    # Menu item filter
+    if menu_item_id is not None:
+        documents = documents.filter(menu_item_id=menu_item_id)
+
+    # Minimum rating filter
+    if min_rating is not None:
+        documents = documents.filter(rating__gte=min_rating)
+
+    return documents.order_by("-published_at")
