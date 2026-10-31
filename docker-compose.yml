@@ -53,7 +53,7 @@ services:
       default:
         aliases:
           - restaurant-service
-  social_service:
+  social-service:
     build: ./social
     environment:
       SOCIAL_MANAGEMENT_PASSWORD: ${SOCIAL_MANAGEMENT_PASSWORD}
