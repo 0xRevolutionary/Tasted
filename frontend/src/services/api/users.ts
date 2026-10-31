@@ -13,7 +13,9 @@ import { getAccessToken } from '@/lib/auth-token';
 /** Decode JWT payload (base64url middle segment) without verification. */
 const decodeJwtPayload = <T>(token: string): T | null => {
   try {
-    const base64Url = token.split('.')[1];
+    const parts = token.split('.');
+    const base64Url = parts[1];
+    if (!base64Url) return null;
     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
     const jsonPayload = decodeURIComponent(
       atob(base64)
