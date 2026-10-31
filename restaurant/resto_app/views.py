@@ -36,20 +36,20 @@ class createResto(APIView):
 		return Response({'resto_id':resto_id.id, 'business_user_id':resto_id.business_user_id},status=200)
 
 class GetResto(APIView):
-    authentication_classes=[]
-    permission_classes=[AllowAny]
+    authentication_classes=[TokenAuthentication]
+    permission_classes=[IsAuthenticated]
     def get(self, request):
         resto_id = request.query_params.get("id");
+        if not resto_id:
+            return Response({'error':'id is required'}, status=400)
         try:
             resto_id = uuid.UUID(resto_id)
         except ValueError:
             return Response({'error':'invalid resto_id'}, status=400)
 
-        if not resto_id:
-            return Response({'error':'invalid resto_id'}, status=400);
         restaurant = Restaurant.objects.filter(id=resto_id)
-#        if not restaurant:
-#            return Response({'error':'resto doesn\'t exist'},status=400);
+        if not restaurant.first():
+            return Response({'error':'resto doesn\'t exist'},status=400);
         serializer_resto = getresto_serializer(restaurant, many=True);
         return Response(serializer_resto.data,status=200)
 
@@ -67,6 +67,8 @@ class GetRestoOFuser(APIView):
     def get(self, request):
         #       restos= Restaurant.objects.all()
         restaurant = Restaurant.objects.filter(business_user_id=request.user.id)
+        if not restaurant.first():
+            return Response({'error':'restaurant doesn\'t exist'}, status=400)
         serializer_resto= getresto_serializer(restaurant, many=True);
         return Response(serializer_resto.data, status=200);
 
@@ -183,7 +185,7 @@ class getItemBYid(APIView):
         except ValueError:
             return Response({'error':'invalid item_id'}, status=400)
         menuItem = MenuItems.objects.filter(id=item_id)
-        if not menuItem:
+        if not menuItem.first():
             return Response({'error':'menu item not found!'}, status=400)
         serializer = serialize_items(menuItem.first())
 
