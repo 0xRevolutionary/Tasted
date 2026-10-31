@@ -29,9 +29,6 @@ class DiscoveryDocument(models.Model):
     # Source publication time, not the time this document was created.
     published_at = models.DateTimeField()
 
-    # Whether this document can appear in discovery results.
-    is_active = models.BooleanField(default=True)
-
     # When this Discovery document was created or last updated.
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
