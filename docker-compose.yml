@@ -21,7 +21,7 @@ services:
     depends_on:
       - user-management
       - resto_management
-      - social_service
+      - social-service
 
   upload:
     build: ./upload
