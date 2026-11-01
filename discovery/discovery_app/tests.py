@@ -1,4 +1,5 @@
 import uuid
+from datetime import timedelta
 
 from django.core.management import call_command
 from django.test import TestCase
@@ -51,7 +52,7 @@ class DiscoveryIndexingTests(TestCase):
                 "caption": "Delicious chicken tajine",
                 "photo_url": "https://example.com/1.jpg",
                 "rating": 5,
-                "created_at": timezone.now(),
+                "created_at": timezone.now() - timedelta(days=3),
             },
             {
                 "id": uuid.uuid4(),
@@ -61,7 +62,7 @@ class DiscoveryIndexingTests(TestCase):
                 "caption": "Amazing beef burger",
                 "photo_url": "https://example.com/2.jpg",
                 "rating": 4,
-                "created_at": timezone.now(),
+                "created_at": timezone.now() - timedelta(days=2),
             },
             {
                 "id": uuid.uuid4(),
@@ -71,7 +72,7 @@ class DiscoveryIndexingTests(TestCase):
                 "caption": "Average restaurant experience",
                 "photo_url": "https://example.com/3.jpg",
                 "rating": 3,
-                "created_at": timezone.now(),
+                "created_at": timezone.now() - timedelta(days=1),
             },
             {
                 "id": uuid.uuid4(),
@@ -250,6 +251,58 @@ class DiscoveryIndexingTests(TestCase):
 
         for document in results:
             self.assertIsNotNone(document.menu_item_id)
+
+    def test_default_ordering_is_newest_first(self):
+        self.create_multiple_posts()
+
+        results = list(search_posts())
+
+        self.assertEqual(
+            [document.caption for document in results],
+            [
+                "Excellent pizza",
+                "Average restaurant experience",
+                "Amazing beef burger",
+                "Delicious chicken tajine",
+            ],
+        )
+
+    def test_oldest_ordering(self):
+        self.create_multiple_posts()
+
+        results = list(search_posts(ordering="oldest"))
+
+        self.assertEqual(
+            [document.caption for document in results],
+            [
+                "Delicious chicken tajine",
+                "Amazing beef burger",
+                "Average restaurant experience",
+                "Excellent pizza",
+            ],
+        )
+
+    def test_highest_rated_ordering(self):
+        self.create_multiple_posts()
+
+        results = list(search_posts(ordering="highest_rated"))
+
+        ratings = [document.rating for document in results]
+
+        self.assertEqual(ratings, [5, 4, 3, 2])
+
+    def test_lowest_rated_ordering(self):
+        self.create_multiple_posts()
+
+        results = list(search_posts(ordering="lowest_rated"))
+
+        ratings = [document.rating for document in results]
+
+        self.assertEqual(ratings, [2, 3, 4, 5])
+
+    def test_invalid_ordering_raises_error(self):
+        with self.assertRaises(ValueError):
+            search_posts(ordering="random")
 
 
 class DiscoverySeedingTests(TestCase):
