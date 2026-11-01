@@ -9,17 +9,43 @@ export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 export type AuthContextValue = {
   readonly status: AuthStatus;
   readonly user: User | null;
+  readonly customAvatarUrl: string | null;
   readonly isAuthenticated: boolean;
   readonly signOut: () => void;
   readonly signIn: (access: string, refresh: string) => void;
+  readonly updateAvatar: (avatarUrl: string) => void;
+};
+
+const AVATAR_STORAGE_KEY = 'tasted.user-avatar';
+
+const readStoredAvatar = (): string | null => {
+  try {
+    return localStorage.getItem(AVATAR_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+};
+
+const writeStoredAvatar = (avatarUrl: string | null): void => {
+  try {
+    if (avatarUrl === null) {
+      localStorage.removeItem(AVATAR_STORAGE_KEY);
+    } else {
+      localStorage.setItem(AVATAR_STORAGE_KEY, avatarUrl);
+    }
+  } catch {
+    // Ignore storage quota or private mode errors
+  }
 };
 
 const unauthenticated: AuthContextValue = {
   status: 'unauthenticated',
   user: null,
+  customAvatarUrl: null,
   isAuthenticated: false,
   signOut: () => undefined,
   signIn: () => undefined,
+  updateAvatar: () => undefined,
 };
 
 const AuthContext = createContext<AuthContextValue>(unauthenticated);
@@ -29,18 +55,13 @@ export const useAuth = (): AuthContextValue => useContext(AuthContext);
 /**
  * Application-level authentication state
  * (docs/engineering/architecture/frontend.md:15.3).
- *
- * The abstraction only, not the flow. A stored credential is treated as a session
- * until the users service rejects it; there is no login form and no refresh logic
- * yet. This is a UX affordance for routing, never an authorization control:
- * authorization is enforced by the service owning each resource
- * (docs/engineering/architecture/nginx-reverse-proxy.md:401-458).
  */
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [status, setStatus] = useState<AuthStatus>(() =>
     authTokenStore.getAccess() === null ? 'unauthenticated' : 'loading',
   );
   const [user, setUser] = useState<User | null>(null);
+  const [customAvatarUrl, setCustomAvatarUrl] = useState<string | null>(() => readStoredAvatar());
 
   useEffect(() => {
     if (status !== 'loading') {
@@ -53,7 +74,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       try {
         const currentUser = await usersApi.getMe();
         if (active) {
-          setUser(currentUser);
+          const storedAvatar = readStoredAvatar();
+          setUser(
+            storedAvatar
+              ? { ...currentUser, avatarUrl: storedAvatar }
+              : currentUser,
+          );
           setStatus('authenticated');
         }
       } catch {
@@ -94,12 +120,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setStatus('loading');
   }, []);
 
+  const updateAvatar = useCallback((avatarUrl: string) => {
+    writeStoredAvatar(avatarUrl);
+    setCustomAvatarUrl(avatarUrl);
+    setUser((prev) => (prev !== null ? { ...prev, avatarUrl } : null));
+  }, []);
+
   const value: AuthContextValue = {
     status,
     user,
+    customAvatarUrl,
     isAuthenticated: status === 'authenticated',
     signOut,
     signIn,
+    updateAvatar,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

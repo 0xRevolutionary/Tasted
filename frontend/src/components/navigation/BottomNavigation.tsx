@@ -1,6 +1,6 @@
 import { useAuth } from '@/app/providers/AuthProvider';
 import { paths } from '@/app/router/paths';
-import { NavLink, type NavLinkRenderProps } from 'react-router-dom';
+import { NavLink, useLocation, type NavLinkRenderProps } from 'react-router-dom';
 
 const NAV_ITEMS = [
   { to: paths.homeAuthed, icon: '/home.svg', alt: 'Home', label: 'Home' },
@@ -14,21 +14,24 @@ const NAV_ITEMS = [
  * Uses SVG icons from /public/ and user avatar for profile.
  */
 export const BottomNavigation = () => {
-  const { user } = useAuth();
+  const { user, customAvatarUrl } = useAuth();
+  const location = useLocation();
 
-  const profilePath = paths.user(user?.id ?? 'me');
+  const isProfileRoute =
+    location.pathname === paths.profile || location.pathname.startsWith('/user/');
 
-  const navItemClassName = ({ isActive }: NavLinkRenderProps) => [
-    'w-14 h-full flex flex-col items-center justify-center rounded-b-xl transition-colors duration-200 cursor-pointer',
-    isActive
-      ? 'bg-[#8bbbc9]'
-      : 'bg-transparent hover:bg-[#8bbbc9]/15',
-  ].join(' ');
+  const avatarSrc = customAvatarUrl || user?.avatarUrl || '/no-profile.svg';
+
+  const navItemClassName = ({ isActive }: NavLinkRenderProps) =>
+    [
+      'w-14 h-full flex flex-col items-center justify-center rounded-b-xl transition-colors duration-200 cursor-pointer',
+      isActive ? 'bg-[#8bbbc9]' : 'bg-transparent hover:bg-[#8bbbc9]/15',
+    ].join(' ');
 
   return (
     <nav
       aria-label="Primary navigation"
-      className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around w-full h-16 bg-white border-t border-[#dbdbdb] px-2 tablet:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex h-16 w-full items-center justify-around border-t border-[#dbdbdb] bg-white px-2 tablet:hidden"
     >
       {NAV_ITEMS.map(({ to, icon, alt, label }) => (
         <NavLink
@@ -43,7 +46,7 @@ export const BottomNavigation = () => {
               src={icon}
               alt={alt}
               className={[
-                'w-6 h-6 object-contain transition-all duration-200',
+                'h-6 w-6 object-contain transition-all duration-200',
                 isActive ? 'brightness-0 invert' : '',
               ].join(' ')}
             />
@@ -51,23 +54,34 @@ export const BottomNavigation = () => {
         </NavLink>
       ))}
 
-      {/* Profile tab */}
+      {/* Profile tab — routes directly to /profile */}
       <NavLink
-        to={profilePath}
-        end
-        className={navItemClassName}
+        to={paths.profile}
+        className={({ isActive }) =>
+          navItemClassName({
+            isActive: isActive || isProfileRoute,
+            isPending: false,
+            isTransitioning: false,
+          })
+        }
         aria-label="Profile"
       >
-        {({ isActive }: NavLinkRenderProps) => (
-          <img
-            src={user?.avatarUrl || '/no-profile.svg'}
-            alt="Profile"
-            className={[
-              'w-7 h-7 rounded-full object-cover transition-all duration-200',
-              isActive ? 'ring-2 ring-white' : '',
-            ].join(' ')}
-          />
-        )}
+        {({ isActive }: NavLinkRenderProps) => {
+          const active = isActive || isProfileRoute;
+          return (
+            <img
+              src={avatarSrc}
+              alt="Profile"
+              className={[
+                'h-7 w-7 rounded-full object-cover transition-all duration-200',
+                active ? 'ring-2 ring-white' : '',
+              ].join(' ')}
+              onError={(e) => {
+                e.currentTarget.src = '/no-profile.svg';
+              }}
+            />
+          );
+        }}
       </NavLink>
     </nav>
   );

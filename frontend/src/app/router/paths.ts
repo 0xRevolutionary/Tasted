@@ -7,6 +7,7 @@ export const paths = {
   create: '/create',
   messages: '/messages',
   notifications: '/notifications',
+  profile: '/profile',
   settings: '/settings',
   post: (postId: string) => `/post/${postId}`,
   user: (userId: string) => `/user/${userId}`,

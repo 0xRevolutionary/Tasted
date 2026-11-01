@@ -1,17 +1,26 @@
 /**
- * PLACEHOLDER: the Social posts contract is not settled.
+ * Social posts contract.
  *
- * Two shapes are in circulation and they disagree: a flat model in
- * social/posts/models.py, and a nested shape in
- * docs/engineering/architecture/frontend.md:710-720. Only the identifier is
- * modelled until that is resolved.
+ * Mirrors the Post model in social/posts/models.py while remaining compatible
+ * with frontend author_id and imageUrl conventions.
  */
 
+import type { MenuItemId } from '@/types/menu';
+import type { RestaurantId } from '@/types/restaurant';
 import type { UserId } from '@/types/user';
 
 export type PostId = string;
 
 export type Post = {
   readonly id: PostId;
+  readonly user_id?: UserId;
   readonly author_id?: UserId;
+  readonly restaurant_id?: RestaurantId;
+  readonly menu_item_id?: MenuItemId | null;
+  readonly rating?: number;
+  readonly caption?: string;
+  readonly photo_url?: string;
+  readonly imageUrl?: string;
+  readonly created_at?: string;
+  readonly updated_at?: string;
 };
