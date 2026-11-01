@@ -1,4 +1,4 @@
-from django.core.paginator import EmptyPage, Paginator
+from django.core.paginator import EmptyPage, Page, PageNotAnInteger, Paginator
 from django.db.models import Q
 
 from discovery_app.models import DiscoveryDocument
@@ -70,7 +70,14 @@ def search_posts(
 
     try:
         page_obj = paginator.page(page)
+    except PageNotAnInteger:
+        # Treat non-integer page values as the first page, but still return an
+        # empty result rather than the first page's documents.
+        page_obj = Page([], 1, paginator)
     except EmptyPage:
-        page_obj = paginator.page(paginator.num_pages) if paginator.num_pages else None
+        # Do not clamp out-of-range pages to the last page. Return an empty
+        # page that still carries the requested number and the paginator
+        # metadata (count, per_page, num_pages, ...).
+        page_obj = Page([], int(page), paginator)
 
     return page_obj

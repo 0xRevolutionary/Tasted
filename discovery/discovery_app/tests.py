@@ -323,6 +323,59 @@ class DiscoveryIndexingTests(TestCase):
         self.assertTrue(result.has_previous())
         self.assertFalse(result.has_next())
 
+    def test_out_of_range_page_returns_empty_page(self):
+        self.create_multiple_posts()
+
+        result = search_posts(page=3, page_size=2)
+
+        self.assertEqual(result.number, 3)
+        self.assertEqual(list(result.object_list), [])
+        self.assertTrue(result.has_previous())
+        self.assertFalse(result.has_next())
+
+    def test_out_of_range_page_retains_paginator_metadata(self):
+        self.create_multiple_posts()
+
+        result = search_posts(page=99, page_size=2)
+
+        self.assertEqual(result.paginator.count, 4)
+        self.assertEqual(result.paginator.num_pages, 2)
+        self.assertEqual(result.paginator.per_page, 2)
+
+    def test_out_of_range_string_page_is_normalized(self):
+        self.create_multiple_posts()
+
+        result = search_posts(page="99", page_size=2)
+
+        self.assertEqual(result.number, 99)
+        self.assertEqual(list(result.object_list), [])
+
+    def test_non_integer_page_returns_empty_page(self):
+        self.create_multiple_posts()
+
+        result = search_posts(page="not-a-page", page_size=2)
+
+        self.assertEqual(result.number, 1)
+        self.assertEqual(list(result.object_list), [])
+        self.assertEqual(result.paginator.count, 4)
+
+    def test_non_integer_float_page_returns_empty_page(self):
+        self.create_multiple_posts()
+
+        result = search_posts(page=1.5, page_size=2)
+
+        self.assertEqual(result.number, 1)
+        self.assertEqual(list(result.object_list), [])
+
+    def test_page_below_range_returns_empty_page(self):
+        self.create_multiple_posts()
+
+        result = search_posts(page=0, page_size=2)
+
+        self.assertEqual(result.number, 0)
+        self.assertEqual(list(result.object_list), [])
+        self.assertEqual(result.paginator.count, 4)
+
     def test_pagination_reports_total_count(self):
         self.create_multiple_posts()
 
