@@ -6,7 +6,9 @@ def index_post(post):
     Create or update a DiscoveryDocument from a source post.
     """
 
-    searchable_text = post["caption"]
+    searchable_text = post[
+        "caption"
+    ]  # toDo enrich the searchable_text to include more info besides the post caption
 
     document, created = DiscoveryDocument.objects.update_or_create(
         source_id=post["id"],

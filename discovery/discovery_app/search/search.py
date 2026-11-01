@@ -2,6 +2,13 @@ from django.db.models import Q
 
 from discovery_app.models import DiscoveryDocument
 
+ORDERING_OPTIONS = {
+    "newest": "-published_at",
+    "oldest": "published_at",
+    "highest_rated": "-rating",
+    "lowest_rated": "rating",
+}
+
 
 def search_posts(
     query=None,
@@ -9,6 +16,7 @@ def search_posts(
     restaurant_id=None,
     menu_item_id=None,
     min_rating=None,
+    ordering="newest",
 ):
     """
     Search and filter Discovery documents.
@@ -26,9 +34,7 @@ def search_posts(
             return DiscoveryDocument.objects.none()
 
         if query:
-            documents = documents.filter(
-                Q(caption__icontains=query) | Q(searchable_text__icontains=query)
-            )
+            documents = documents.filter(searchable_text__icontains=query)
 
     # Author filter
     if user_id is not None:
@@ -46,4 +52,10 @@ def search_posts(
     if min_rating is not None:
         documents = documents.filter(rating__gte=min_rating)
 
-    return documents.order_by("-published_at")
+    if ordering not in ORDERING_OPTIONS:
+        raise ValueError(f"Unsupported ordering: {ordering}")
+
+    return documents.order_by(
+        ORDERING_OPTIONS[ordering],
+        "-id",
+    )
