@@ -152,7 +152,7 @@ class DiscoveryIndexingTests(TestCase):
 
         results = search_posts("tajine")
 
-        self.assertEqual(results.count(), 0)
+        self.assertEqual(len(results.object_list), 0)
 
     def test_search_returns_matching_posts(self):
         post = self.create_fake_post()
@@ -160,7 +160,7 @@ class DiscoveryIndexingTests(TestCase):
 
         results = search_posts("tajine")
 
-        self.assertEqual(results.count(), 1)
+        self.assertEqual(len(results.object_list), 1)
 
     def test_search_is_case_insensitive(self):
         post = self.create_fake_post()
@@ -168,7 +168,7 @@ class DiscoveryIndexingTests(TestCase):
 
         results = search_posts("TAJINE")
 
-        self.assertEqual(results.count(), 1)
+        self.assertEqual(len(results.object_list), 1)
 
     def test_empty_search_returns_no_results(self):
         post = self.create_fake_post()
@@ -176,14 +176,14 @@ class DiscoveryIndexingTests(TestCase):
 
         results = search_posts("   ")
 
-        self.assertEqual(results.count(), 0)
+        self.assertEqual(len(results.object_list), 0)
 
     def test_filter_by_user(self):
         ids = self.create_multiple_posts()
 
         results = search_posts(user_id=ids["user_1"])
 
-        self.assertEqual(results.count(), 2)
+        self.assertEqual(len(results.object_list), 2)
 
         for document in results:
             self.assertEqual(document.user_id, ids["user_1"])
@@ -193,7 +193,7 @@ class DiscoveryIndexingTests(TestCase):
 
         results = search_posts(restaurant_id=ids["restaurant_1"])
 
-        self.assertEqual(results.count(), 2)
+        self.assertEqual(len(results.object_list), 2)
 
         for document in results:
             self.assertEqual(
@@ -206,7 +206,7 @@ class DiscoveryIndexingTests(TestCase):
 
         results = search_posts(menu_item_id=ids["menu_item_1"])
 
-        self.assertEqual(results.count(), 2)
+        self.assertEqual(len(results.object_list), 2)
 
         for document in results:
             self.assertEqual(
@@ -219,7 +219,7 @@ class DiscoveryIndexingTests(TestCase):
 
         results = search_posts(min_rating=4)
 
-        self.assertEqual(results.count(), 2)
+        self.assertEqual(len(results.object_list), 2)
 
         for document in results:
             self.assertGreaterEqual(document.rating, 4)
@@ -233,9 +233,9 @@ class DiscoveryIndexingTests(TestCase):
             min_rating=4,
         )
 
-        self.assertEqual(results.count(), 1)
+        self.assertEqual(len(results.object_list), 1)
 
-        document = results.first()
+        document = results.object_list[0]
 
         self.assertEqual(document.user_id, ids["user_1"])
         self.assertEqual(
@@ -255,7 +255,7 @@ class DiscoveryIndexingTests(TestCase):
     def test_default_ordering_is_newest_first(self):
         self.create_multiple_posts()
 
-        results = list(search_posts())
+        results = list(search_posts().object_list)
 
         self.assertEqual(
             [document.caption for document in results],
@@ -270,7 +270,7 @@ class DiscoveryIndexingTests(TestCase):
     def test_oldest_ordering(self):
         self.create_multiple_posts()
 
-        results = list(search_posts(ordering="oldest"))
+        results = list(search_posts(ordering="oldest").object_list)
 
         self.assertEqual(
             [document.caption for document in results],
@@ -285,7 +285,7 @@ class DiscoveryIndexingTests(TestCase):
     def test_highest_rated_ordering(self):
         self.create_multiple_posts()
 
-        results = list(search_posts(ordering="highest_rated"))
+        results = list(search_posts(ordering="highest_rated").object_list)
 
         ratings = [document.rating for document in results]
 
@@ -294,7 +294,7 @@ class DiscoveryIndexingTests(TestCase):
     def test_lowest_rated_ordering(self):
         self.create_multiple_posts()
 
-        results = list(search_posts(ordering="lowest_rated"))
+        results = list(search_posts(ordering="lowest_rated").object_list)
 
         ratings = [document.rating for document in results]
 

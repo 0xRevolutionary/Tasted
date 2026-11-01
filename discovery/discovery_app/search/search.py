@@ -34,9 +34,8 @@ def search_posts(
         query = query.strip()
 
         if not query:
-            return DiscoveryDocument.objects.none()
-
-        if query:
+            documents = documents.none()
+        else:
             documents = documents.filter(searchable_text__icontains=query)
 
     # Author filter
