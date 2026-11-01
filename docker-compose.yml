@@ -8,8 +8,6 @@ services:
       DB_PORT: ${DB_PORT}
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
-    ports:
-      - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -28,8 +26,6 @@ services:
     build: ./upload
     volumes:
       - media_data:/data
-    ports:
-      - "8888:8888"
     environment:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
@@ -45,8 +41,6 @@ services:
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
-    ports:
-      - "9000:9000"
     depends_on:
       db:
         condition: service_healthy
@@ -62,8 +56,6 @@ services:
       DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL}
       DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD}
       RESTAURANT_SERVICE_URL: http://resto-management:9000
-    ports:
-      - "10000:10000"
     depends_on:
       db:
         condition: service_healthy
