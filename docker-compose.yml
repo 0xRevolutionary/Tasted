@@ -21,7 +21,7 @@ services:
       - "8443:443"
     depends_on:
       - user-management
-      - resto_management
+      - resto-management
       - social-service
 
   upload:
@@ -35,7 +35,7 @@ services:
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
       UPLOAD_DATA_DIR: /data
 
-  resto_management:
+  resto-management:
     build: ./restaurant
     volumes:
       - ./restaurant:/app
@@ -50,10 +50,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    networks:
-      default:
-        aliases:
-          - restaurant-service
+
   social-service:
     build: ./social
     environment:
@@ -64,7 +61,7 @@ services:
       DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME}
       DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL}
       DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD}
-      RESTAURANT_SERVICE_URL: http://restaurant-service:9000
+      RESTAURANT_SERVICE_URL: http://resto-management:9000
     ports:
       - "10000:10000"
     depends_on:
