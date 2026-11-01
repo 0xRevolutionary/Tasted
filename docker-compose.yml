@@ -8,24 +8,30 @@ services:
       DB_PORT: ${DB_PORT}
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
-    ports:
-      - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
+
+  nginx:
+    build: ./nginx
+    ports:
+      - "8080:80"
+      - "8443:443"
+    depends_on:
+      - user-management
+      - resto-management
+      - social-service
 
   upload:
     build: ./upload
     volumes:
       - media_data:/data
-    ports:
-      - "8888:8888"
     environment:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
       UPLOAD_DATA_DIR: /data
 
-  resto_management:
+  resto-management:
     build: ./restaurant
     volumes:
       - ./restaurant:/app
@@ -35,16 +41,11 @@ services:
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
-    ports:
-      - "9000:9000"
     depends_on:
       db:
         condition: service_healthy
-    networks:
-      default:
-        aliases:
-          - restaurant-service
-  social_service:
+
+  social-service:
     build: ./social
     environment:
       SOCIAL_MANAGEMENT_PASSWORD: ${SOCIAL_MANAGEMENT_PASSWORD}
@@ -54,9 +55,7 @@ services:
       DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME}
       DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL}
       DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD}
-      RESTAURANT_SERVICE_URL: http://restaurant-service:9000
-    ports:
-      - "10000:10000"
+      RESTAURANT_SERVICE_URL: http://resto-management:9000
     depends_on:
       db:
         condition: service_healthy
