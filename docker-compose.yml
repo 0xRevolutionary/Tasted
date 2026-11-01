@@ -18,6 +18,7 @@ services:
     build: ./nginx
     ports:
       - "8080:80"
+      - "8443:443"
     depends_on:
       - user-management
       - resto_management
