@@ -1,3 +1,4 @@
+from django.core.paginator import EmptyPage, Paginator
 from django.db.models import Q
 
 from discovery_app.models import DiscoveryDocument
@@ -17,6 +18,8 @@ def search_posts(
     menu_item_id=None,
     min_rating=None,
     ordering="newest",
+    page=1,
+    page_size=10,
 ):
     """
     Search and filter Discovery documents.
@@ -55,7 +58,20 @@ def search_posts(
     if ordering not in ORDERING_OPTIONS:
         raise ValueError(f"Unsupported ordering: {ordering}")
 
-    return documents.order_by(
+    documents = documents.order_by(
         ORDERING_OPTIONS[ordering],
         "-id",
     )
+
+    # Pagination
+    if page_size < 1:
+        raise ValueError("page_size must be greater than 0")
+
+    paginator = Paginator(documents, page_size)
+
+    try:
+        page_obj = paginator.page(page)
+    except EmptyPage:
+        page_obj = paginator.page(paginator.num_pages) if paginator.num_pages else None
+
+    return page_obj
