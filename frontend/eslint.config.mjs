@@ -25,7 +25,7 @@ export default tseslint.config(
         {
           allowConstantExport: true,
           // Hooks and style helpers live next to the component they belong to.
-          allowExportNames: ['useAuth', 'buttonStyles'],
+          allowExportNames: ['useAuth', 'buttonStyles', 'useUserProfile', 'useUserPosts', 'userKeys'],
         },
       ],
       '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports' }],
