@@ -304,6 +304,49 @@ class DiscoveryIndexingTests(TestCase):
         with self.assertRaises(ValueError):
             search_posts(ordering="random")
 
+    def test_pagination_returns_requested_page(self):
+        self.create_multiple_posts()
+
+        result = search_posts(page=1, page_size=2)
+
+        self.assertEqual(result.number, 1)
+        self.assertEqual(len(result.object_list), 2)
+        self.assertTrue(result.has_next())
+
+    def test_second_page_returns_remaining_posts(self):
+        self.create_multiple_posts()
+
+        result = search_posts(page=2, page_size=2)
+
+        self.assertEqual(result.number, 2)
+        self.assertEqual(len(result.object_list), 2)
+        self.assertTrue(result.has_previous())
+        self.assertFalse(result.has_next())
+
+    def test_pagination_reports_total_count(self):
+        self.create_multiple_posts()
+
+        result = search_posts(page=1, page_size=2)
+
+        self.assertEqual(result.paginator.count, 4)
+        self.assertEqual(result.paginator.num_pages, 2)
+
+    def test_pagination_respects_filters(self):
+        ids = self.create_multiple_posts()
+
+        result = search_posts(
+            restaurant_id=ids["restaurant_1"],
+            page=1,
+            page_size=1,
+        )
+
+        self.assertEqual(result.paginator.count, 2)
+        self.assertEqual(len(result.object_list), 1)
+
+    def test_invalid_page_size_raises_error(self):
+        with self.assertRaises(ValueError):
+            search_posts(page_size=0)
+
 
 class DiscoverySeedingTests(TestCase):
     def test_seed_command_creates_fake_documents(self):
