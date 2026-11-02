@@ -12,13 +12,24 @@
  * architecture doc for the XSS trade-offs versus httpOnly cookies.
  */
 
-const STORAGE_KEY = 'tasted.access-token';
+const ACCESS_KEY = 'tasted.access-token';
+const REFRESH_KEY = 'tasted.refresh-token';
 
 export const authTokenStore = {
-  get: (): string | null => localStorage.getItem(STORAGE_KEY),
-  set: (accessToken: string): void => localStorage.setItem(STORAGE_KEY, accessToken),
-  clear: (): void => localStorage.removeItem(STORAGE_KEY),
+  getAccess: (): string | null => localStorage.getItem(ACCESS_KEY),
+  getRefresh: (): string | null => localStorage.getItem(REFRESH_KEY),
+  set: (accessToken: string, refreshToken: string): void => {
+    localStorage.setItem(ACCESS_KEY, accessToken);
+    localStorage.setItem(REFRESH_KEY, refreshToken);
+  },
+  clear: (): void => {
+    localStorage.removeItem(ACCESS_KEY);
+    localStorage.removeItem(REFRESH_KEY);
+  },
 };
 
 /** Read side used by the Axios request interceptor. */
-export const getAccessToken = (): string | null => authTokenStore.get();
+export const getAccessToken = (): string | null => authTokenStore.getAccess();
+
+/** Read side for the refresh token (used by authApi.refresh). */
+export const getRefreshToken = (): string | null => authTokenStore.getRefresh();

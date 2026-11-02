@@ -2,23 +2,113 @@
  * Users & Identity endpoints.
  *
  * PLACEHOLDER: see docs/engineering/architecture/communication.md:345-352.
+ * The running users service returns bare payloads (no envelope) for auth-related
+ * endpoints and uses a `{ "err": "..." }` error format.
  */
 
+import { getAccessToken } from '@/lib/auth-token';
 import type { ApiEnvelope, PageQuery, User, UserId } from '@/types';
 import { apiClient, requestData } from './client';
 
+/** Decode JWT payload (base64url middle segment) without verification. */
+const decodeJwtPayload = <T>(token: string): T | null => {
+  try {
+    const base64Url = token.split('.')[1];
+    if (!base64Url) {
+      return null;
+    }
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => `%${('00' + c.charCodeAt(0).toString(16)).slice(-2)}`)
+        .join(''),
+    );
+    return JSON.parse(jsonPayload) as T;
+  } catch {
+    return null;
+  }
+};
+
+/** Unwraps bare payload responses (current backend behavior for users endpoints). */
+const requestBare = async <T>(request: Promise<import('axios').AxiosResponse<T>>): Promise<T> => {
+  const response = await request;
+  return response.data;
+};
+
+type BackendUser = {
+  readonly id?: UserId;
+  readonly username?: string;
+  readonly role?: string;
+  readonly email?: string;
+  readonly bio?: string;
+  readonly avatar_url?: string;
+  readonly follower_count?: number;
+  readonly price_range?: readonly number[];
+  readonly language?: readonly string[];
+  readonly cuisine?: readonly string[];
+};
+
+const mapBackendUser = (u: BackendUser, requestedId: UserId): User => {
+  if (
+    typeof u !== 'object' ||
+    u === null ||
+    typeof u.username !== 'string' ||
+    u.username.trim().length === 0
+  ) {
+    throw new Error('Invalid user profile payload');
+  }
+
+  return {
+    id: u.id ?? requestedId,
+    username: u.username,
+    email: typeof u.email === 'string' ? u.email : '',
+    role: (u.role as User['role']) ?? 'food_lover',
+    bio: u.bio ?? '',
+    avatarUrl: u.avatar_url ?? '',
+    followerCount: typeof u.follower_count === 'number' ? u.follower_count : 0,
+    priceRange: Array.isArray(u.price_range) ? u.price_range : [],
+    language: Array.isArray(u.language) ? u.language : [],
+    cuisine: Array.isArray(u.cuisine) ? u.cuisine : [],
+  };
+};
+
 export const usersApi = {
   getMe() {
-    return requestData(apiClient.get<ApiEnvelope<User>>('/api/users/me'));
+    const accessToken = getAccessToken();
+    if (!accessToken) {
+      return Promise.reject(new Error('No access token'));
+    }
+    const payload = decodeJwtPayload<{ user_id: UserId }>(accessToken);
+    if (!payload?.user_id) {
+      return Promise.reject(new Error('Invalid token payload'));
+    }
+    return this.getUser(payload.user_id);
   },
 
   getUser(userId: UserId) {
-    return requestData(apiClient.get<ApiEnvelope<User>>(`/api/users/${userId}`));
+    if (!userId || userId === 'me') {
+      return Promise.reject(new Error('A valid user ID is required'));
+    }
+    return requestBare(
+      apiClient.get<BackendUser>('/api/getUserById', { params: { user_id: userId } }),
+    ).then((data) => mapBackendUser(data, userId));
   },
 
   listUsers(query?: PageQuery) {
     return requestData(
       apiClient.get<ApiEnvelope<readonly User[]>>('/api/users', { params: query }),
+    );
+  },
+
+  uploadAvatar(userId: UserId, file: File) {
+    const formData = new FormData();
+    formData.append('user_id', userId);
+    formData.append('avatar_pic', file);
+    return requestBare(
+      apiClient.post<{ readonly status?: string }>('/upload/avatar', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      }),
     );
   },
 };
