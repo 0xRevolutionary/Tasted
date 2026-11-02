@@ -26,12 +26,14 @@ SECRET_KEY = '***REMOVED***'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
 
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',
+
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -40,6 +42,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'posts',
+    'messaging',
+    'channels',
 ]
 
 MIDDLEWARE = [
@@ -70,8 +74,13 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'social.wsgi.application'
+ASGI_APPLICATION = 'social.asgi.application'
 
-
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels.layers.InMemoryChannelLayer',
+    },
+}
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
@@ -144,13 +153,12 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
     ),
+    # default pagination for all listing views
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 10
 }
 
-# ALLOWED_MEDIA_HOSTS = [
-#     host.strip()
-#     for host in os.environ.get(
-#         "ALLOWED_MEDIA_HOSTS",
-#         ""
-#     ).split(",")
-#     if host.strip()
-# ]
+RESTAURANT_SERVICE_URL = os.environ.get(
+    "RESTAURANT_SERVICE_URL",
+    "http://localhost:9000",
+)
