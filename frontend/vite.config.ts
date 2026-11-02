@@ -20,6 +20,13 @@ export default defineConfig(({ mode }) => {
     server: {
       host: true,
       port: DEV_SERVER_PORT,
+      proxy : {
+          '/api': {
+              target: 'http://localhost:8000',
+              changeOrigine: true,
+              secure: false,
+          },
+      },
       strictPort: true,
       watch: {
         // Bind-mounted source trees do not always deliver filesystem events

@@ -1,14 +1,18 @@
 /**
  * Authentication endpoints, owned by Users & Identity.
  *
- * PLACEHOLDER: only the paths are agreed
- * (docs/engineering/architecture/communication.md:339-344); request and response
- * bodies are not documented. The credential payload mirrors the users service
- * as it exists today (users/app/views.py:37,51). No login flow is built yet.
+ * Mirrors the actual users service endpoints (users/app/views.py:16-58):
+ * - POST /api/register  -> { username, email, password, role }
+ * - POST /api/login     -> { email, password }
+ * - POST /api/token_refresh -> { refresh }
+ *
+ * Both endpoints return { refresh: string, access: string } (JWT pair) directly
+ * at the response root (no envelope). Errors return { err: string } with
+ * appropriate HTTP status.
  */
 
-import type { ApiEnvelope, AuthTokens } from '@/types';
-import { apiClient, requestData } from './client';
+import type { AuthTokens } from '@/types';
+import { apiClient } from './client';
 
 export type LoginRequest = {
   readonly email: string;
@@ -16,27 +20,35 @@ export type LoginRequest = {
 };
 
 export type RegisterRequest = {
+  readonly username: string;
   readonly email: string;
   readonly password: string;
-  readonly username: string;
+  readonly role: 'food_lover' | 'restaurant';
+};
+
+/** Unwraps bare payload responses (current backend behavior). */
+const requestBare = async <T>(request: Promise<import('axios').AxiosResponse<T>>): Promise<T> => {
+  const response = await request;
+  return response.data;
 };
 
 export const authApi = {
   login(credentials: LoginRequest) {
-    return requestData(apiClient.post<ApiEnvelope<AuthTokens>>('/api/auth/login', credentials));
+    return requestBare(apiClient.post<AuthTokens>('/api/login', credentials));
   },
 
   register(payload: RegisterRequest) {
-    return requestData(apiClient.post<ApiEnvelope<AuthTokens>>('/api/auth/register', payload));
+    return requestBare(apiClient.post<AuthTokens>('/api/register', payload));
   },
 
   logout() {
-    return requestData(apiClient.post<ApiEnvelope<null>>('/api/auth/logout'));
+    // JWT is stateless; client-side token clearing handles logout
+    return Promise.resolve(null as null);
   },
 
   refresh(refreshToken: string) {
-    return requestData(
-      apiClient.post<ApiEnvelope<Partial<AuthTokens>>>('/api/auth/refresh', {
+    return requestBare(
+      apiClient.post<Partial<AuthTokens>>('/api/token_refresh', {
         refresh: refreshToken,
       }),
     );

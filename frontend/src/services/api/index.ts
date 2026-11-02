@@ -14,5 +14,6 @@ export { messagingApi } from './messaging';
 export { notificationsApi } from './notifications';
 export { ordersApi } from './orders';
 export { postsApi } from './posts';
+export type { PostsQuery } from './posts';
 export { restaurantsApi } from './restaurants';
 export { usersApi } from './users';

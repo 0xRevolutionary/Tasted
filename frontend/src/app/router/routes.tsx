@@ -42,8 +42,10 @@ export const routes: RouteObject[] = [
     element: <AppLayout />,
     errorElement: <RouteErrorElement />,
     children: [
+      { path: 'home', element: <HomePage /> },
       { path: 'discover', element: <DiscoveryPage /> },
       { path: 'search', element: <SearchPage /> },
+      { path: 'profile', element: <UserProfilePage /> },
       { path: 'post/:postId', element: <PostDetailPage /> },
       { path: 'user/:userId', element: <UserProfilePage /> },
       { path: 'restaurant/:restaurantId', element: <RestaurantDetailPage /> },
