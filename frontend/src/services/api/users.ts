@@ -91,13 +91,13 @@ export const usersApi = {
       return Promise.reject(new Error('A valid user ID is required'));
     }
     return requestBare(
-      apiClient.get<BackendUser>('/api/getUserById', { params: { user_id: userId } }),
+      apiClient.get<BackendUser>('/api/user/getUserById', { params: { user_id: userId } }),
     ).then((data) => mapBackendUser(data, userId));
   },
 
   listUsers(query?: PageQuery) {
     return requestData(
-      apiClient.get<ApiEnvelope<readonly User[]>>('/api/users', { params: query }),
+      apiClient.get<ApiEnvelope<readonly User[]>>('/api/user/getUsers', { params: query }),
     );
   },
 

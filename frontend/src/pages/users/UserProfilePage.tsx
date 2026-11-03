@@ -12,10 +12,10 @@ import { useParams } from 'react-router-dom';
 
 const FALLBACK_USER: ProfileUser = {
   id: 'me',
-  username: 'alex_tastes',
-  email: 'alex.rivera@tasted.app',
+  username: '',
+  email: '',
   avatarUrl: '/no-profile.svg',
-  followerCount: 1284,
+  followerCount: 0,
 };
 
 const FALLBACK_POSTS: readonly ProfilePost[] = [];
