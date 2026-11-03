@@ -152,6 +152,7 @@ export const UserProfile = ({
 
   useEffect(() => {
     setAvatarFailed(false);
+    setPreviewAvatarUrl(null);
   }, [propAvatarUrl]);
 
   const handleOpenFilePicker = () => {
@@ -206,19 +207,19 @@ export const UserProfile = ({
     );
   }
 
-  const activeAvatarUrl = previewAvatarUrl ?? propAvatarUrl;
-  const resolvedAvatarUrl =
-    !avatarFailed && activeAvatarUrl.length > 0 ? activeAvatarUrl : '/no-profile.svg';
-
   const displayUsername =
     typeof user.username === 'string' && user.username.trim().length > 0
       ? user.username
-      : 'alex_tastes';
+      : '';
+
+  const activeAvatarUrl = previewAvatarUrl ?? propAvatarUrl;
+  const hasUploadedAvatar = activeAvatarUrl.length > 0 && !avatarFailed;
+  const resolvedAvatarUrl = hasUploadedAvatar ? activeAvatarUrl : '/no-profile.svg';
 
   const displayEmail =
     typeof user.email === 'string' && user.email.trim().length > 0
       ? user.email
-      : 'alex.rivera@tasted.app';
+      : '';
 
   const resolvedFollowerCount = user.followerCount ?? user.follower_count ?? 0;
 
