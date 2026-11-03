@@ -22,7 +22,7 @@ export default defineConfig(({ mode }) => {
       port: DEV_SERVER_PORT,
       proxy : {
           '/api': {
-              target: 'http://localhost:8000',
+              target: 'https://localhost:8443',
               changeOrigine: true,
               secure: false,
           },
