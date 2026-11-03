@@ -34,11 +34,11 @@ const requestBare = async <T>(request: Promise<import('axios').AxiosResponse<T>>
 
 export const authApi = {
   login(credentials: LoginRequest) {
-    return requestBare(apiClient.post<AuthTokens>('/api/login', credentials));
+    return requestBare(apiClient.post<AuthTokens>('/api/user/login', credentials));
   },
 
   register(payload: RegisterRequest) {
-    return requestBare(apiClient.post<AuthTokens>('/api/register', payload));
+    return requestBare(apiClient.post<AuthTokens>('/api/user/register', payload));
   },
 
   logout() {
@@ -48,7 +48,7 @@ export const authApi = {
 
   refresh(refreshToken: string) {
     return requestBare(
-      apiClient.post<Partial<AuthTokens>>('/api/token_refresh', {
+      apiClient.post<Partial<AuthTokens>>('/api/user/token_refresh', {
         refresh: refreshToken,
       }),
     );
