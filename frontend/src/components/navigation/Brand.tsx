@@ -1,13 +1,16 @@
 import { Link } from 'react-router-dom';
 
 export const Brand = ({ className }: { className?: string }) => (
-  <Link
-    to="/"
+  <div
     className={
-      className ??
-      'font-display text-heading-s font-semibold text-content-primary transition-opacity hover:opacity-80'
+      className ?? 'flex h-12 items-center overflow-y-hidden select-none'
     }
   >
-    Tasted
-  </Link>
+    <img
+      src="/tasted.svg"
+      alt="Tasted"
+      draggable={false}
+      className="pointer-events-none h-32 w-auto max-w-none object-contain"
+    />
+  </div>
 );
