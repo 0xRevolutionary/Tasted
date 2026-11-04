@@ -19,6 +19,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       host: true,
+      allowedHosts: ['frontend', 'localhost'],
       port: DEV_SERVER_PORT,
       proxy : {
           '/api': {
