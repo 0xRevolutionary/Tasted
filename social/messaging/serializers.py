@@ -23,7 +23,7 @@ def check_recipient_exists(user_id, authorization):
     query = urlencode({"user_id": str(user_id)})
 
     request = Request(
-        f"{base_url}/api/getUserById?{query}",
+        f"{base_url}/api/user/getUserById?{query}",
         headers={
             "Authorization": authorization,
             "Accept": "application/json",
