@@ -1,4 +1,4 @@
-import type { AuthTokens } from '@/types';
+import type { AuthTokens, UserAccountType } from '@/types';
 import { apiClient } from './client';
 
 export type LoginRequest = {
@@ -22,11 +22,10 @@ export type RegisterRequest = {
   readonly username: string;
   readonly email: string;
   readonly password: string;
-  readonly role: 'food_lover' | 'food_business';
+  readonly role: UserAccountType;
   readonly restaurant?: RestaurantRegistrationData;
 };
 
-/** Unwraps bare payload responses (current backend behavior). */
 const requestBare = async <T>(request: Promise<import('axios').AxiosResponse<T>>): Promise<T> => {
   const response = await request;
   return response.data;
@@ -46,7 +45,6 @@ export const authApi = {
   },
 
   logout() {
-    // JWT is stateless; client-side token clearing handles logout
     return Promise.resolve(null as null);
   },
 
