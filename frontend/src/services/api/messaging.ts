@@ -14,7 +14,7 @@ type ConversationPage = {
   readonly previous: string | null;
   readonly results: readonly Conversation[];
 };
-type MessagePage = {
+export type MessagePage = {
   readonly count: number;
   readonly next: string | null;
   readonly previous: string | null;
@@ -46,6 +46,14 @@ export const messagingApi = {
   async getMessages(conversationId: ConversationId, query?: PageQuery) {
     const response = await apiClient.get<MessagePage>('/api/social/messages/', {
       params: { ...query, conversation: conversationId },
+    });
+    return response.data;
+  },
+
+  async sendMessage(conversationId: ConversationId, text: string) {
+    const response = await apiClient.post<Message>('/api/social/messages/', {
+      conversation: conversationId,
+      text,
     });
     return response.data;
   },

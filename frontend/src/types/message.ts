@@ -7,7 +7,6 @@
 export type ConversationId = string;
 export type MessageId = string;
 
-
 export type Message = {
   readonly id: MessageId;
   readonly conversation: ConversationId;
@@ -22,4 +21,8 @@ export type Conversation = {
   readonly user2_id: string;
   readonly created_at: string;
   readonly updated_at: string;
+  readonly latest_message: {
+    readonly text: string;
+    readonly sent_at: string;
+  } | null;
 };

@@ -11,6 +11,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test:messaging": "node --experimental-strip-types --test --test-isolation=none src/features/messaging/utils/message-cache.test.ts src/services/realtime/chat.test.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

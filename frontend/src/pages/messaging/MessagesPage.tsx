@@ -70,10 +70,29 @@ export const MessagesPage = () => {
           {visibleConversations.map((conversation) => {
             const otherUserId =
               conversation.user1_id === user?.id ? conversation.user2_id : conversation.user1_id;
+            const latestMessage = conversation.latest_message;
+            const sentAt = latestMessage ? new Date(latestMessage.sent_at) : null;
+            const today = new Date();
+            const timestamp = sentAt
+              ? sentAt.toDateString() === today.toDateString()
+                ? sentAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                : sentAt.toLocaleDateString([], {
+                    month: 'short',
+                    day: 'numeric',
+                    ...(sentAt.getFullYear() !== today.getFullYear() ? { year: 'numeric' } : {}),
+                  })
+              : undefined;
             return (
               <Conversation
                 key={conversation.id}
-                name={<ConversationName userId={otherUserId} />}
+                name={
+                  <ConversationName
+                    userId={otherUserId}
+                    preview={latestMessage?.text ?? 'No messages yet.'}
+                  />
+                }
+                lastActivityTime={timestamp}
+                title={sentAt?.toLocaleString()}
                 role="link"
                 tabIndex={0}
                 onClick={() => navigate(paths.chat(conversation.id))}
