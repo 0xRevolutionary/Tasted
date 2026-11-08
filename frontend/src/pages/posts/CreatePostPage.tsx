@@ -3,18 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ImagePlus, X } from 'lucide-react';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { paths } from '@/app/router/paths';
-import type { PostCardProps } from '@/features/posts';
-
-export const CREATED_POSTS_STORAGE_KEY = 'tasted.created-posts';
-
-export const readStoredPosts = (): PostCardProps[] => {
-  try {
-    const raw = localStorage.getItem(CREATED_POSTS_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as PostCardProps[]) : [];
-  } catch {
-    return [];
-  }
-};
+import { saveStoredPost, type PostCardProps } from '@/features/posts';
 
 export const CreatePostPage = () => {
   const navigate = useNavigate();
@@ -64,16 +53,7 @@ export const CreatePostPage = () => {
       rating: 0,
     };
 
-    try {
-      const existing = readStoredPosts();
-      localStorage.setItem(
-        CREATED_POSTS_STORAGE_KEY,
-        JSON.stringify([newPost, ...existing])
-      );
-    } catch {
-      // Ignore storage quota errors
-    }
-
+    saveStoredPost(newPost);
     navigate(paths.discover);
   };
 
