@@ -46,12 +46,33 @@ def check_recipient_exists(user_id, authorization):
         raise UserServiceUnavailable() from exc
 
 class ConversationSerializer(serializers.ModelSerializer):
+    latest_message = serializers.SerializerMethodField()
+
     class Meta:
         model = Conversation
         fields = '__all__'
         read_only_fields = ['id', 'user1_id', 'user2_id', 'created_at', 'updated_at']
 
     other_user_id = serializers.UUIDField(write_only=True)
+
+    def get_latest_message(self, conversation):
+        # List/detail queries annotate both fields in one database query.
+        if hasattr(conversation, 'latest_message_sent_at'):
+            if conversation.latest_message_sent_at is None:
+                return None
+            return {
+                'text': conversation.latest_message_text,
+                'sent_at': serializers.DateTimeField().to_representation(conversation.latest_message_sent_at),
+            }
+
+        # The create endpoint can return an existing, unannotated conversation.
+        message = conversation.messages.order_by('-sent_at', '-id').first()
+        if message is None:
+            return None
+        return {
+            'text': message.text,
+            'sent_at': serializers.DateTimeField().to_representation(message.sent_at),
+        }
 
     def validate(self, attrs):
         request = self.context['request']
