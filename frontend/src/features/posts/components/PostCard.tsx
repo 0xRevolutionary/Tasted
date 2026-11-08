@@ -1,3 +1,4 @@
+import { useAuth } from '@/app/providers/AuthProvider';
 import type { PostId, UserId, UserRole } from '@/types';
 import { useState } from 'react';
 
@@ -9,10 +10,10 @@ export interface PostCardProps {
   readonly location?: string;
   /**
    * Role of the post author.
-   * - `'food_business'` (or `isRestaurant={true}`): Shows "Order It" first, then shows the dynamic 5-star rating after ordering.
+   * - `'restaurant'` (or `isRestaurant={true}`): Shows "Order It" first, then shows the dynamic 5-star rating after ordering.
    * - `'food_lover'` / `'user'`: Neither "Order It" nor Rating is rendered.
    */
-  readonly authorRole?: UserRole | 'user' | 'food_business';
+  readonly authorRole?: UserRole | 'user' | 'restaurant';
   readonly isRestaurant?: boolean;
   readonly photoUrl: string;
   readonly caption?: string;
@@ -160,6 +161,8 @@ export const PostCard = ({
   onRatingChange,
   className = '',
 }: PostCardProps) => {
+  const { user } = useAuth();
+
   const [liked, setLiked] = useState(initialLiked);
   const [likeDelta, setLikeDelta] = useState(0);
   const [following, setFollowing] = useState(initialFollowing);
@@ -170,7 +173,14 @@ export const PostCard = ({
   const [currentRating, setCurrentRating] = useState(initialRating);
   const [hoveredRating, setHoveredRating] = useState<number | null>(null);
 
-  const isRestaurantPost = isRestaurant ?? authorRole === 'food_business';
+  const isRestaurantPost = isRestaurant ?? authorRole === 'restaurant';
+
+  // Hide Follow button when the post belongs to the logged-in user
+  const isOwnPost = Boolean(
+    user &&
+      ((authorId && user.id === authorId) ||
+        user.username.toLowerCase() === authorName.toLowerCase())
+  );
 
   const handleLike = () => {
     const nextLiked = !liked;
@@ -202,7 +212,7 @@ export const PostCard = ({
     <article
       className={`w-full max-w-[470px] overflow-hidden rounded-2xl border border-[#dbdbdb] bg-white text-[#1a1a1a] shadow-l1 ${className}`}
     >
-      {/* 1. Header: Avatar, Author Name, Location, and Follow button */}
+      {/* 1. Header: Avatar, Author Name, Location, and Follow button (hidden on own posts) */}
       <header className="flex items-center justify-between gap-3 px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
           {authorAvatarUrl && !avatarFailed ? (
@@ -231,17 +241,19 @@ export const PostCard = ({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={handleFollow}
-          className={`shrink-0 cursor-pointer rounded-xl px-5 py-1.5 text-sm font-medium transition-colors ${
-            following
-              ? 'bg-[#8bbbc9] text-white'
-              : 'bg-[#f0f2f5] text-[#1a1a1a] hover:bg-[#e4e6eb]'
-          }`}
-        >
-          {following ? 'Following' : 'Follow'}
-        </button>
+        {!isOwnPost ? (
+          <button
+            type="button"
+            onClick={handleFollow}
+            className={`shrink-0 cursor-pointer rounded-xl px-5 py-1.5 text-sm font-medium transition-colors ${
+              following
+                ? 'bg-[#8bbbc9] text-white'
+                : 'bg-[#f0f2f5] text-[#1a1a1a] hover:bg-[#e4e6eb]'
+            }`}
+          >
+            {following ? 'Following' : 'Follow'}
+          </button>
+        ) : null}
       </header>
 
       {/* 2. Dish Photo */}
