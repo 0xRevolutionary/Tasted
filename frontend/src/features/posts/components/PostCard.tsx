@@ -9,10 +9,10 @@ export interface PostCardProps {
   readonly location?: string;
   /**
    * Role of the post author.
-   * - `'restaurant'` (or `isRestaurant={true}`): Shows "Order It" first, then shows the dynamic 5-star rating after ordering.
+   * - `'food_business'` (or `isRestaurant={true}`): Shows "Order It" first, then shows the dynamic 5-star rating after ordering.
    * - `'food_lover'` / `'user'`: Neither "Order It" nor Rating is rendered.
    */
-  readonly authorRole?: UserRole | 'user' | 'restaurant';
+  readonly authorRole?: UserRole | 'user' | 'food_business';
   readonly isRestaurant?: boolean;
   readonly photoUrl: string;
   readonly caption?: string;
@@ -170,7 +170,7 @@ export const PostCard = ({
   const [currentRating, setCurrentRating] = useState(initialRating);
   const [hoveredRating, setHoveredRating] = useState<number | null>(null);
 
-  const isRestaurantPost = isRestaurant ?? authorRole === 'restaurant';
+  const isRestaurantPost = isRestaurant ?? authorRole === 'food_business';
 
   const handleLike = () => {
     const nextLiked = !liked;
