@@ -1,17 +1,4 @@
-/**
- * Authentication endpoints, owned by Users & Identity.
- *
- * Mirrors the actual users service endpoints (users/app/views.py:16-58):
- * - POST /api/register  -> { username, email, password, role }
- * - POST /api/login     -> { email, password }
- * - POST /api/token_refresh -> { refresh }
- *
- * Both endpoints return { refresh: string, access: string } (JWT pair) directly
- * at the response root (no envelope). Errors return { err: string } with
- * appropriate HTTP status.
- */
-
-import type { AuthTokens } from '@/types';
+import type { AuthTokens, UserAccountType } from '@/types';
 import { apiClient } from './client';
 
 export type LoginRequest = {
@@ -19,14 +6,26 @@ export type LoginRequest = {
   readonly password: string;
 };
 
+export type RestaurantRegistrationData = {
+  readonly name: string;
+  readonly slug: string | null;
+  readonly description: string | null;
+  readonly address: string | null;
+  readonly city: string | null;
+  readonly country: string | null;
+  readonly phone: string | null;
+  readonly email: string | null;
+  readonly opening_hours: string | null;
+};
+
 export type RegisterRequest = {
   readonly username: string;
   readonly email: string;
   readonly password: string;
-  readonly role: 'food_lover' | 'restaurant';
+  readonly role: UserAccountType;
+  readonly restaurant?: RestaurantRegistrationData;
 };
 
-/** Unwraps bare payload responses (current backend behavior). */
 const requestBare = async <T>(request: Promise<import('axios').AxiosResponse<T>>): Promise<T> => {
   const response = await request;
   return response.data;
@@ -41,8 +40,11 @@ export const authApi = {
     return requestBare(apiClient.post<AuthTokens>('/api/user/register', payload));
   },
 
+  createRestaurant(payload: RestaurantRegistrationData) {
+    return requestBare(apiClient.post('/api/restaurant/create', payload));
+  },
+
   logout() {
-    // JWT is stateless; client-side token clearing handles logout
     return Promise.resolve(null as null);
   },
 
