@@ -26,7 +26,7 @@ SECRET_KEY = '***REMOVED***'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "restaurant-service",]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "resto-management",]
 
 # Application definition
 
