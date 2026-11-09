@@ -3,7 +3,7 @@ import uuid
 from django.db import models
 
 
-class DiscoveryDocument(models.Model):
+class PostDocument(models.Model):
     # Identity of this document inside the Discovery service.
     id = models.UUIDField(
         primary_key=True,
@@ -35,3 +35,61 @@ class DiscoveryDocument(models.Model):
 
     def __str__(self):
         return self.caption[:50]
+
+
+class UserDocument(models.Model):
+    """
+    Projection of a user profile maintained for search and filtering.
+    """
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+
+    # Identity of the original user in the source identity namespace.
+    source_id = models.UUIDField(unique=True)
+
+    # Profile fields copied from the source service.
+    username = models.CharField(max_length=150, blank=True, default="")
+    bio = models.TextField(blank=True, default="")
+    cuisine_preferences = models.JSONField(default=list, blank=True)
+    language_preferences = models.JSONField(default=list, blank=True)
+
+    searchable_text = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.username or str(self.source_id)
+
+
+class MenuItemDocument(models.Model):
+    """
+    Projection of a restaurant menu item maintained for search and filtering.
+    """
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+
+    # Identity of the original menu item in the source restaurant namespace.
+    source_id = models.UUIDField(unique=True)
+    restaurant_id = models.UUIDField()
+
+    name = models.CharField(max_length=250)
+    description = models.TextField(blank=True, default="")
+    category = models.CharField(max_length=150, blank=True, default="")
+
+    price = models.DecimalField(max_digits=10, decimal_places=2)
+    is_active = models.BooleanField(default=True)
+
+    searchable_text = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.name
