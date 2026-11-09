@@ -121,6 +121,16 @@ class GetUserById(APIView):
                          'language':user.language, 'cuisine':user.cuisine,
                          })
 
+class GetIdByUsername(APIView):
+    def get(self, request):
+        username = request.query_params.get('username')
+        if not username:
+            return Response({'err':"missing one or more required fields"}, status=400)
+        user = User.objects.filter(username = username).first()
+        if not user:
+            return Response({'err':"user does not exist"}, status=400)
+        return Response({'id':user.id})
+
 class GetUsers(APIView):
     permission_classes = [IsInternalService]
     def get(self, request):
