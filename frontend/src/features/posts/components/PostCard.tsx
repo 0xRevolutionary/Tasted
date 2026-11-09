@@ -1,5 +1,13 @@
 import { useAuth } from '@/app/providers/AuthProvider';
-import type { PostId, UserId, UserRole } from '@/types';
+import { restaurantsApi } from '@/services/api/restaurants';
+import type {
+  MenuItemId,
+  PostId,
+  RestaurantId,
+  UserAccountType,
+  UserId,
+} from '@/types';
+import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
 
 export interface PostCardProps {
@@ -8,16 +16,12 @@ export interface PostCardProps {
   readonly authorName: string;
   readonly authorAvatarUrl?: string;
   readonly location?: string;
-  /**
-   * Role of the post author.
-   * - `'restaurant'` (or `isRestaurant={true}`): Shows "Order It" first, then shows the dynamic 5-star rating after ordering.
-   * - `'food_lover'` / `'user'`: Neither "Order It" nor Rating is rendered.
-   */
-  readonly authorRole?: UserRole | 'user' | 'restaurant';
-  readonly isRestaurant?: boolean;
+  readonly authorRole?: UserAccountType;
+  readonly restaurantId?: RestaurantId;
+  readonly menuItemId?: MenuItemId;
   readonly photoUrl: string;
   readonly caption?: string;
-  /** Initial rating (0 to 5). */
+  /** Rating from 0 to 5. */
   readonly rating?: number;
   /** Whether the current user has already ordered from this post. */
   readonly hasOrdered?: boolean;
@@ -28,12 +32,41 @@ export interface PostCardProps {
   readonly onLikeToggle?: (postId: PostId, nextLiked: boolean) => void;
   readonly onCommentClick?: (postId: PostId) => void;
   readonly onFollowToggle?: (authorId: UserId | undefined, nextFollowing: boolean) => void;
-  readonly onOrderClick?: (postId: PostId) => void;
   readonly onRatingChange?: (postId: PostId, newRating: number) => void;
   readonly className?: string;
 }
 
-/** Inline Heart icon (outline when unliked, red filled when liked). */
+const extractOrderErrorMessage = (err: unknown): string => {
+  if (typeof err === 'object' && err !== null) {
+    const details = (err as { details?: unknown }).details;
+    if (typeof details === 'object' && details !== null) {
+      const backendError =
+        (details as { error?: unknown; err?: unknown }).error ??
+        (details as { err?: unknown }).err;
+      if (typeof backendError === 'string' && backendError.trim().length > 0) {
+        return backendError;
+      }
+    }
+
+    const responseData = (err as { response?: { data?: unknown } }).response?.data;
+    if (typeof responseData === 'object' && responseData !== null) {
+      const dataError =
+        (responseData as { error?: unknown; err?: unknown; message?: unknown }).error ??
+        (responseData as { err?: unknown }).err ??
+        (responseData as { message?: unknown }).message;
+      if (typeof dataError === 'string' && dataError.trim().length > 0) {
+        return dataError;
+      }
+    }
+  }
+
+  if (err instanceof Error && err.message) {
+    return err.message;
+  }
+
+  return 'Could not place order.';
+};
+
 const HeartIcon = ({ liked }: { liked: boolean }) => (
   <svg
     viewBox="0 0 24 24"
@@ -51,7 +84,6 @@ const HeartIcon = ({ liked }: { liked: boolean }) => (
   </svg>
 );
 
-/** Inline Comment icon matching the reference design (speech square with lines). */
 const CommentIcon = () => (
   <svg
     viewBox="0 0 24 24"
@@ -69,7 +101,6 @@ const CommentIcon = () => (
   </svg>
 );
 
-/** Inline Pizza Slice icon for the "Order It" button. */
 const PizzaIcon = () => (
   <svg
     viewBox="0 0 24 24"
@@ -89,7 +120,6 @@ const PizzaIcon = () => (
   </svg>
 );
 
-/** Interactive Star icon supporting full, half, or empty fill. */
 const InteractiveStar = ({
   starValue,
   displayRating,
@@ -120,12 +150,10 @@ const InteractiveStar = ({
             <rect x="0" y="0" width={24 * fillAmount} height="24" />
           </clipPath>
         </defs>
-        {/* Unfilled white star */}
         <path
           d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
           fill="#ffffff"
         />
-        {/* Filled yellow star */}
         {fillAmount > 0 ? (
           <path
             d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
@@ -144,8 +172,8 @@ export const PostCard = ({
   authorName,
   authorAvatarUrl,
   location,
-  authorRole = 'food_lover',
-  isRestaurant,
+  restaurantId,
+  menuItemId,
   photoUrl,
   caption,
   rating: initialRating = 0,
@@ -157,7 +185,6 @@ export const PostCard = ({
   onLikeToggle,
   onCommentClick,
   onFollowToggle,
-  onOrderClick,
   onRatingChange,
   className = '',
 }: PostCardProps) => {
@@ -168,19 +195,21 @@ export const PostCard = ({
   const [following, setFollowing] = useState(initialFollowing);
   const [avatarFailed, setAvatarFailed] = useState(false);
 
-  // Order & dynamic rating state (for restaurant posts)
   const [ordered, setOrdered] = useState(initialHasOrdered);
+  const [isOrdering, setIsOrdering] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
   const [currentRating, setCurrentRating] = useState(initialRating);
   const [hoveredRating, setHoveredRating] = useState<number | null>(null);
 
-  const isRestaurantPost = isRestaurant ?? authorRole === 'restaurant';
-
-  // Hide Follow button when the post belongs to the logged-in user
   const isOwnPost = Boolean(
     user &&
       ((authorId && user.id === authorId) ||
-        user.username.toLowerCase() === authorName.toLowerCase())
+        user.username.toLowerCase() === authorName.toLowerCase()),
   );
+
+  // Only allow ordering when both restaurantId and menuItemId exist
+  const canOrder = Boolean(restaurantId && menuItemId);
+  const showRatingBadge = currentRating > 0 || ordered;
 
   const handleLike = () => {
     const nextLiked = !liked;
@@ -195,9 +224,24 @@ export const PostCard = ({
     onFollowToggle?.(authorId, nextFollowing);
   };
 
-  const handleOrder = () => {
-    setOrdered(true);
-    onOrderClick?.(id);
+  const handleOrder = async () => {
+    if (!restaurantId || !menuItemId) {
+      setOrderError('Cannot place order: missing restaurant or menu item.');
+      return;
+    }
+    if (isOrdering || ordered) return;
+
+    setOrderError(null);
+    setIsOrdering(true);
+
+    try {
+      await restaurantsApi.createOrder(restaurantId, menuItemId);
+      setOrdered(true);
+    } catch (err: unknown) {
+      setOrderError(extractOrderErrorMessage(err));
+    } finally {
+      setIsOrdering(false);
+    }
   };
 
   const handleSelectRating = (newRating: number) => {
@@ -212,7 +256,7 @@ export const PostCard = ({
     <article
       className={`w-full max-w-[470px] overflow-hidden rounded-2xl border border-[#dbdbdb] bg-white text-[#1a1a1a] shadow-l1 ${className}`}
     >
-      {/* 1. Header: Avatar, Author Name, Location, and Follow button (hidden on own posts) */}
+      {/* 1. Header */}
       <header className="flex items-center justify-between gap-3 px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
           {authorAvatarUrl && !avatarFailed ? (
@@ -268,10 +312,9 @@ export const PostCard = ({
 
       {/* 3. Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3">
-        {/* Left/Center: Like & Comment centered and spaced apart */}
         <div
           className={`flex items-center ${
-            isRestaurantPost
+            canOrder || showRatingBadge
               ? 'flex-1 justify-evenly'
               : 'w-full justify-center gap-16'
           }`}
@@ -298,22 +341,13 @@ export const PostCard = ({
           </button>
         </div>
 
-        {/* Right (Restaurant only): "Order It" button before ordering -> Dynamic 5-star rating after ordering */}
-        {isRestaurantPost ? (
-          <div className="flex items-center">
-            {!ordered ? (
-              <button
-                type="button"
-                onClick={handleOrder}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#8bbbc9] px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 active:scale-[0.98]"
-              >
-                <PizzaIcon />
-                <span>Order It</span>
-              </button>
-            ) : (
+        {/* Right: Rating Stars & Order It button */}
+        {canOrder || showRatingBadge ? (
+          <div className="flex items-center gap-2">
+            {showRatingBadge ? (
               <div
                 role="group"
-                aria-label={`Rate this dish (${currentRating} out of 5 stars)`}
+                aria-label={`Rating: ${currentRating} out of 5 stars`}
                 onMouseLeave={() => setHoveredRating(null)}
                 className="inline-flex items-center gap-0.5 rounded-lg bg-[#8bbbc9] px-2.5 py-1.5"
               >
@@ -327,10 +361,34 @@ export const PostCard = ({
                   />
                 ))}
               </div>
-            )}
+            ) : null}
+
+            {canOrder && !ordered ? (
+              <button
+                type="button"
+                onClick={() => {
+                  void handleOrder();
+                }}
+                disabled={isOrdering}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#8bbbc9] px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isOrdering ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <PizzaIcon />
+                )}
+                <span>Order It</span>
+              </button>
+            ) : null}
           </div>
         ) : null}
       </div>
+
+      {orderError ? (
+        <div className="px-4 pb-2 text-right text-xs text-[#ed4956]">
+          {orderError}
+        </div>
+      ) : null}
 
       {/* 4. Caption */}
       {caption ? (
