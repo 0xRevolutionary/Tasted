@@ -113,6 +113,9 @@ class PostIndexingTests(TestCase):
 
         searchable_text = post.searchable_text.lower()
 
+        self.assertEqual(post.author_name, author.username)
+        self.assertEqual(post.restaurant_name, restaurant.username)
+        self.assertEqual(post.menu_item_name, menu_item.name)
         self.assertIn(post.caption.lower(), searchable_text)
         self.assertIn(author.username.lower(), searchable_text)
         self.assertIn(restaurant.username.lower(), searchable_text)
@@ -125,3 +128,6 @@ class PostIndexingTests(TestCase):
 
         self.assertTrue(created)
         self.assertEqual(document.searchable_text, post["caption"])
+        self.assertEqual(document.author_name, "")
+        self.assertEqual(document.restaurant_name, "")
+        self.assertEqual(document.menu_item_name, "")
