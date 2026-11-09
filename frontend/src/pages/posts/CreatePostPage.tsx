@@ -1,21 +1,145 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ImagePlus, X } from 'lucide-react';
+import { CheckCircle2, ImagePlus, Star, X, XCircle } from 'lucide-react';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { paths } from '@/app/router/paths';
 import { saveStoredPost, type PostCardProps } from '@/features/posts';
+import {
+  restaurantsApi,
+  type BackendMenuItem,
+  type BackendRestaurant,
+} from '@/services/api/restaurants';
+
+const formatMenuPrice = (price: string | number | null | undefined): string => {
+  if (price === null || price === undefined || price === '') return '';
+  const numeric = Number(price);
+  return Number.isFinite(numeric) ? ` - $${numeric.toFixed(2)}` : '';
+};
 
 export const CreatePostPage = () => {
   const navigate = useNavigate();
   const { user, customAvatarUrl } = useAuth();
 
+  const isRestaurantUser = user?.role === 'food_business';
+
   const [photoUrl, setPhotoUrl] = useState('');
   const [caption, setCaption] = useState('');
-  const [location, setLocation] = useState('');
+
+  // Restaurant validation & menu state
+  const [restaurants, setRestaurants] = useState<BackendRestaurant[]>([]);
+  const [restaurantInput, setRestaurantInput] = useState('');
+  const [myRestaurant, setMyRestaurant] = useState<BackendRestaurant | null>(null);
+  const [menuItems, setMenuItems] = useState<BackendMenuItem[]>([]);
+  const [selectedMenuItemId, setSelectedMenuItemId] = useState('');
+  const [isLoadingRestaurants, setIsLoadingRestaurants] = useState(true);
+  const [isLoadingMenu, setIsLoadingMenu] = useState(false);
+
+  // Default rating to 0 so normal users must explicitly select 1-5 stars
+  const [rating, setRating] = useState<number>(0);
+  const [hoveredStar, setHoveredStar] = useState<number | null>(null);
+
   const [error, setError] = useState<string | null>(null);
 
-  // Automatically determine role from the authenticated user's account type
-  const authorRole = user?.role === 'food_business' ? 'restaurant' : 'food_lover';
+  // 1. Load available restaurants (or the restaurant user's own restaurant)
+  useEffect(() => {
+    let active = true;
+    setIsLoadingRestaurants(true);
+
+    void (async () => {
+      try {
+        if (isRestaurantUser) {
+          const owned = await restaurantsApi.getMyRestaurants();
+          if (active && owned[0]) {
+            setMyRestaurant(owned[0]);
+          }
+        } else {
+          const allRestos = await restaurantsApi.getAllRestaurants();
+          if (active) {
+            setRestaurants(allRestos);
+          }
+        }
+      } catch {
+        // Ignore if no restaurants exist yet
+      } finally {
+        if (active) {
+          setIsLoadingRestaurants(false);
+        }
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [isRestaurantUser]);
+
+  // Exact match first, falling back to a unique partial/fuzzy match
+  const matchedRestaurant: BackendRestaurant | null = useMemo(() => {
+    if (isRestaurantUser) {
+      return myRestaurant;
+    }
+    const query = restaurantInput.trim().toLowerCase();
+    if (!query) return null;
+
+    const exactMatch = restaurants.find(
+      (r) => r.name.trim().toLowerCase() === query,
+    );
+    if (exactMatch) return exactMatch;
+
+    const partialMatches = restaurants.filter((r) =>
+      r.name.trim().toLowerCase().includes(query),
+    );
+    return partialMatches.length === 1 ? (partialMatches[0] ?? null) : null;
+  }, [isRestaurantUser, myRestaurant, restaurantInput, restaurants]);
+
+  // Partial-match suggestions when multiple restaurants match the typed query
+  const matchingSuggestions: BackendRestaurant[] = useMemo(() => {
+    if (isRestaurantUser || matchedRestaurant) return [];
+    const query = restaurantInput.trim().toLowerCase();
+    if (!query) return [];
+    return restaurants
+      .filter((r) => r.name.toLowerCase().includes(query))
+      .slice(0, 5);
+  }, [isRestaurantUser, matchedRestaurant, restaurantInput, restaurants]);
+
+  // 2. When a valid restaurant is matched (or owned), fetch its available menu items
+  useEffect(() => {
+    const restoId = matchedRestaurant?.id;
+    if (!restoId) {
+      setMenuItems([]);
+      setSelectedMenuItemId('');
+      return;
+    }
+
+    let active = true;
+    setIsLoadingMenu(true);
+    setSelectedMenuItemId('');
+
+    void (async () => {
+      const items = await restaurantsApi.getRestaurantMenuItems(restoId);
+      if (active) {
+        const availableItems = Array.isArray(items)
+          ? items.filter((item) => item.available !== false)
+          : [];
+        setMenuItems(availableItems);
+        setIsLoadingMenu(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [matchedRestaurant?.id]);
+
+  const availableMenuItems = useMemo(
+    () => menuItems.filter((item) => item.available !== false),
+    [menuItems],
+  );
+
+  const selectedMenuItem = useMemo(
+    () =>
+      availableMenuItems.find((item) => item.id === selectedMenuItemId) ?? null,
+    [availableMenuItems, selectedMenuItemId],
+  );
 
   const handleImageFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -31,31 +155,77 @@ export const CreatePostPage = () => {
     reader.readAsDataURL(file);
   };
 
+  const isRatingValid = isRestaurantUser || (rating >= 1 && rating <= 5);
+
+  const canSubmit = Boolean(
+    photoUrl.trim() &&
+      matchedRestaurant &&
+      !isLoadingRestaurants &&
+      !isLoadingMenu &&
+      availableMenuItems.length > 0 &&
+      selectedMenuItem &&
+      isRatingValid,
+  );
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+
+    if (isLoadingRestaurants || isLoadingMenu) {
+      return;
+    }
 
     if (!photoUrl.trim()) {
       setError('Please select a photo for your post.');
       return;
     }
 
+    if (!matchedRestaurant) {
+      setError('Please enter an available restaurant name.');
+      return;
+    }
+
+    if (availableMenuItems.length === 0) {
+      setError('This restaurant has no available menu items. You cannot post without a menu.');
+      return;
+    }
+
+    if (!selectedMenuItem) {
+      setError('Please select a menu item before posting.');
+      return;
+    }
+
+    if (!isRestaurantUser && (rating < 1 || rating > 5)) {
+      setError('Please select a star rating (1 to 5 stars).');
+      return;
+    }
+
+    const locationLabel = `${matchedRestaurant.name} • ${selectedMenuItem.name}`;
+
     const newPost: PostCardProps = {
       id: `post-${Date.now()}`,
       authorId: user?.id,
-      authorName: user?.username || (authorRole === 'restaurant' ? 'Restaurant' : 'User'),
+      authorName:
+        user?.username ||
+        matchedRestaurant.name ||
+        (isRestaurantUser ? 'Restaurant' : 'User'),
       authorAvatarUrl: customAvatarUrl ?? user?.avatarUrl,
-      location: location.trim() || undefined,
-      authorRole,
+      location: locationLabel,
+      authorRole: isRestaurantUser ? 'food_business' : 'food_lover',
+      restaurantId: matchedRestaurant.id,
+      menuItemId: selectedMenuItem.id,
       photoUrl: photoUrl.trim(),
       caption: caption.trim() || undefined,
       likesCount: 0,
       commentsCount: 0,
-      rating: 0,
+      rating: isRestaurantUser ? 0 : rating,
     };
 
     saveStoredPost(newPost);
     navigate(paths.discover);
   };
+
+  const activeStarDisplay = hoveredStar ?? rating;
+  const hasTypedRestaurant = !isRestaurantUser && restaurantInput.trim().length > 0;
 
   return (
     <div className="mx-auto w-full max-w-[470px] py-6 px-4">
@@ -93,23 +263,158 @@ export const CreatePostPage = () => {
             </div>
           )}
 
-          {/* 2. Location */}
-          <div className="flex flex-col gap-1">
-            <label htmlFor="post-location" className="text-xs font-semibold text-[#8e8e8e]">
-              Location
-            </label>
-            <input
-              id="post-location"
-              type="text"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="e.g. Khouribga"
-              maxLength={100}
-              className="w-full rounded-lg border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-sm text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none"
-            />
-          </div>
+          {/* 2. Restaurant Name Input & Validation (Normal User ONLY) */}
+          {!isRestaurantUser ? (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="post-restaurant" className="text-xs font-semibold text-[#8e8e8e]">
+                Restaurant name *
+              </label>
+              <input
+                id="post-restaurant"
+                type="text"
+                value={restaurantInput}
+                onChange={(e) => {
+                  setRestaurantInput(e.target.value);
+                  setError(null);
+                }}
+                placeholder={
+                  isLoadingRestaurants
+                    ? 'Loading available restaurants...'
+                    : 'Type restaurant name...'
+                }
+                disabled={isLoadingRestaurants}
+                required
+                className="w-full rounded-lg border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-sm text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none disabled:opacity-50"
+              />
 
-          {/* 3. Caption */}
+              {/* Clickable partial-match suggestions when multiple restaurants match */}
+              {matchingSuggestions.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <span className="text-[11px] text-[#8e8e8e]">Matches:</span>
+                  {matchingSuggestions.map((resto) => (
+                    <button
+                      key={resto.id}
+                      type="button"
+                      onClick={() => {
+                        setRestaurantInput(resto.name);
+                        setError(null);
+                      }}
+                      className="cursor-pointer rounded-md border border-[#dbdbdb] bg-[#f0f2f5] px-2 py-0.5 text-xs font-medium text-[#1a1a1a] hover:bg-[#e4e6eb]"
+                    >
+                      {resto.name}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+
+              {/* Validation Feedback */}
+              {hasTypedRestaurant ? (
+                matchedRestaurant ? (
+                  <p className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <span>Restaurant available: {matchedRestaurant.name}</span>
+                  </p>
+                ) : (
+                  <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#ed4956]">
+                    <XCircle className="h-4 w-4 shrink-0" />
+                    <span>Restaurant not available</span>
+                  </p>
+                )
+              ) : null}
+            </div>
+          ) : null}
+
+          {/* 3. Menu Selection (Strictly required to post, filters available !== false) */}
+          {matchedRestaurant ? (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="post-menu-item" className="text-xs font-semibold text-[#8e8e8e]">
+                Select menu item *
+              </label>
+              <select
+                id="post-menu-item"
+                value={selectedMenuItemId}
+                onChange={(e) => {
+                  setSelectedMenuItemId(e.target.value);
+                  setError(null);
+                }}
+                disabled={isLoadingMenu || availableMenuItems.length === 0}
+                required
+                className="w-full rounded-lg border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-sm text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none disabled:opacity-50"
+              >
+                {isLoadingMenu ? (
+                  <option value="">Loading menu items...</option>
+                ) : availableMenuItems.length === 0 ? (
+                  <option value="">No menu items available</option>
+                ) : (
+                  <>
+                    <option value="">-- Select a menu item --</option>
+                    {availableMenuItems
+                      .filter((item) => item.available !== false)
+                      .map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.name}
+                          {formatMenuPrice(item.price)}
+                        </option>
+                      ))}
+                  </>
+                )}
+              </select>
+
+              {!isLoadingMenu && availableMenuItems.length === 0 ? (
+                <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#ed4956]">
+                  <XCircle className="h-4 w-4 shrink-0" />
+                  <span>
+                    This restaurant has no menu items. You can only post if you select a menu item.
+                  </span>
+                </p>
+              ) : null}
+            </div>
+          ) : isRestaurantUser && !isLoadingRestaurants ? (
+            <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#ed4956]">
+              <XCircle className="h-4 w-4 shrink-0" />
+              <span>No restaurant found for your account.</span>
+            </p>
+          ) : null}
+
+          {/* 4. Star Rating Selector (Normal User must select 1-5 stars) */}
+          {!isRestaurantUser ? (
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-semibold text-[#8e8e8e]">Rating *</span>
+              <div
+                role="group"
+                aria-label="Set dish rating"
+                onMouseLeave={() => setHoveredStar(null)}
+                className="inline-flex w-fit items-center gap-1 rounded-xl bg-[#8bbbc9] px-3 py-2"
+              >
+                {[1, 2, 3, 4, 5].map((starValue) => {
+                  const isFilled = starValue <= activeStarDisplay;
+                  return (
+                    <button
+                      key={starValue}
+                      type="button"
+                      onClick={() => {
+                        setRating(starValue);
+                        setError(null);
+                      }}
+                      onMouseEnter={() => setHoveredStar(starValue)}
+                      aria-label={`Rate ${starValue} out of 5 stars`}
+                      className="cursor-pointer p-0.5 transition-transform hover:scale-115 active:scale-95"
+                    >
+                      <Star
+                        className={`h-5 w-5 ${
+                          isFilled
+                            ? 'fill-[#facc15] text-[#facc15]'
+                            : 'fill-white text-white'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+
+          {/* 5. Caption */}
           <div className="flex flex-col gap-1">
             <label htmlFor="post-caption" className="text-xs font-semibold text-[#8e8e8e]">
               Caption
@@ -129,10 +434,11 @@ export const CreatePostPage = () => {
             <p className="text-center text-xs text-[#ed4956]">{error}</p>
           ) : null}
 
-          {/* 4. Submit Button */}
+          {/* 6. Submit Button */}
           <button
             type="submit"
-            className="w-full cursor-pointer rounded-xl bg-[#8bbbc9] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#78aab8]"
+            disabled={!canSubmit}
+            className="w-full cursor-pointer rounded-xl bg-[#8bbbc9] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#78aab8] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Post
           </button>
