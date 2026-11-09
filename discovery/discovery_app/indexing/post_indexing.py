@@ -39,20 +39,32 @@ def _get_menu_item_name(source_id):
     return name or None
 
 
-def _build_searchable_text(post):
+def _get_post_names(post):
     """
-    Build the search text from the caption plus referenced entity names.
+    Resolve the display names referenced by a post.
 
     Restaurant accounts are users in the source identity namespace, so the
-    restaurant name can be resolved through the user projection. A dedicated
-    restaurant document can replace this lookup later.
+    restaurant name is currently resolved through the user projection. A
+    dedicated restaurant document can replace this lookup later.
+    """
+
+    return {
+        "author_name": _get_user_name(post.get("user_id")),
+        "restaurant_name": _get_user_name(post.get("restaurant_id")),
+        "menu_item_name": _get_menu_item_name(post.get("menu_item_id")),
+    }
+
+
+def _build_searchable_text(post, names):
+    """
+    Build the search text from the caption plus referenced entity names.
     """
 
     parts = (
         post.get("caption"),
-        _get_user_name(post.get("user_id")),
-        _get_user_name(post.get("restaurant_id")),
-        _get_menu_item_name(post.get("menu_item_id")),
+        names["author_name"],
+        names["restaurant_name"],
+        names["menu_item_name"],
     )
 
     return " ".join(
@@ -67,7 +79,8 @@ def index_post(post):
     Create or update a PostDocument from a source post.
     """
 
-    searchable_text = _build_searchable_text(post)
+    names = _get_post_names(post)
+    searchable_text = _build_searchable_text(post, names)
 
     document, created = PostDocument.objects.update_or_create(
         source_id=post["id"],
@@ -78,6 +91,9 @@ def index_post(post):
             "caption": post["caption"],
             "photo_url": post["photo_url"],
             "rating": post["rating"],
+            "author_name": names["author_name"] or "",
+            "restaurant_name": names["restaurant_name"] or "",
+            "menu_item_name": names["menu_item_name"] or "",
             "searchable_text": searchable_text,
             "published_at": post["created_at"],
         },

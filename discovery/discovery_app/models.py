@@ -23,6 +23,10 @@ class PostDocument(models.Model):
     photo_url = models.URLField()
     rating = models.IntegerField()
 
+    author_name = models.CharField(max_length=150, blank=True, default="")
+    restaurant_name = models.CharField(max_length=150, blank=True, default="")
+    menu_item_name = models.CharField(max_length=250, blank=True, default="")
+
     # Text used by Discovery to search for this post.
     searchable_text = models.TextField()
 
