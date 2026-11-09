@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand, CommandError
 
-from discovery_app.indexing.indexing import index_post
-from discovery_app.models import DiscoveryDocument
+from discovery_app.indexing.post_indexing import index_post
+from discovery_app.models import PostDocument
 from discovery_app.sample_data import FAKE_POSTS
 
 
@@ -22,7 +22,7 @@ class Command(BaseCommand):
 
         source_ids = [post["id"] for post in FAKE_POSTS]
 
-        seeded_documents = DiscoveryDocument.objects.filter(source_id__in=source_ids)
+        seeded_documents = PostDocument.objects.filter(source_id__in=source_ids)
 
         actual_count = seeded_documents.count()
         expected_count = len(FAKE_POSTS)
