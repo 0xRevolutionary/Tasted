@@ -4,30 +4,57 @@
  * PLACEHOLDER: see docs/engineering/architecture/communication.md:513-531.
  */
 
-import type { ApiEnvelope, ConversationId, Message, PageQuery } from '@/types';
-import { apiClient, requestData } from './client';
+import type { ConversationId, Message, PageQuery } from '@/types';
+import { apiClient } from './client';
+import type { Conversation } from '@/types/message';
+
+type ConversationPage = {
+  readonly count: number;
+  readonly next: string | null;
+  readonly previous: string | null;
+  readonly results: readonly Conversation[];
+};
+export type MessagePage = {
+  readonly count: number;
+  readonly next: string | null;
+  readonly previous: string | null;
+  readonly results: readonly Message[];
+};
 
 export const messagingApi = {
-  listConversations(query?: PageQuery) {
-    return requestData(
-      apiClient.get<ApiEnvelope<readonly ConversationId[]>>('/api/conversations', {
-        params: query,
-      }),
-    );
+  async listConversations(query?: PageQuery) {
+    const response = await apiClient.get<ConversationPage>('/api/social/conversations/', {
+      params: query,
+    });
+    return response.data;
   },
 
-  getConversation(conversationId: ConversationId) {
-    return requestData(apiClient.get<ApiEnvelope<unknown>>(`/api/conversations/${conversationId}`));
+  async createConversation(otherUserId: string) {
+    const response = await apiClient.post<Conversation>('/api/social/conversations/', {
+      other_user_id: otherUserId.trim(),
+    });
+    return response.data;
   },
 
-  getMessages(conversationId: ConversationId, query?: PageQuery) {
-    return requestData(
-      apiClient.get<ApiEnvelope<readonly Message[]>>(
-        `/api/conversations/${conversationId}/messages`,
-        {
-          params: query,
-        },
-      ),
+  async getConversation(conversationId: ConversationId) {
+    const response = await apiClient.get<Conversation>(
+      `/api/social/conversations/${conversationId}/`,
     );
+    return response.data;
+  },
+
+  async getMessages(conversationId: ConversationId, query?: PageQuery) {
+    const response = await apiClient.get<MessagePage>('/api/social/messages/', {
+      params: { ...query, conversation: conversationId },
+    });
+    return response.data;
+  },
+
+  async sendMessage(conversationId: ConversationId, text: string) {
+    const response = await apiClient.post<Message>('/api/social/messages/', {
+      conversation: conversationId,
+      text,
+    });
+    return response.data;
   },
 };

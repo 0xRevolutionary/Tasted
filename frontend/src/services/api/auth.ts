@@ -1,42 +1,56 @@
-/**
- * Authentication endpoints, owned by Users & Identity.
- *
- * PLACEHOLDER: only the paths are agreed
- * (docs/engineering/architecture/communication.md:339-344); request and response
- * bodies are not documented. The credential payload mirrors the users service
- * as it exists today (users/app/views.py:37,51). No login flow is built yet.
- */
-
-import type { ApiEnvelope, AuthTokens } from '@/types';
-import { apiClient, requestData } from './client';
+import type { AuthTokens, UserAccountType } from '@/types';
+import { apiClient } from './client';
 
 export type LoginRequest = {
   readonly email: string;
   readonly password: string;
 };
 
+export type RestaurantRegistrationData = {
+  readonly name: string;
+  readonly slug: string | null;
+  readonly description: string | null;
+  readonly address: string | null;
+  readonly city: string | null;
+  readonly country: string | null;
+  readonly phone: string | null;
+  readonly email: string | null;
+  readonly opening_hours: string | null;
+};
+
 export type RegisterRequest = {
+  readonly username: string;
   readonly email: string;
   readonly password: string;
-  readonly username: string;
+  readonly role: UserAccountType;
+  readonly restaurant?: RestaurantRegistrationData;
+};
+
+const requestBare = async <T>(request: Promise<import('axios').AxiosResponse<T>>): Promise<T> => {
+  const response = await request;
+  return response.data;
 };
 
 export const authApi = {
   login(credentials: LoginRequest) {
-    return requestData(apiClient.post<ApiEnvelope<AuthTokens>>('/api/auth/login', credentials));
+    return requestBare(apiClient.post<AuthTokens>('/api/user/login', credentials));
   },
 
   register(payload: RegisterRequest) {
-    return requestData(apiClient.post<ApiEnvelope<AuthTokens>>('/api/auth/register', payload));
+    return requestBare(apiClient.post<AuthTokens>('/api/user/register', payload));
+  },
+
+  createRestaurant(payload: RestaurantRegistrationData) {
+    return requestBare(apiClient.post('/api/restaurant/create', payload));
   },
 
   logout() {
-    return requestData(apiClient.post<ApiEnvelope<null>>('/api/auth/logout'));
+    return Promise.resolve(null as null);
   },
 
   refresh(refreshToken: string) {
-    return requestData(
-      apiClient.post<ApiEnvelope<Partial<AuthTokens>>>('/api/auth/refresh', {
+    return requestBare(
+      apiClient.post<Partial<AuthTokens>>('/api/user/token_refresh', {
         refresh: refreshToken,
       }),
     );

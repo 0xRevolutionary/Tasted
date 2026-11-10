@@ -8,6 +8,7 @@ import { RegisterPage } from '@/pages/auth/RegisterPage';
 import { DiscoveryPage } from '@/pages/discovery/DiscoveryPage';
 import { SearchPage } from '@/pages/discovery/SearchPage';
 import { MessagesPage } from '@/pages/messaging/MessagesPage';
+import { ChatPage } from '@/pages/messaging/ChatPage';
 import { NotificationsPage } from '@/pages/notifications/NotificationsPage';
 import { CreatePostPage } from '@/pages/posts/CreatePostPage';
 import { PostDetailPage } from '@/pages/posts/PostDetailPage';
@@ -42,8 +43,10 @@ export const routes: RouteObject[] = [
     element: <AppLayout />,
     errorElement: <RouteErrorElement />,
     children: [
+      { path: 'home', element: <HomePage /> },
       { path: 'discover', element: <DiscoveryPage /> },
       { path: 'search', element: <SearchPage /> },
+      { path: 'profile', element: <UserProfilePage /> },
       { path: 'post/:postId', element: <PostDetailPage /> },
       { path: 'user/:userId', element: <UserProfilePage /> },
       { path: 'restaurant/:restaurantId', element: <RestaurantDetailPage /> },
@@ -52,6 +55,7 @@ export const routes: RouteObject[] = [
         children: [
           { path: 'create', element: <CreatePostPage /> },
           { path: 'messages', element: <MessagesPage /> },
+          { path: 'messages/:conversationId', element: <ChatPage /> },
           { path: 'notifications', element: <NotificationsPage /> },
           { path: 'settings', element: <SettingsPage /> },
         ],
