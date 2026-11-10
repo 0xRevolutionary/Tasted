@@ -1,9 +1,20 @@
+from urllib.parse import urljoin
+
 import requests
 from django.conf import settings
 
 
 class SourceFetchError(RuntimeError):
     """Raised when a source service returns an unusable payload."""
+
+
+def _get_headers():
+    headers = {}
+
+    if settings.INTERNAL_API_KEY:
+        headers["X-Internal-Api-Key"] = settings.INTERNAL_API_KEY
+
+    return headers
 
 
 def _extract_items(payload):
@@ -22,26 +33,55 @@ def _extract_items(payload):
     )
 
 
-def _fetch_list(url):
-    headers = {}
+def _get_next_url(payload):
+    if isinstance(payload, dict):
+        return payload.get("next")
 
-    if settings.INTERNAL_API_KEY:
-        headers["X-Internal-Api-Key"] = settings.INTERNAL_API_KEY
+    return None
 
+
+def _request_json(url):
     try:
         response = requests.get(
             url,
-            headers=headers,
+            headers=_get_headers(),
             timeout=settings.SYNC_REQUEST_TIMEOUT_SECONDS,
         )
         response.raise_for_status()
-        payload = response.json()
+        return response.json()
     except requests.RequestException as error:
         raise SourceFetchError(f"Failed to fetch source data: {error}") from error
     except ValueError as error:
         raise SourceFetchError("Source response is not valid JSON.") from error
 
-    return _extract_items(payload)
+
+def _fetch_list(url):
+    """
+    Fetch every record from a source list endpoint.
+
+    Supports plain lists as well as wrapped and paginated responses so a full
+    snapshot is never truncated to the first page.
+    """
+
+    payload = _request_json(url)
+    records = list(_extract_items(payload))
+    next_url = _get_next_url(payload)
+    visited_urls = {url}
+
+    while next_url:
+        next_url = urljoin(url, next_url)
+
+        if next_url in visited_urls:
+            raise SourceFetchError(
+                "Source pagination returned an already visited page."
+            )
+
+        visited_urls.add(next_url)
+        payload = _request_json(next_url)
+        records.extend(_extract_items(payload))
+        next_url = _get_next_url(payload)
+
+    return records
 
 
 def fetch_users():

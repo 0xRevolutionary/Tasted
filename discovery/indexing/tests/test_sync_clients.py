@@ -57,6 +57,43 @@ class SourceClientTests(SimpleTestCase):
         self.assertEqual(fetch_posts(), [{"id": "3"}])
 
     @patch("indexing.sync.clients.requests.get")
+    def test_fetch_follows_pagination_next_links(self, get):
+        first_page = Mock()
+        first_page.raise_for_status.return_value = None
+        first_page.json.return_value = {
+            "results": [{"id": "1"}],
+            "next": "/users?page=2",
+        }
+        second_page = _mock_response(
+            {"results": [{"id": "2"}], "next": None}
+        )
+        get.side_effect = [first_page, second_page]
+
+        records = fetch_users()
+
+        self.assertEqual(records, [{"id": "1"}, {"id": "2"}])
+        self.assertEqual(
+            [call.args[0] for call in get.call_args_list],
+            [
+                "http://users.test/api/getUsers",
+                "http://users.test/users?page=2",
+            ],
+        )
+
+    @patch("indexing.sync.clients.requests.get")
+    def test_fetch_rejects_pagination_loops(self, get):
+        looping_page = Mock()
+        looping_page.raise_for_status.return_value = None
+        looping_page.json.return_value = {
+            "results": [{"id": "1"}],
+            "next": "http://users.test/api/getUsers",
+        }
+        get.return_value = looping_page
+
+        with self.assertRaises(SourceFetchError):
+            fetch_users()
+
+    @patch("indexing.sync.clients.requests.get")
     def test_fetch_rejects_unsupported_payload(self, get):
         get.return_value = _mock_response({"count": 0})
 
