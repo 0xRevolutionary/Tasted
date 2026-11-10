@@ -1,7 +1,7 @@
 from indexing.models import MenuItemDocument
 
 
-def _get_menu_item_source_id(menu_item):
+def get_menu_item_source_id(menu_item):
     source_id = menu_item.get("source_id")
     if source_id is None:
         source_id = menu_item.get("id")
@@ -38,18 +38,26 @@ def _get_searchable_text(menu_item):
     )
 
 
+def build_menu_item_defaults(menu_item):
+    """
+    Build the MenuItemDocument field values represented by a source item.
+    """
+
+    defaults = _get_menu_item_defaults(menu_item)
+    defaults["searchable_text"] = _get_searchable_text(menu_item)
+    return defaults
+
+
 def index_menu_item(menu_item):
     """
     Create or update a MenuItemDocument from a source menu item.
     """
 
-    source_id = _get_menu_item_source_id(menu_item)
-    defaults = _get_menu_item_defaults(menu_item)
-    defaults["searchable_text"] = _get_searchable_text(menu_item)
+    source_id = get_menu_item_source_id(menu_item)
 
     return MenuItemDocument.objects.update_or_create(
         source_id=source_id,
-        defaults=defaults,
+        defaults=build_menu_item_defaults(menu_item),
     )
 
 

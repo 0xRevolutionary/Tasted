@@ -252,6 +252,144 @@ class FullSnapshotSyncTests(TestCase):
         self.assertEqual(updated.menu_item_name, menu_item.name)
 
     @patch("indexing.sync.service.fetch_users")
+    def test_repeated_sync_does_not_rewrite_unchanged_records(self, fetch_users):
+        user_id = uuid.uuid4()
+        fetch_users.return_value = [
+            {
+                "id": user_id,
+                "username": "stable_user",
+                "bio": "unchanged",
+                "avatar_url": "https://example.com/avatar.jpg",
+                "follower_count": 3,
+                "role": "food_lover",
+                "cuisine": ["moroccan"],
+                "language": ["en"],
+                "price_range": [1, 2],
+            }
+        ]
+
+        first = sync_users()
+        updated_at = UserDocument.objects.get(source_id=user_id).updated_at
+        second = sync_users()
+
+        self.assertEqual(first.records_created, 1)
+        self.assertEqual(first.records_updated, 0)
+        self.assertEqual(second.records_created, 0)
+        self.assertEqual(second.records_updated, 0)
+        self.assertEqual(second.records_deleted, 0)
+        self.assertEqual(second.records_seen, 1)
+        self.assertEqual(
+            UserDocument.objects.get(source_id=user_id).updated_at,
+            updated_at,
+        )
+
+    @patch("indexing.sync.service.fetch_posts")
+    @patch("indexing.sync.service.fetch_users")
+    def test_sync_posts_refreshes_names_after_user_change(
+        self,
+        fetch_users,
+        fetch_posts,
+    ):
+        user_id = uuid.uuid4()
+        post_id = uuid.uuid4()
+
+        index_user(
+            {
+                "id": user_id,
+                "username": "old_author",
+                "bio": "",
+                "cuisine": [],
+                "language": [],
+            }
+        )
+        index_post(
+            {
+                "id": post_id,
+                "user_id": user_id,
+                "restaurant_id": uuid.uuid4(),
+                "menu_item_id": None,
+                "caption": "Nice meal",
+                "photo_url": "https://example.com/post.jpg",
+                "rating": 5,
+                "created_at": timezone.now(),
+            }
+        )
+
+        fetch_users.return_value = [
+            {
+                "id": user_id,
+                "username": "new_author",
+                "bio": "",
+                "avatar_url": "https://example.com/new-avatar.jpg",
+                "cuisine": [],
+                "language": [],
+            }
+        ]
+        fetch_posts.return_value = [
+            {
+                "id": post_id,
+                "user_id": user_id,
+                "restaurant_id": PostDocument.objects.get(
+                    source_id=post_id
+                ).restaurant_id,
+                "menu_item_id": None,
+                "caption": "Nice meal",
+                "photo_url": "https://example.com/post.jpg",
+                "rating": 5,
+                "created_at": timezone.now(),
+            }
+        ]
+
+        sync_users()
+        result = sync_posts()
+
+        self.assertEqual(result.records_updated, 1)
+        post = PostDocument.objects.get(source_id=post_id)
+        self.assertEqual(post.author_name, "new_author")
+        self.assertEqual(
+            post.author_avatar_url,
+            "https://example.com/new-avatar.jpg",
+        )
+        self.assertIn("new_author", post.searchable_text)
+
+    @patch("indexing.sync.service.fetch_users")
+    def test_sync_matches_string_source_ids_to_uuid_documents(
+        self,
+        fetch_users,
+    ):
+        user_id = uuid.uuid4()
+
+        index_user(
+            {
+                "id": user_id,
+                "username": "before",
+                "bio": "",
+                "cuisine": [],
+                "language": [],
+            }
+        )
+        fetch_users.return_value = [
+            {
+                "id": str(user_id),
+                "username": "after",
+                "bio": "",
+                "cuisine": [],
+                "language": [],
+            }
+        ]
+
+        result = sync_users()
+
+        self.assertEqual(result.records_created, 0)
+        self.assertEqual(result.records_updated, 1)
+        self.assertEqual(result.records_deleted, 0)
+        self.assertEqual(UserDocument.objects.count(), 1)
+        self.assertEqual(
+            UserDocument.objects.get(source_id=user_id).username,
+            "after",
+        )
+
+    @patch("indexing.sync.service.fetch_users")
     def test_failed_sync_is_recorded(self, fetch_users):
         fetch_users.side_effect = RuntimeError("source unavailable")
 

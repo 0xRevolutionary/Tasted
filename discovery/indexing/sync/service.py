@@ -3,16 +3,26 @@ from dataclasses import dataclass
 from django.db import transaction
 from django.utils import timezone
 
-from indexing.menu_item_indexing import delete_menu_item, index_menu_item
+from indexing.menu_item_indexing import (
+    build_menu_item_defaults,
+    delete_menu_item,
+    get_menu_item_source_id,
+    index_menu_item,
+)
 from indexing.models import (
     IndexSyncState,
     MenuItemDocument,
     PostDocument,
     UserDocument,
 )
-from indexing.post_indexing import delete_post, index_post
+from indexing.post_indexing import build_post_defaults, delete_post, index_post
 from indexing.sync.clients import fetch_menu_items, fetch_posts, fetch_users
-from indexing.user_indexing import delete_user, index_user
+from indexing.user_indexing import (
+    build_user_defaults,
+    delete_user,
+    get_user_source_id,
+    index_user,
+)
 
 
 @dataclass(frozen=True)
@@ -31,10 +41,51 @@ def _get_state(entity_type):
     return state
 
 
+def _comparable_field_names(model_class):
+    """
+    Return the local fields that can be compared against a source record.
+    """
+
+    excluded_names = {"id", "source_id"}
+
+    return [
+        field.name
+        for field in model_class._meta.concrete_fields
+        if field.name not in excluded_names
+        and not getattr(field, "auto_now", False)
+        and not getattr(field, "auto_now_add", False)
+    ]
+
+
+def _load_existing_documents(model_class):
+    field_names = _comparable_field_names(model_class)
+
+    return {
+        document["source_id"]: document
+        for document in model_class.objects.values("source_id", *field_names)
+    }
+
+
+def _has_changed(model_class, document, defaults):
+    """
+    Compare a source record with the stored document field by field.
+    """
+
+    for field_name, value in defaults.items():
+        field = model_class._meta.get_field(field_name)
+
+        if field.to_python(value) != document[field_name]:
+            return True
+
+    return False
+
+
 def _sync_entity(
     entity_type,
     fetch_records,
     model_class,
+    get_source_id,
+    build_defaults,
     index_record,
     delete_record,
 ):
@@ -56,22 +107,32 @@ def _sync_entity(
         source_ids = set()
         records_created = 0
         records_updated = 0
+        source_id_field = model_class._meta.get_field("source_id")
 
         with transaction.atomic():
-            for record in records:
-                document, created = index_record(record)
-                source_ids.add(document.source_id)
+            existing_documents = _load_existing_documents(model_class)
 
-                if created:
+            for record in records:
+                source_id = source_id_field.to_python(get_source_id(record))
+                source_ids.add(source_id)
+                existing = existing_documents.get(source_id)
+
+                if existing is None:
+                    index_record(record)
                     records_created += 1
-                else:
+                elif _has_changed(
+                    model_class,
+                    existing,
+                    build_defaults(record),
+                ):
+                    index_record(record)
                     records_updated += 1
 
-            stale_source_ids = list(
-                model_class.objects.exclude(
-                    source_id__in=source_ids,
-                ).values_list("source_id", flat=True)
-            )
+            stale_source_ids = [
+                source_id
+                for source_id in existing_documents
+                if source_id not in source_ids
+            ]
             records_deleted = 0
 
             for source_id in stale_source_ids:
@@ -126,6 +187,8 @@ def sync_users():
         entity_type=IndexSyncState.ENTITY_USERS,
         fetch_records=fetch_users,
         model_class=UserDocument,
+        get_source_id=get_user_source_id,
+        build_defaults=build_user_defaults,
         index_record=index_user,
         delete_record=delete_user,
     )
@@ -136,6 +199,8 @@ def sync_menu_items():
         entity_type=IndexSyncState.ENTITY_MENU_ITEMS,
         fetch_records=fetch_menu_items,
         model_class=MenuItemDocument,
+        get_source_id=get_menu_item_source_id,
+        build_defaults=build_menu_item_defaults,
         index_record=index_menu_item,
         delete_record=delete_menu_item,
     )
@@ -146,6 +211,8 @@ def sync_posts():
         entity_type=IndexSyncState.ENTITY_POSTS,
         fetch_records=fetch_posts,
         model_class=PostDocument,
+        get_source_id=lambda post: post["id"],
+        build_defaults=build_post_defaults,
         index_record=index_post,
         delete_record=delete_post,
     )
