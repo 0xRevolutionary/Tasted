@@ -35,15 +35,9 @@ class SearchView(APIView):
     def get(self, request):
         try:
             query = self._get_query(request)
-            types = normalize_entity_types(
-                request.query_params.get("type", "all")
-            )
-            page = normalize_page_number(
-                request.query_params.get("page", 1)
-            )
-            page_size = normalize_page_size(
-                request.query_params.get("page_size", 10)
-            )
+            types = normalize_entity_types(request.query_params.get("type", "all"))
+            page = normalize_page_number(request.query_params.get("page", 1))
+            page_size = normalize_page_size(request.query_params.get("page_size", 10))
             orderings = self._get_orderings(request, types)
             results = search(
                 query=query,
