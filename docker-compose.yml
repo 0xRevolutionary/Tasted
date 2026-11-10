@@ -56,14 +56,53 @@ services:
     environment:
       DISCOVERY_DB_NAME: discovery_db
       DISCOVERY_MANAGEMENT_PASSWORD: ${DISCOVERY_MANAGEMENT_PASSWORD}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
+      USERS_SYNC_URL: http://user-management:8000/api/getUsers
+      POSTS_SYNC_URL: http://social_service:10000/api/posts/
+      MENU_ITEMS_SYNC_URL: http://resto_management:9000/restaurant/menu-items
     ports:
       - "11000:11000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:11000/api/search/?q=test', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     depends_on:
       db:
         condition: service_healthy
+  discovery_sync:
+    build: ./discovery
+    command:
+      - python
+      - manage.py
+      - sync_indexes
+      - --entity
+      - all
+      - --loop
+      - --interval
+      - "300"
+    environment:
+      SKIP_MIGRATE: "1"
+      DISCOVERY_DB_NAME: discovery_db
+      DISCOVERY_MANAGEMENT_PASSWORD: ${DISCOVERY_MANAGEMENT_PASSWORD}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      USERS_SYNC_URL: http://user-management:8000/api/getUsers
+      POSTS_SYNC_URL: http://social_service:10000/api/posts/
+      MENU_ITEMS_SYNC_URL: http://resto_management:9000/restaurant/menu-items
+    depends_on:
+      discovery_service:
+        condition: service_healthy
+    restart: unless-stopped
   db:
     build: ./database
     volumes:
