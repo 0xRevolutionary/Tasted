@@ -1,5 +1,7 @@
 import { useAuth } from '@/app/providers/AuthProvider';
+import { paths } from '@/app/router/paths';
 import { ErrorMessage } from '@/components/feedback';
+import { Button, ButtonLink } from '@/components/ui';
 import { readStoredPosts } from '@/features/posts';
 import {
   UserProfile,
@@ -23,7 +25,7 @@ const FALLBACK_POSTS: readonly ProfilePost[] = [];
 
 export const UserProfilePage = () => {
   const { userId } = useParams<{ userId: string }>();
-  const { user: authUser, customAvatarUrl, updateAvatar } = useAuth();
+  const { user: authUser, customAvatarUrl, updateAvatar, isAuthenticated, signOut } = useAuth();
 
   const isOwnProfile =
     userId === undefined ||
@@ -117,17 +119,33 @@ export const UserProfilePage = () => {
   }
 
   return (
-    <UserProfile
-      user={resolvedUser}
-      posts={resolvedPosts}
-      editableAvatar={isOwnProfile}
-      onAvatarChange={handleAvatarChange}
-      isLoading={
-        (isUserPending || isPostsPending) &&
-        fetchedUser === undefined &&
-        authUser === null &&
-        !isOwnProfile
-      }
-    />
+    <>
+      {isOwnProfile ? (
+        <div className="mx-auto flex w-full max-w-[56rem] justify-end px-2 pb-2 tablet:px-6">
+          {isAuthenticated ? (
+            <Button variant="secondary" size="sm" onClick={signOut}>
+              Log out
+            </Button>
+          ) : (
+            <ButtonLink to={paths.login} variant="secondary" size="sm">
+              Log in
+            </ButtonLink>
+          )}
+        </div>
+      ) : null}
+
+      <UserProfile
+        user={resolvedUser}
+        posts={resolvedPosts}
+        editableAvatar={isOwnProfile}
+        onAvatarChange={handleAvatarChange}
+        isLoading={
+          (isUserPending || isPostsPending) &&
+          fetchedUser === undefined &&
+          authUser === null &&
+          !isOwnProfile
+        }
+      />
+    </>
   );
 };
