@@ -24,6 +24,7 @@ class PostDocument(models.Model):
     rating = models.IntegerField()
 
     author_name = models.CharField(max_length=150, blank=True, default="")
+    author_avatar_url = models.CharField(max_length=150, blank=True, default="")
     restaurant_name = models.CharField(max_length=150, blank=True, default="")
     menu_item_name = models.CharField(max_length=250, blank=True, default="")
 
@@ -58,8 +59,12 @@ class UserDocument(models.Model):
     # Profile fields copied from the source service.
     username = models.CharField(max_length=150, blank=True, default="")
     bio = models.TextField(blank=True, default="")
+    avatar_url = models.CharField(max_length=150, blank=True, default="")
+    follower_count = models.IntegerField(default=0)
+    role = models.CharField(max_length=50, blank=True, default="")
     cuisine_preferences = models.JSONField(default=list, blank=True)
     language_preferences = models.JSONField(default=list, blank=True)
+    price_range_preferences = models.JSONField(default=list, blank=True)
 
     searchable_text = models.TextField(blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -87,6 +92,7 @@ class MenuItemDocument(models.Model):
     name = models.CharField(max_length=250)
     description = models.TextField(blank=True, default="")
     category = models.CharField(max_length=150, blank=True, default="")
+    photo_url = models.CharField(max_length=200, blank=True, default="")
 
     price = models.DecimalField(max_digits=10, decimal_places=2)
     is_active = models.BooleanField(default=True)

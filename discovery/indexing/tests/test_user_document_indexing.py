@@ -12,8 +12,12 @@ class UserDocumentIndexingTests(TestCase):
             "id": uuid.uuid4(),
             "username": "sara_atlas",
             "bio": "Food lover exploring new restaurants.",
+            "avatar_url": "https://example.com/sara.jpg",
+            "follower_count": 12,
+            "role": "food_lover",
             "cuisine": ["moroccan", "japanese"],
             "language": ["en"],
+            "price_range": [1, 2],
         }
 
     def test_index_user_creates_document(self):
@@ -25,6 +29,13 @@ class UserDocumentIndexingTests(TestCase):
         self.assertEqual(UserDocument.objects.count(), 1)
         self.assertEqual(document.username, user["username"])
         self.assertEqual(document.source_id, user["id"])
+        self.assertEqual(document.avatar_url, user["avatar_url"])
+        self.assertEqual(document.follower_count, user["follower_count"])
+        self.assertEqual(document.role, user["role"])
+        self.assertEqual(
+            document.price_range_preferences,
+            user["price_range"],
+        )
         self.assertIn(user["username"], document.searchable_text)
 
     def test_index_user_updates_existing_document(self):
@@ -50,19 +61,15 @@ class UserDocumentIndexingTests(TestCase):
         self.assertIn("moroccan", document.searchable_text)
         self.assertIn("vegetarian", document.searchable_text)
 
-    def test_unindexed_profile_fields_are_not_stored(self):
+    def test_source_profile_fields_are_stored(self):
         user = self._fake_user()
-        user["display_name"] = "Sara Atlas"
-        user["avatar_url"] = "https://example.com/sara.jpg"
-        user["follower_count"] = 12
-        user["price_range"] = [1, 2]
 
         document, _ = index_user(user)
 
-        self.assertFalse(hasattr(document, "display_name"))
-        self.assertFalse(hasattr(document, "avatar_url"))
-        self.assertFalse(hasattr(document, "follower_count"))
-        self.assertFalse(hasattr(document, "price_range_preferences"))
+        self.assertEqual(document.avatar_url, "https://example.com/sara.jpg")
+        self.assertEqual(document.follower_count, 12)
+        self.assertEqual(document.role, "food_lover")
+        self.assertEqual(document.price_range_preferences, [1, 2])
 
     def test_delete_user_removes_document(self):
         user = self._fake_user()

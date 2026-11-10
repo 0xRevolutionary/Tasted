@@ -18,8 +18,9 @@ class MenuItemDocumentIndexingTests(TestCase):
             "name": "Ramen",
             "description": "A brothy bowl of noodles.",
             "category": "noodles",
+            "photo_url": "https://example.com/ramen.jpg",
             "price": 14.50,
-            "is_active": True,
+            "available": True,
         }
 
     def test_index_menu_item_creates_document(self):
@@ -31,6 +32,8 @@ class MenuItemDocumentIndexingTests(TestCase):
         self.assertEqual(MenuItemDocument.objects.count(), 1)
         self.assertEqual(document.source_id, menu_item["id"])
         self.assertEqual(document.name, menu_item["name"])
+        self.assertEqual(document.photo_url, menu_item["photo_url"])
+        self.assertEqual(document.is_active, menu_item["available"])
 
     def test_index_menu_item_updates_existing_document(self):
         menu_item = self._fake_menu_item()
@@ -58,7 +61,7 @@ class MenuItemDocumentIndexingTests(TestCase):
 
     def test_inactive_menu_items_are_still_indexed(self):
         menu_item = self._fake_menu_item()
-        menu_item["is_active"] = False
+        menu_item["available"] = False
 
         document, _ = index_menu_item(menu_item)
 

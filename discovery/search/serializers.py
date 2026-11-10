@@ -10,6 +10,7 @@ class PostSearchResultSerializer(serializers.Serializer):
     photo_url = serializers.URLField()
     rating = serializers.IntegerField()
     author_name = serializers.CharField(allow_blank=True)
+    author_avatar_url = serializers.CharField(allow_blank=True)
     restaurant_name = serializers.CharField(allow_blank=True)
     menu_item_name = serializers.CharField(allow_blank=True)
     published_at = serializers.DateTimeField()
@@ -19,11 +20,17 @@ class UserSearchResultSerializer(serializers.Serializer):
     id = serializers.UUIDField(source="source_id")
     username = serializers.CharField(allow_blank=True)
     bio = serializers.CharField(allow_blank=True)
+    avatar_url = serializers.CharField(allow_blank=True)
+    follower_count = serializers.IntegerField()
+    role = serializers.CharField(allow_blank=True)
     cuisine_preferences = serializers.ListField(
         child=serializers.CharField(),
     )
     language_preferences = serializers.ListField(
         child=serializers.CharField(),
+    )
+    price_range_preferences = serializers.ListField(
+        child=serializers.IntegerField(),
     )
 
 
@@ -33,6 +40,7 @@ class MenuItemSearchResultSerializer(serializers.Serializer):
     name = serializers.CharField(allow_blank=True)
     description = serializers.CharField(allow_blank=True)
     category = serializers.CharField(allow_blank=True)
+    photo_url = serializers.CharField(allow_blank=True)
     price = serializers.DecimalField(max_digits=10, decimal_places=2)
     is_active = serializers.BooleanField()
 
