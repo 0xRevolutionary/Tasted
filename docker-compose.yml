@@ -54,6 +54,7 @@ services:
   discovery_service:
     build: ./discovery
     environment:
+      DISCOVERY_DB_NAME: discovery_db
       DISCOVERY_MANAGEMENT_PASSWORD: ${DISCOVERY_MANAGEMENT_PASSWORD}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
       DB_HOST: ${DB_HOST}
