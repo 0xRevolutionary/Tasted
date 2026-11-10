@@ -1,36 +1,70 @@
-/**
- * Restaurant endpoints, owned by the Restaurant service.
- *
- * PLACEHOLDER: see docs/engineering/architecture/communication.md:380-413.
- */
+import type { MenuItemId, RestaurantId, UserId } from '@/types';
+import { apiClient } from './client';
 
-import type {
-  ApiEnvelope,
-  Menu,
-  MenuId,
-  MenuItem,
-  PageQuery,
-  Restaurant,
-  RestaurantId,
-} from '@/types';
-import { apiClient, requestData } from './client';
+export interface BackendRestaurant {
+  readonly id: RestaurantId;
+  readonly business_user_id?: UserId;
+  readonly name: string;
+  readonly slug?: string | null;
+  readonly description?: string | null;
+  readonly address?: string | null;
+  readonly city?: string | null;
+  readonly country?: string | null;
+}
+
+export interface BackendMenuItem {
+  readonly id: MenuItemId;
+  readonly restaurant_id: RestaurantId;
+  readonly name: string;
+  readonly description?: string | null;
+  readonly price?: string | number | null;
+  readonly category?: string | null;
+  readonly photo_url?: string | null;
+  readonly available?: boolean | null;
+}
+
+const requestBare = async <T>(
+  request: Promise<import('axios').AxiosResponse<T>>,
+): Promise<T> => {
+  const response = await request;
+  return response.data;
+};
 
 export const restaurantsApi = {
-  list(query?: PageQuery) {
-    return requestData(
-      apiClient.get<ApiEnvelope<readonly Restaurant[]>>('/api/restaurants', { params: query }),
+  /** GET /api/restaurant/s/ -> all available restaurants */
+  getAllRestaurants(): Promise<BackendRestaurant[]> {
+    return requestBare(apiClient.get<BackendRestaurant[]>('/api/restaurant/s/'));
+  },
+
+  /** GET /api/restaurant/user/ -> current restaurant owner's restaurant(s) */
+  getMyRestaurants(): Promise<BackendRestaurant[]> {
+    return requestBare(apiClient.get<BackendRestaurant[]>('/api/restaurant/user/'));
+  },
+
+  /** GET /api/restaurant/menu/items/?resto_id=<id> -> available menu items of a restaurant */
+  async getRestaurantMenuItems(restoId: RestaurantId): Promise<BackendMenuItem[]> {
+    try {
+      const items = await requestBare(
+        apiClient.get<BackendMenuItem[]>('/api/restaurant/menu/items/', {
+          params: { resto_id: restoId },
+        }),
+      );
+      return Array.isArray(items)
+        ? items.filter((item) => item.available !== false)
+        : [];
+    } catch {
+      // Backend returns 400 when a restaurant has no menu items yet
+      return [];
+    }
+  },
+
+  /** POST /api/restaurant/add-order/ -> create an order for a menu item */
+  createOrder(restoId: RestaurantId, itemId: MenuItemId) {
+    return requestBare(
+      apiClient.post<{ 'order-created-id': string }>('/api/restaurant/add-order/', {
+        resto_id: restoId,
+        item_id: itemId,
+      }),
     );
-  },
-
-  getRestaurant(restaurantId: RestaurantId) {
-    return requestData(apiClient.get<ApiEnvelope<Restaurant>>(`/api/restaurants/${restaurantId}`));
-  },
-
-  getMenu(menuId: MenuId) {
-    return requestData(apiClient.get<ApiEnvelope<Menu>>(`/api/menus/${menuId}`));
-  },
-
-  getMenuItem(menuItemId: string) {
-    return requestData(apiClient.get<ApiEnvelope<MenuItem>>(`/api/menu-items/${menuItemId}`));
   },
 };
