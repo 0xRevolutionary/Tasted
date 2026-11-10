@@ -2,8 +2,8 @@ import uuid
 
 from django.test import TestCase
 
-from discovery_app.indexing.user_indexing import delete_user, index_user
-from discovery_app.models import UserDocument
+from indexing.models import UserDocument
+from indexing.user_indexing import delete_user, index_user
 
 
 class UserDocumentIndexingTests(TestCase):
@@ -71,9 +71,7 @@ class UserDocumentIndexingTests(TestCase):
         result = delete_user(user["id"])
 
         self.assertTrue(result)
-        self.assertFalse(
-            UserDocument.objects.filter(source_id=user["id"]).exists()
-        )
+        self.assertFalse(UserDocument.objects.filter(source_id=user["id"]).exists())
 
     def test_delete_unknown_user_returns_false(self):
         result = delete_user(uuid.uuid4())

@@ -1,21 +1,20 @@
 import uuid
 
 from django.test import TestCase
-
 from django.utils import timezone
-
-from discovery_app.indexing.menu_item_indexing import index_menu_item
-from discovery_app.indexing.post_indexing import index_post
-from discovery_app.indexing.user_indexing import index_user
-from discovery_app.models import (
+from indexing.menu_item_indexing import index_menu_item
+from indexing.models import (
     MenuItemDocument,
     PostDocument,
     UserDocument,
 )
-from discovery_app.search.menu_items import search_menu_items
-from discovery_app.search.orchestrator import search
-from discovery_app.search.posts import search_posts
-from discovery_app.search.users import search_users
+from indexing.post_indexing import index_post
+from indexing.user_indexing import index_user
+
+from search.helpers.menu_items import search_menu_items
+from search.helpers.posts import search_posts
+from search.helpers.users import search_users
+from search.orchestrator import search
 
 
 def _index_sample_entities():
@@ -122,17 +121,11 @@ class PostSearchTests(TestCase):
             {entities["post"].source_id},
         )
         self.assertEqual(
-            {
-                result.source_id
-                for result in results["users"].object_list
-            },
+            {result.source_id for result in results["users"].object_list},
             {entities["user"].source_id},
         )
         self.assertEqual(
-            {
-                result.source_id
-                for result in results["menu_items"].object_list
-            },
+            {result.source_id for result in results["menu_items"].object_list},
             {entities["menu_item"].source_id},
         )
 

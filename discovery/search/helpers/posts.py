@@ -1,5 +1,5 @@
-from discovery_app.models import PostDocument
-from discovery_app.search.common import _apply_text_filter, build_page
+from indexing.models import PostDocument
+from search.helpers.common import _apply_text_filter, build_page
 
 ORDERING_OPTIONS = {
     "newest": "-published_at",

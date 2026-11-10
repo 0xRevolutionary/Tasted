@@ -1,8 +1,8 @@
 from django.core.management.base import BaseCommand, CommandError
+from indexing.models import PostDocument
+from indexing.post_indexing import index_post
 
-from discovery_app.indexing.post_indexing import index_post
-from discovery_app.models import PostDocument
-from discovery_app.sample_data import FAKE_POSTS
+from search.sample_data import FAKE_POSTS
 
 
 class Command(BaseCommand):

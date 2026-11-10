@@ -1,5 +1,5 @@
-from discovery_app.models import UserDocument
-from discovery_app.search.common import _apply_text_filter, build_page
+from indexing.models import UserDocument
+from search.helpers.common import _apply_text_filter, build_page
 
 ORDERING_OPTIONS = {
     "username": "username",

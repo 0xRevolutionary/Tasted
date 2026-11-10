@@ -1,13 +1,13 @@
-from decimal import Decimal
 import uuid
+from decimal import Decimal
 
 from django.test import TestCase
 
-from discovery_app.indexing.menu_item_indexing import (
+from indexing.menu_item_indexing import (
     delete_menu_item,
     index_menu_item,
 )
-from discovery_app.models import MenuItemDocument
+from indexing.models import MenuItemDocument
 
 
 class MenuItemDocumentIndexingTests(TestCase):

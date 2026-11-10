@@ -1,10 +1,10 @@
+from indexing.models import PostIndex
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from search.orchestrator import search
 
-from .models import PostIndex
+from search.orchestrator import search
 
 
 class SearchView(APIView):

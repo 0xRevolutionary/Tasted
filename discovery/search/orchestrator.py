@@ -1,10 +1,10 @@
-from discovery_app.search.common import (
+from search.helpers.common import (
     SUPPORTED_TYPES,
     normalize_entity_types,
 )
-from discovery_app.search.menu_items import search_menu_items
-from discovery_app.search.posts import search_posts
-from discovery_app.search.users import search_users
+from search.helpers.menu_items import search_menu_items
+from search.helpers.posts import search_posts
+from search.helpers.users import search_users
 
 
 def search(

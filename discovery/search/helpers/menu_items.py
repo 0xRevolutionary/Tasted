@@ -1,5 +1,5 @@
-from discovery_app.models import MenuItemDocument
-from discovery_app.search.common import _apply_text_filter, build_page
+from indexing.models import MenuItemDocument
+from search.helpers.common import _apply_text_filter, build_page
 
 ORDERING_OPTIONS = {
     "name": "name",
