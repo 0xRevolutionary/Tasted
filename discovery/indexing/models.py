@@ -103,3 +103,55 @@ class MenuItemDocument(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class IndexSyncState(models.Model):
+    """
+    Last full-snapshot synchronization result for one index entity type.
+    """
+
+    ENTITY_USERS = "users"
+    ENTITY_MENU_ITEMS = "menu_items"
+    ENTITY_POSTS = "posts"
+
+    ENTITY_CHOICES = (
+        (ENTITY_USERS, "Users"),
+        (ENTITY_MENU_ITEMS, "Menu items"),
+        (ENTITY_POSTS, "Posts"),
+    )
+
+    STATUS_IDLE = "idle"
+    STATUS_RUNNING = "running"
+    STATUS_SUCCESS = "success"
+    STATUS_FAILED = "failed"
+
+    STATUS_CHOICES = (
+        (STATUS_IDLE, "Idle"),
+        (STATUS_RUNNING, "Running"),
+        (STATUS_SUCCESS, "Success"),
+        (STATUS_FAILED, "Failed"),
+    )
+
+    entity_type = models.CharField(
+        max_length=32,
+        unique=True,
+        choices=ENTITY_CHOICES,
+    )
+    last_started_at = models.DateTimeField(null=True, blank=True)
+    last_finished_at = models.DateTimeField(null=True, blank=True)
+    last_successful_at = models.DateTimeField(null=True, blank=True)
+    last_status = models.CharField(
+        max_length=16,
+        choices=STATUS_CHOICES,
+        default=STATUS_IDLE,
+    )
+    last_error = models.TextField(blank=True, default="")
+    records_seen = models.PositiveIntegerField(default=0)
+    records_created = models.PositiveIntegerField(default=0)
+    records_updated = models.PositiveIntegerField(default=0)
+    records_deleted = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.entity_type}: {self.last_status}"
+
