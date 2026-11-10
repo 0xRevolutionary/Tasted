@@ -145,6 +145,24 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 
+# Source service endpoints used by the periodic index sync worker.
+INTERNAL_API_KEY = os.environ.get("INTERNAL_API_KEY", "")
+USERS_SYNC_URL = os.environ.get(
+    "USERS_SYNC_URL",
+    "http://user-management:8000/api/getUsers",
+)
+POSTS_SYNC_URL = os.environ.get(
+    "POSTS_SYNC_URL",
+    "http://social_service:10000/api/posts/",
+)
+MENU_ITEMS_SYNC_URL = os.environ.get(
+    "MENU_ITEMS_SYNC_URL",
+    "http://resto_management:9000/restaurant/menu-items",
+)
+SYNC_REQUEST_TIMEOUT_SECONDS = float(
+    os.environ.get("SYNC_REQUEST_TIMEOUT_SECONDS", "10")
+)
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
