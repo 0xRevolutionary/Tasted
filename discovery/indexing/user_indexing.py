@@ -17,8 +17,12 @@ def _get_user_defaults(user):
     return {
         "username": user.get("username", ""),
         "bio": user.get("bio", ""),
+        "avatar_url": user.get("avatar_url", ""),
+        "follower_count": user.get("follower_count", 0),
+        "role": user.get("role", ""),
         "cuisine_preferences": user.get("cuisine", []),
         "language_preferences": user.get("language", []),
+        "price_range_preferences": user.get("price_range", []),
     }
 
 

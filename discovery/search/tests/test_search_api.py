@@ -14,8 +14,12 @@ def _index_search_data():
             "id": uuid.uuid4(),
             "username": "sara_atlas",
             "bio": "Food lover exploring ramen restaurants.",
+            "avatar_url": "https://example.com/sara.jpg",
+            "follower_count": 15,
+            "role": "food_lover",
             "cuisine": ["moroccan", "japanese"],
             "language": ["en"],
+            "price_range": [1, 2],
         }
     )[0]
     menu_item = index_menu_item(
@@ -25,8 +29,9 @@ def _index_search_data():
             "name": "Spicy Ramen",
             "description": "A rich broth.",
             "category": "noodles",
+            "photo_url": "https://example.com/spicy-ramen.jpg",
             "price": 14.50,
-            "is_active": True,
+            "available": True,
         }
     )[0]
     post = index_post(
@@ -81,12 +86,24 @@ class SearchEndpointTests(TestCase):
             str(entities["post"].source_id),
         )
         self.assertEqual(
+            payload["results"]["posts"]["items"][0]["author_avatar_url"],
+            "https://example.com/sara.jpg",
+        )
+        self.assertEqual(
             payload["results"]["users"]["items"][0]["id"],
             str(entities["user"].source_id),
         )
         self.assertEqual(
             payload["results"]["menu_items"]["items"][0]["id"],
             str(entities["menu_item"].source_id),
+        )
+        self.assertEqual(
+            payload["results"]["users"]["items"][0]["avatar_url"],
+            "https://example.com/sara.jpg",
+        )
+        self.assertEqual(
+            payload["results"]["menu_items"]["items"][0]["photo_url"],
+            "https://example.com/spicy-ramen.jpg",
         )
 
     def test_search_endpoint_supports_single_type(self):

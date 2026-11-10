@@ -5,21 +5,23 @@ from indexing.models import (
 )
 
 
-def _get_user_name(source_id):
+def _get_user_details(source_id):
     if not source_id:
-        return None
+        return None, None
 
     document = (
-        UserDocument.objects.only("source_id", "username")
+        UserDocument.objects.only("source_id", "username", "avatar_url")
         .filter(source_id=source_id)
         .first()
     )
 
     if not document:
-        return None
+        return None, None
 
     name = document.username.strip()
-    return name or None
+    avatar_url = document.avatar_url.strip()
+
+    return name or None, avatar_url or None
 
 
 def _get_menu_item_name(source_id):
@@ -48,9 +50,15 @@ def _get_post_names(post):
     dedicated restaurant document can replace this lookup later.
     """
 
+    author_name, author_avatar_url = _get_user_details(
+        post.get("user_id")
+    )
+    restaurant_name, _ = _get_user_details(post.get("restaurant_id"))
+
     return {
-        "author_name": _get_user_name(post.get("user_id")),
-        "restaurant_name": _get_user_name(post.get("restaurant_id")),
+        "author_name": author_name,
+        "author_avatar_url": author_avatar_url,
+        "restaurant_name": restaurant_name,
         "menu_item_name": _get_menu_item_name(post.get("menu_item_id")),
     }
 
@@ -90,6 +98,7 @@ def index_post(post):
             "photo_url": post["photo_url"],
             "rating": post["rating"],
             "author_name": names["author_name"] or "",
+            "author_avatar_url": names["author_avatar_url"] or "",
             "restaurant_name": names["restaurant_name"] or "",
             "menu_item_name": names["menu_item_name"] or "",
             "searchable_text": searchable_text,

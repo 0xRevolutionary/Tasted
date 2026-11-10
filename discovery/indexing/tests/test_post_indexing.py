@@ -73,8 +73,12 @@ class PostIndexingTests(TestCase):
                 "id": uuid.uuid4(),
                 "username": "Ada Eatswell",
                 "bio": "Food lover.",
+                "avatar_url": "https://example.com/ada.jpg",
+                "follower_count": 10,
+                "role": "food_lover",
                 "cuisine": ["moroccan"],
                 "language": ["en"],
+                "price_range": [1],
             }
         )[0]
         restaurant = index_user(
@@ -82,8 +86,12 @@ class PostIndexingTests(TestCase):
                 "id": uuid.uuid4(),
                 "username": "Ramen Room",
                 "bio": "A cozy place.",
+                "avatar_url": "https://example.com/ramen-room.jpg",
+                "follower_count": 20,
+                "role": "restaurant",
                 "cuisine": ["japanese"],
                 "language": ["en"],
+                "price_range": [2],
             }
         )[0]
         menu_item = index_menu_item(
@@ -93,8 +101,9 @@ class PostIndexingTests(TestCase):
                 "name": "Tonkotsu Ramen",
                 "description": "A rich broth.",
                 "category": "noodles",
+                "photo_url": "https://example.com/tonkotsu.jpg",
                 "price": 14.50,
-                "is_active": True,
+                "available": True,
             }
         )[0]
         post = index_post(
@@ -113,6 +122,7 @@ class PostIndexingTests(TestCase):
         searchable_text = post.searchable_text.lower()
 
         self.assertEqual(post.author_name, author.username)
+        self.assertEqual(post.author_avatar_url, author.avatar_url)
         self.assertEqual(post.restaurant_name, restaurant.username)
         self.assertEqual(post.menu_item_name, menu_item.name)
         self.assertIn(post.caption.lower(), searchable_text)
@@ -128,5 +138,6 @@ class PostIndexingTests(TestCase):
         self.assertTrue(created)
         self.assertEqual(document.searchable_text, post["caption"])
         self.assertEqual(document.author_name, "")
+        self.assertEqual(document.author_avatar_url, "")
         self.assertEqual(document.restaurant_name, "")
         self.assertEqual(document.menu_item_name, "")

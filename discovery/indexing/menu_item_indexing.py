@@ -18,8 +18,12 @@ def _get_menu_item_defaults(menu_item):
         "name": menu_item.get("name", ""),
         "description": menu_item.get("description", ""),
         "category": menu_item.get("category", ""),
+        "photo_url": menu_item.get("photo_url", ""),
         "price": menu_item.get("price"),
-        "is_active": menu_item.get("is_active", True),
+        "is_active": menu_item.get(
+            "available",
+            menu_item.get("is_active", True),
+        ),
     }
 
 
