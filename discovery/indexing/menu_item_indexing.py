@@ -1,4 +1,4 @@
-from discovery_app.models import MenuItemDocument
+from indexing.models import MenuItemDocument
 
 
 def _get_menu_item_source_id(menu_item):
@@ -7,9 +7,7 @@ def _get_menu_item_source_id(menu_item):
         source_id = menu_item.get("id")
 
     if source_id is None:
-        raise ValueError(
-            "Menu item data must include 'source_id' or 'id'."
-        )
+        raise ValueError("Menu item data must include 'source_id' or 'id'.")
 
     return source_id
 
@@ -32,9 +30,7 @@ def _get_searchable_text(menu_item):
         menu_item.get("category"),
     )
     return " ".join(
-        field.strip()
-        for field in fields
-        if isinstance(field, str) and field.strip()
+        field.strip() for field in fields if isinstance(field, str) and field.strip()
     )
 
 
@@ -58,7 +54,5 @@ def delete_menu_item(source_id):
     Delete a MenuItemDocument using the original menu item ID.
     """
 
-    deleted_count, _ = MenuItemDocument.objects.filter(
-        source_id=source_id
-    ).delete()
+    deleted_count, _ = MenuItemDocument.objects.filter(source_id=source_id).delete()
     return deleted_count > 0

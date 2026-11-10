@@ -1,4 +1,4 @@
-from discovery_app.models import (
+from indexing.models import (
     MenuItemDocument,
     PostDocument,
     UserDocument,
@@ -68,9 +68,7 @@ def _build_searchable_text(post, names):
     )
 
     return " ".join(
-        part.strip()
-        for part in parts
-        if isinstance(part, str) and part.strip()
+        part.strip() for part in parts if isinstance(part, str) and part.strip()
     )
 
 

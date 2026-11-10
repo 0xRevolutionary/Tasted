@@ -1,4 +1,4 @@
-from discovery_app.models import UserDocument
+from indexing.models import UserDocument
 
 
 def _get_user_source_id(user):
@@ -31,9 +31,7 @@ def _get_searchable_text(user):
     )
 
     return " ".join(
-        field.strip()
-        for field in fields
-        if isinstance(field, str) and field.strip()
+        field.strip() for field in fields if isinstance(field, str) and field.strip()
     )
 
 
@@ -57,7 +55,5 @@ def delete_user(source_id):
     Delete a UserDocument using the original user ID.
     """
 
-    deleted_count, _ = UserDocument.objects.filter(
-        source_id=source_id
-    ).delete()
+    deleted_count, _ = UserDocument.objects.filter(source_id=source_id).delete()
     return deleted_count > 0

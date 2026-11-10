@@ -1,14 +1,14 @@
-from datetime import timedelta
 import uuid
+from datetime import timedelta
 
 from django.core.management import call_command
 from django.test import TestCase
 from django.utils import timezone
+from indexing.models import PostDocument
+from indexing.post_indexing import index_post
 
-from discovery_app.indexing.post_indexing import index_post
-from discovery_app.models import PostDocument
-from discovery_app.sample_data import FAKE_POSTS
-from discovery_app.search.search import search_posts
+from search.helpers.posts import search_posts
+from search.sample_data import FAKE_POSTS
 
 
 def _fake_post(**overrides):
@@ -225,9 +225,7 @@ class PostSeedingTests(TestCase):
         expected_count = len(FAKE_POSTS)
         source_ids = [post["id"] for post in FAKE_POSTS]
 
-        actual_count = PostDocument.objects.filter(
-            source_id__in=source_ids
-        ).count()
+        actual_count = PostDocument.objects.filter(source_id__in=source_ids).count()
 
         self.assertEqual(actual_count, expected_count)
 
@@ -238,8 +236,6 @@ class PostSeedingTests(TestCase):
         expected_count = len(FAKE_POSTS)
         source_ids = [post["id"] for post in FAKE_POSTS]
 
-        actual_count = PostDocument.objects.filter(
-            source_id__in=source_ids
-        ).count()
+        actual_count = PostDocument.objects.filter(source_id__in=source_ids).count()
 
         self.assertEqual(actual_count, expected_count)

@@ -2,10 +2,10 @@ import uuid
 
 from django.test import TestCase
 
-from discovery_app.indexing.menu_item_indexing import index_menu_item
-from discovery_app.indexing.post_indexing import delete_post, index_post
-from discovery_app.indexing.user_indexing import index_user
-from discovery_app.models import MenuItemDocument, PostDocument, UserDocument
+from indexing.menu_item_indexing import index_menu_item
+from indexing.models import PostDocument
+from indexing.post_indexing import delete_post, index_post
+from indexing.user_indexing import index_user
 
 
 class PostIndexingTests(TestCase):
@@ -23,6 +23,7 @@ class PostIndexingTests(TestCase):
 
     def _now(self):
         from django.utils import timezone
+
         return timezone.now()
 
     def test_index_post_creates_document(self):
@@ -59,9 +60,7 @@ class PostIndexingTests(TestCase):
         result = delete_post(post["id"])
 
         self.assertTrue(result)
-        self.assertFalse(
-            PostDocument.objects.filter(source_id=post["id"]).exists()
-        )
+        self.assertFalse(PostDocument.objects.filter(source_id=post["id"]).exists())
 
     def test_delete_unknown_post(self):
         result = delete_post(uuid.uuid4())
