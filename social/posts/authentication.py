@@ -23,8 +23,13 @@ class TokenOnlyAuthentication(BaseAuthentication):
         if not user_id:
             raise AuthenticationFailed("Token does not contain a user_id")
 
+        role = validated_token.get('role')
+        if not role:
+            raise AuthenticationFailed("Token does not contain as role")
         class TokenUser:
             is_authenticated = True
-            def __init__(self, uid):
+            def __init__(self, uid, role):
                 self.id = uid
-        return TokenUser(user_id), validated_token
+                self.role = role
+
+        return TokenUser(user_id, role), validated_token

@@ -19,7 +19,21 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       host: true,
+      allowedHosts: ['frontend', 'localhost'],
       port: DEV_SERVER_PORT,
+      proxy: {
+        '/api': {
+          target: 'https://localhost:8443',
+          changeOrigin: true,
+          secure: false,
+        },
+        '/ws/chat/': {
+          target: 'wss://localhost:8443',
+          changeOrigin: true,
+          secure: false,
+          ws: true,
+        },
+      },
       strictPort: true,
       watch: {
         // Bind-mounted source trees do not always deliver filesystem events

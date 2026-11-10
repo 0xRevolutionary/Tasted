@@ -8,17 +8,29 @@ from rest_framework import mixins, viewsets
 from .models import Post, Like, Comment
 from .serializers import PostSerializer, LikeSerializer, CommentSerializer
 from .permissions import IsOwnerOrReadOnly
-
+from .pagination import PostPagination
 
 
 class PostViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated, IsOwnerOrReadOnly]
     queryset = Post.objects.all()
     serializer_class = PostSerializer
+    pagination_class = PostPagination
 
     def perform_create(self, serializer):
-        serializer.save(user_id=self.request.user.id)
-
+        if self.request.user.role not in Post.PostType.values:
+            raise ValidationError({"PostType": ["Invalid PostType"]})
+        serializer.save(user_id=self.request.user.id, post_type=self.request.user.role)
+    
+    def get_queryset(self):
+        queryset = Post.objects.all()
+        restaurant_id = self.request.query_params.get('restaurant_id')
+        user_id = self.request.query_params.get('user_id')
+        if restaurant_id:
+            queryset = queryset.filter(restaurant_id=restaurant_id)
+        if user_id:
+            queryset = queryset.filter(user_id=user_id)
+        return queryset
 
 class CommentViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated, IsOwnerOrReadOnly]
@@ -49,7 +61,7 @@ class LikeViewSet(
         try:
             serializer.save(user_id=self.request.user.id)
         except IntegrityError:
-            raise ValidationError({"detail": "You already liked this post"})
+            raise ValidationError({"Like": ["You already liked this post"]})
 
     def get_queryset(self):
         queryset = Like.objects.all()
