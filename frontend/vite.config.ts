@@ -21,12 +21,18 @@ export default defineConfig(({ mode }) => {
       host: true,
       allowedHosts: ['frontend', 'localhost'],
       port: DEV_SERVER_PORT,
-      proxy : {
-          '/api': {
-              target: 'https://localhost:8443',
-              changeOrigine: true,
-              secure: false,
-          },
+      proxy: {
+        '/api': {
+          target: 'https://localhost:8443',
+          changeOrigin: true,
+          secure: false,
+        },
+        '/ws/chat/': {
+          target: 'wss://localhost:8443',
+          changeOrigin: true,
+          secure: false,
+          ws: true,
+        },
       },
       strictPort: true,
       watch: {
