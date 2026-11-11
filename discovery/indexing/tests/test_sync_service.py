@@ -251,6 +251,59 @@ class FullSnapshotSyncTests(TestCase):
         )
         self.assertEqual(updated.menu_item_name, menu_item.name)
 
+    @patch("indexing.sync.service.fetch_posts")
+    def test_sync_posts_accepts_unrated_posts(self, fetch_posts):
+        post_id = uuid.uuid4()
+        fetch_posts.return_value = [
+            {
+                "id": post_id,
+                "user_id": uuid.uuid4(),
+                "restaurant_id": uuid.uuid4(),
+                "menu_item_id": None,
+                "caption": "A restaurant update without a rating.",
+                "photo_url": "https://example.com/post.jpg",
+                "rating": None,
+                "created_at": timezone.now(),
+            }
+        ]
+
+        result = sync_posts()
+
+        self.assertEqual(result.records_created, 1)
+        self.assertEqual(result.records_updated, 0)
+        self.assertIsNone(
+            PostDocument.objects.get(source_id=post_id).rating,
+        )
+
+    @patch("indexing.sync.service.fetch_menu_items")
+    def test_sync_menu_items_accepts_incomplete_items(
+        self,
+        fetch_menu_items,
+    ):
+        menu_item_id = uuid.uuid4()
+        fetch_menu_items.return_value = [
+            {
+                "id": menu_item_id,
+                "restaurant_id": None,
+                "name": None,
+                "description": None,
+                "category": None,
+                "photo_url": None,
+                "price": None,
+                "available": None,
+            }
+        ]
+
+        result = sync_menu_items()
+
+        self.assertEqual(result.records_created, 1)
+        self.assertEqual(result.records_updated, 0)
+        document = MenuItemDocument.objects.get(source_id=menu_item_id)
+        self.assertIsNone(document.restaurant_id)
+        self.assertIsNone(document.price)
+        self.assertEqual(document.name, "")
+        self.assertTrue(document.is_active)
+
     @patch("indexing.sync.service.fetch_users")
     def test_repeated_sync_does_not_rewrite_unchanged_records(self, fetch_users):
         user_id = uuid.uuid4()

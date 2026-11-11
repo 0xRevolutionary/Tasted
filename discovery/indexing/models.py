@@ -21,7 +21,8 @@ class PostDocument(models.Model):
 
     caption = models.CharField(max_length=500)
     photo_url = models.URLField()
-    rating = models.IntegerField()
+    # Social allows unrated posts (for example restaurant accounts).
+    rating = models.IntegerField(null=True, blank=True)
 
     author_name = models.CharField(max_length=150, blank=True, default="")
     author_avatar_url = models.CharField(max_length=150, blank=True, default="")
@@ -87,14 +88,22 @@ class MenuItemDocument(models.Model):
 
     # Identity of the original menu item in the source restaurant namespace.
     source_id = models.UUIDField(unique=True)
-    restaurant_id = models.UUIDField()
+    # The restaurant service allows menu items without a restaurant reference.
+    restaurant_id = models.UUIDField(null=True, blank=True)
 
-    name = models.CharField(max_length=250)
+    name = models.CharField(max_length=250, blank=True, default="")
     description = models.TextField(blank=True, default="")
-    category = models.CharField(max_length=150, blank=True, default="")
+    category = models.CharField(max_length=300, blank=True, default="")
     photo_url = models.CharField(max_length=200, blank=True, default="")
 
-    price = models.DecimalField(max_digits=10, decimal_places=2)
+    # The restaurant service allows menu items without a price and stores
+    # prices with up to four decimal places.
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=4,
+        null=True,
+        blank=True,
+    )
     is_active = models.BooleanField(default=True)
 
     searchable_text = models.TextField(blank=True, default="")

@@ -93,7 +93,7 @@ def build_post_defaults(post):
         "menu_item_id": post["menu_item_id"],
         "caption": post["caption"],
         "photo_url": post["photo_url"],
-        "rating": post["rating"],
+        "rating": post.get("rating"),
         "author_name": names["author_name"] or "",
         "author_avatar_url": names["author_avatar_url"] or "",
         "restaurant_name": names["restaurant_name"] or "",

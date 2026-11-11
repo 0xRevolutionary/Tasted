@@ -1,5 +1,6 @@
 from unittest.mock import Mock, patch
 
+import requests
 from django.test import SimpleTestCase, override_settings
 
 from indexing.sync.clients import (
@@ -55,6 +56,27 @@ class SourceClientTests(SimpleTestCase):
 
         get.return_value = _mock_response({"data": [{"id": "3"}]})
         self.assertEqual(fetch_posts(), [{"id": "3"}])
+
+    @patch("indexing.sync.clients.requests.get")
+    def test_fetch_users_treats_no_users_as_empty_snapshot(self, get):
+        response = Mock()
+        response.status_code = 400
+        response.json.return_value = {"err": "no users found"}
+        get.return_value = response
+
+        self.assertEqual(fetch_users(), [])
+        response.raise_for_status.assert_not_called()
+
+    @patch("indexing.sync.clients.requests.get")
+    def test_fetch_does_not_swallow_other_400_errors(self, get):
+        response = Mock()
+        response.status_code = 400
+        response.json.return_value = {"err": "something else"}
+        response.raise_for_status.side_effect = requests.HTTPError("bad request")
+        get.return_value = response
+
+        with self.assertRaises(SourceFetchError):
+            fetch_users()
 
     @patch("indexing.sync.clients.requests.get")
     def test_fetch_follows_pagination_next_links(self, get):

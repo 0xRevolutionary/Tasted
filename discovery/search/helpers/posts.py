@@ -1,11 +1,14 @@
+from django.db.models import F
+
 from indexing.models import PostDocument
 from search.helpers.common import _apply_text_filter, build_page
 
 ORDERING_OPTIONS = {
     "newest": "-published_at",
     "oldest": "published_at",
-    "highest_rated": "-rating",
-    "lowest_rated": "rating",
+    # Unrated posts should not outrank rated posts in either direction.
+    "highest_rated": F("rating").desc(nulls_last=True),
+    "lowest_rated": F("rating").asc(nulls_last=True),
 }
 
 

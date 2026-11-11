@@ -53,6 +53,15 @@ class PostIndexingTests(TestCase):
             "Updated chicken tajine caption",
         )
 
+    def test_index_post_accepts_unrated_post(self):
+        post = self._fake_post()
+        post["rating"] = None
+
+        document, created = index_post(post)
+
+        self.assertTrue(created)
+        self.assertIsNone(document.rating)
+
     def test_delete_post_removes_document(self):
         post = self._fake_post()
         index_post(post)
