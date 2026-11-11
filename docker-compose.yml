@@ -97,7 +97,7 @@ services:
           python manage.py sync_indexes --entity users || echo "users sync failed"
           python manage.py sync_indexes --entity menu_items || echo "menu items sync failed"
           python manage.py sync_indexes --entity posts || echo "posts sync failed"
-          sleep 300
+          sleep 10
         done
     environment:
       SKIP_MIGRATE: "1"
