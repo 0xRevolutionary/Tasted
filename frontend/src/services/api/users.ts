@@ -7,7 +7,7 @@
  */
 
 import { getAccessToken } from '@/lib/auth-token';
-import type { ApiEnvelope, PageQuery, User, UserId } from '@/types';
+import type { ApiEnvelope, PageQuery, User, UserId, UserProfileUpdate } from '@/types';
 import { apiClient, requestData } from './client';
 
 /** Decode JWT payload (base64url middle segment) without verification. */
@@ -73,6 +73,11 @@ const mapBackendUser = (u: BackendUser, requestedId: UserId): User => {
   };
 };
 
+export type ChangePasswordRequest = {
+  readonly oldPassword: string;
+  readonly newPassword: string;
+};
+
 export const usersApi = {
   getMe() {
     const accessToken = getAccessToken();
@@ -84,6 +89,21 @@ export const usersApi = {
       return Promise.reject(new Error('Invalid token payload'));
     }
     return this.getUser(payload.user_id);
+  },
+
+  updateMe(updates: UserProfileUpdate) {
+    return requestBare(
+      apiClient.put<{ readonly status?: string }>('/api/user/updateUserInfo', updates),
+    );
+  },
+
+  changePassword({ oldPassword, newPassword }: ChangePasswordRequest) {
+    return requestBare(
+      apiClient.put<{ readonly status?: string }>('/api/user/changeUserPass', {
+        old_password: oldPassword,
+        new_password: newPassword,
+      }),
+    );
   },
 
   getUser(userId: UserId) {

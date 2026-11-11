@@ -14,6 +14,7 @@ export interface ProfileUser {
   readonly id?: UserId;
   readonly username: string;
   readonly email: string;
+  readonly bio?: string;
   readonly avatarUrl?: string;
   readonly avatar_url?: string;
   readonly followerCount?: number;
@@ -208,18 +209,16 @@ export const UserProfile = ({
   }
 
   const displayUsername =
-    typeof user.username === 'string' && user.username.trim().length > 0
-      ? user.username
-      : '';
+    typeof user.username === 'string' && user.username.trim().length > 0 ? user.username : '';
 
   const activeAvatarUrl = previewAvatarUrl ?? propAvatarUrl;
   const hasUploadedAvatar = activeAvatarUrl.length > 0 && !avatarFailed;
   const resolvedAvatarUrl = hasUploadedAvatar ? activeAvatarUrl : '/no-profile.svg';
 
   const displayEmail =
-    typeof user.email === 'string' && user.email.trim().length > 0
-      ? user.email
-      : '';
+    typeof user.email === 'string' && user.email.trim().length > 0 ? user.email : '';
+
+  const displayBio = typeof user.bio === 'string' ? user.bio.trim() : '';
 
   const resolvedFollowerCount = user.followerCount ?? user.follower_count ?? 0;
 
@@ -300,6 +299,10 @@ export const UserProfile = ({
           </div>
 
           <p className="break-all text-m text-[#666666]">{displayEmail}</p>
+
+          {displayBio.length > 0 ? (
+            <p className="whitespace-pre-line break-words text-m text-[#262626]">{displayBio}</p>
+          ) : null}
 
           <div className="mt-1 flex items-baseline gap-1.5 text-m text-[#262626]">
             <span className="font-semibold">{resolvedFollowerCount.toLocaleString()}</span>
