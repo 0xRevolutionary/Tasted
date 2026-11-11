@@ -8,6 +8,16 @@ services:
       DB_PORT: ${DB_PORT}
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; socket.create_connection(('127.0.0.1', 8000), 2)"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
     depends_on:
       db:
         condition: service_healthy
@@ -42,6 +52,16 @@ services:
       DB_PORT: ${DB_PORT}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; socket.create_connection(('127.0.0.1', 9000), 2)"
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
     depends_on:
       db:
         condition: service_healthy
@@ -58,6 +78,16 @@ services:
       DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL}
       DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD}
       RESTAURANT_SERVICE_URL: http://resto-management:9000
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; socket.create_connection(('127.0.0.1', 10000), 2)"
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
     depends_on:
       db:
         condition: service_healthy
@@ -71,9 +101,9 @@ services:
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
-      USERS_SYNC_URL: http://user-management:8000/api/getUsers
-      POSTS_SYNC_URL: http://social_service:10000/api/posts/
-      MENU_ITEMS_SYNC_URL: http://resto_management:9000/restaurant/menu-items
+      USERS_SYNC_URL: ${USERS_SYNC_URL:-http://user-management:8000/api/user/getUsers}
+      POSTS_SYNC_URL: ${POSTS_SYNC_URL:-http://social-service:10000/api/social/internal/posts/}
+      MENU_ITEMS_SYNC_URL: ${MENU_ITEMS_SYNC_URL:-http://resto-management:9000/api/restaurant/internal/menu-items}
     healthcheck:
       test:
         - CMD
@@ -86,6 +116,12 @@ services:
       start_period: 20s
     depends_on:
       db:
+        condition: service_healthy
+      user-management:
+        condition: service_healthy
+      resto-management:
+        condition: service_healthy
+      social-service:
         condition: service_healthy
 
   discovery-sync:
@@ -107,9 +143,9 @@ services:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
-      USERS_SYNC_URL: ${USERS_SYNC_URL}
-      POSTS_SYNC_URL: ${POSTS_SYNC_URL}
-      MENU_ITEMS_SYNC_URL: ${MENU_ITEMS_SYNC_URL}
+      USERS_SYNC_URL: ${USERS_SYNC_URL:-http://user-management:8000/api/user/getUsers}
+      POSTS_SYNC_URL: ${POSTS_SYNC_URL:-http://social-service:10000/api/social/internal/posts/}
+      MENU_ITEMS_SYNC_URL: ${MENU_ITEMS_SYNC_URL:-http://resto-management:9000/api/restaurant/internal/menu-items}
     depends_on:
       discovery-service:
         condition: service_healthy
