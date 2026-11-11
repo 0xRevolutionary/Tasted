@@ -95,6 +95,16 @@ export const usersApi = {
     ).then((data) => mapBackendUser(data, userId));
   },
 
+  async getIdByUsername(username: string): Promise<UserId> {
+    const data = await requestBare(
+      apiClient.get<{readonly id: UserId}>(
+      '/api/user/getIdByUsername',
+      {params: {username}},
+      ),
+    );
+    return data.id;
+  },
+
   listUsers(query?: PageQuery) {
     return requestData(
       apiClient.get<ApiEnvelope<readonly User[]>>('/api/user/getUsers', { params: query }),
