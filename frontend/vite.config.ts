@@ -41,6 +41,16 @@ export default defineConfig(({ mode }) => {
         '/media': {
           target: 'http://upload:8888',
           changeOrigin: true,
+        '/api': {
+          target: 'https://localhost:8443',
+          changeOrigin: true,
+          secure: false,
+        },
+        '/ws/chat/': {
+          target: 'wss://localhost:8443',
+          changeOrigin: true,
+          secure: false,
+          ws: true,
         },
       },
       strictPort: true,
