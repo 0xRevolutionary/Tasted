@@ -57,7 +57,6 @@ type ChatSubscriptionOptions = {
   onOpen: () => void;
 };
 
-// The factory also makes connection/reconnection behavior testable without a server.
 export const subscribeToChat = (
   options: ChatSubscriptionOptions,
   createSocket: (url: string) => ChatSocket = (url) => new WebSocket(url),
