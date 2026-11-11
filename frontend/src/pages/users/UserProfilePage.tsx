@@ -1,13 +1,177 @@
-import { useParams } from 'react-router-dom';
-import { RoutePlaceholder } from '@/pages/RoutePlaceholder';
+import { useAuth } from '@/app/providers/AuthProvider';
+import { paths } from '@/app/router/paths';
+import { ErrorMessage } from '@/components/feedback';
+import { Button, ButtonLink } from '@/components/ui';
+import { readStoredPosts } from '@/features/posts';
+import {
+  EditProfileForm,
+  UserProfile,
+  useUserPosts,
+  useUserProfile,
+  type ProfilePost,
+  type ProfileUser,
+} from '@/features/users';
+import { usersApi } from '@/services/api';
+import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+
+const FALLBACK_USER: ProfileUser = {
+  id: 'me',
+  username: '',
+  email: '',
+  avatarUrl: '/no-profile.svg',
+  followerCount: 0,
+};
+
+const FALLBACK_POSTS: readonly ProfilePost[] = [];
 
 export const UserProfilePage = () => {
   const { userId } = useParams<{ userId: string }>();
+  const navigate = useNavigate();
+  const { user: authUser, customAvatarUrl, updateAvatar, isAuthenticated, signOut } = useAuth();
+  const [isEditing, setIsEditing] = useState(false);
+
+  const isOwnProfile =
+    userId === undefined ||
+    userId === 'me' ||
+    (authUser?.id !== undefined && userId === authUser.id);
+
+  const effectiveUserId = isOwnProfile ? (authUser?.id ?? 'me') : userId;
+
+  const {
+    data: fetchedUser,
+    error: userError,
+    isPending: isUserPending,
+    isError: isUserError,
+    refetch: refetchUser,
+  } = useUserProfile(effectiveUserId);
+
+  const {
+    data: fetchedPosts,
+    isPending: isPostsPending,
+    refetch: refetchPosts,
+  } = useUserPosts(effectiveUserId);
+
+  const baseUser: ProfileUser | null =
+    fetchedUser ?? (isOwnProfile ? (authUser ?? FALLBACK_USER) : null);
+
+  const editableUser = fetchedUser ?? (isOwnProfile ? authUser : null);
+  const canEditProfile = isOwnProfile && isAuthenticated && editableUser !== null;
+
+  const resolvedUser: ProfileUser = {
+    id: baseUser?.id ?? FALLBACK_USER.id,
+    username:
+      baseUser?.username && baseUser.username.trim().length > 0
+        ? baseUser.username
+        : FALLBACK_USER.username,
+    email:
+      baseUser?.email && baseUser.email.trim().length > 0 ? baseUser.email : FALLBACK_USER.email,
+    bio: baseUser?.bio ?? FALLBACK_USER.bio,
+    avatarUrl:
+      (isOwnProfile && customAvatarUrl ? customAvatarUrl : null) ??
+      baseUser?.avatarUrl ??
+      baseUser?.avatar_url ??
+      FALLBACK_USER.avatarUrl,
+    followerCount:
+      baseUser?.followerCount ?? baseUser?.follower_count ?? FALLBACK_USER.followerCount,
+  };
+
+  // Read locally created posts belonging to this user and map to ProfilePost
+  const localUserPosts: ProfilePost[] = readStoredPosts()
+    .filter(
+      (p) =>
+        (p.authorId && p.authorId === resolvedUser.id) ||
+        (resolvedUser.username.length > 0 &&
+          p.authorName.toLowerCase() === resolvedUser.username.toLowerCase()),
+    )
+    .map((p) => ({
+      id: p.id,
+      photo_url: p.photoUrl,
+      imageUrl: p.photoUrl,
+      caption: p.caption,
+      rating: p.rating,
+      user_id: resolvedUser.id,
+    }));
+
+  const resolvedPosts: readonly ProfilePost[] = [
+    ...localUserPosts,
+    ...(fetchedPosts && fetchedPosts.length > 0 ? fetchedPosts : FALLBACK_POSTS),
+  ];
+
+  const handleAvatarChange = (file: File, previewUrl: string) => {
+    updateAvatar(previewUrl);
+    if (authUser?.id && authUser.id !== 'me') {
+      void usersApi.uploadAvatar(authUser.id, file).catch(() => {
+        // Local preview and storage are already updated if backend upload service is unreachable
+      });
+    }
+  };
+
+  const handleSignOut = () => {
+    signOut();
+    navigate(paths.login, { replace: true });
+  };
+
+  if (isUserPending && baseUser === null) {
+    return <UserProfile user={FALLBACK_USER} posts={[]} isLoading />;
+  }
+
+  if (isUserError && baseUser === null && userError !== null) {
+    return (
+      <ErrorMessage
+        title="Could not load profile"
+        message={userError.message}
+        onRetry={() => {
+          void refetchUser();
+          void refetchPosts();
+        }}
+      />
+    );
+  }
 
   return (
-    <RoutePlaceholder
-      title="Profile"
-      description={`Route parameter received: ${userId ?? '(none)'}.`}
-    />
+    <>
+      {isOwnProfile ? (
+        <div className="mx-auto flex w-full max-w-[56rem] justify-end gap-2 px-2 pb-2 tablet:px-6">
+          {isAuthenticated ? (
+            <>
+              {canEditProfile && !isEditing ? (
+                <Button variant="secondary" size="sm" onClick={() => setIsEditing(true)}>
+                  Edit profile
+                </Button>
+              ) : null}
+              <Button variant="secondary" size="sm" onClick={handleSignOut}>
+                Log out
+              </Button>
+            </>
+          ) : (
+            <ButtonLink to={paths.login} variant="secondary" size="sm">
+              Log in
+            </ButtonLink>
+          )}
+        </div>
+      ) : null}
+
+      {isEditing && canEditProfile && editableUser !== null ? (
+        <EditProfileForm
+          user={editableUser}
+          onCancel={() => setIsEditing(false)}
+          onSaved={() => setIsEditing(false)}
+        />
+      ) : (
+        <UserProfile
+          user={resolvedUser}
+          posts={resolvedPosts}
+          editableAvatar={isOwnProfile}
+          onAvatarChange={handleAvatarChange}
+          isLoading={
+            (isUserPending || isPostsPending) &&
+            fetchedUser === undefined &&
+            authUser === null &&
+            !isOwnProfile
+          }
+        />
+      )}
+    </>
   );
 };

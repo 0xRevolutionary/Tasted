@@ -19,7 +19,31 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       host: true,
+      allowedHosts: ['frontend', 'nginx', 'localhost'],
       port: DEV_SERVER_PORT,
+      proxy: {
+        '/api/user': {
+          target: 'http://user-management:8000',
+          changeOrigin: true,
+        },
+        '/api/restaurant': {
+          target: 'http://resto-management:9000',
+          changeOrigin: true,
+        },
+        '/api/social': {
+          target: 'http://social-service:10000',
+          changeOrigin: true,
+          ws: true,
+        },
+        '/upload': {
+          target: 'http://upload:8888',
+          changeOrigin: true,
+        },
+        '/media': {
+          target: 'http://upload:8888',
+          changeOrigin: true,
+        },
+      },
       strictPort: true,
       watch: {
         // Bind-mounted source trees do not always deliver filesystem events

@@ -8,50 +8,58 @@ services:
       DB_PORT: ${DB_PORT}
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
-    ports:
-      - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
 
+  nginx:
+    build: ./nginx
+    ports:
+      - "8080:80"
+      - "8443:443"
+    depends_on:
+      - user-management
+      - resto-management
+      - social-service
+
   upload:
     build: ./upload
     volumes:
-      - media_data:/media/avatar_pic
-    ports:
-      - "8888:8888"
+      - media_data:/data
     environment:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      UPLOAD_DATA_DIR: /data
 
-  resto_management:
+  resto-management:
     build: ./restaurant
     volumes:
-      - resto:/app
+      - ./restaurant:/app
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       RESTO_MANAGEMENT_PASSWORD: ${RESTO_MANAGEMENT_PASSWORD}
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
-    ports:
-      - "9000:9000"
     depends_on:
       db:
         condition: service_healthy
-  social_service:
+
+  social-service:
     build: ./social
     environment:
       SOCIAL_MANAGEMENT_PASSWORD: ${SOCIAL_MANAGEMENT_PASSWORD}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
-    ports:
-      - "10000:10000"
+      DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME}
+      DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL}
+      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD}
+      RESTAURANT_SERVICE_URL: http://resto-management:9000
     depends_on:
       db:
         condition: service_healthy
-  discovery_service:
+  discovery-service:
     build: ./discovery
     environment:
       DISCOVERY_DB_NAME: discovery_db
@@ -63,8 +71,6 @@ services:
       USERS_SYNC_URL: http://user-management:8000/api/getUsers
       POSTS_SYNC_URL: http://social_service:10000/api/posts/
       MENU_ITEMS_SYNC_URL: http://resto_management:9000/restaurant/menu-items
-    ports:
-      - "11000:11000"
     healthcheck:
       test:
         - CMD
@@ -114,6 +120,7 @@ services:
       RESTO_MANAGEMENT_PASSWORD: ${RESTO_MANAGEMENT_PASSWORD}
       SOCIAL_MANAGEMENT_PASSWORD: ${SOCIAL_MANAGEMENT_PASSWORD}
       DISCOVERY_MANAGEMENT_PASSWORD: ${DISCOVERY_MANAGEMENT_PASSWORD}
+
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
       interval: 10s
@@ -121,15 +128,11 @@ services:
       start_period: 30s
       timeout: 10s
 
+  frontend:
+    build: ./frontend
+
 
 
 volumes:
   postgres_data:
   media_data:
-  resto:
-    driver: local
-    driver_opts:
-      o: bind
-      type: none
-      #device: /home/linus/transcendance/ft_trans/restaurant
-      device: /tmp/transcendance/ft_trans/restaurant

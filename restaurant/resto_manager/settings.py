@@ -26,8 +26,7 @@ SECRET_KEY = '***REMOVED***'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "resto-management",]
 
 # Application definition
 
@@ -72,7 +71,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'resto_manager.wsgi.application'
 
-
+SIMPLE_JWT = {
+    "SIGNING_KEY": os.environ["JWT_SECRET_KEY"],
+}
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
