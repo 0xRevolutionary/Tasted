@@ -14,6 +14,7 @@ import { CreatePostPage } from '@/pages/posts/CreatePostPage';
 import { PostDetailPage } from '@/pages/posts/PostDetailPage';
 import { RestaurantDetailPage } from '@/pages/restaurants/RestaurantDetailPage';
 import { SettingsPage } from '@/pages/settings/SettingsPage';
+import { UserFriendsPage } from '@/pages/users/UserFriendsPage';
 import { UserProfilePage } from '@/pages/users/UserProfilePage';
 import type { RouteObject } from 'react-router-dom';
 
@@ -47,8 +48,10 @@ export const routes: RouteObject[] = [
       { path: 'discover', element: <DiscoveryPage /> },
       { path: 'search', element: <SearchPage /> },
       { path: 'profile', element: <UserProfilePage /> },
+      { path: 'profile/friends', element: <UserFriendsPage /> },
       { path: 'post/:postId', element: <PostDetailPage /> },
       { path: 'user/:userId', element: <UserProfilePage /> },
+      { path: 'user/:userId/friends', element: <UserFriendsPage /> },
       { path: 'restaurant/:restaurantId', element: <RestaurantDetailPage /> },
       {
         element: <RequireAuthLayout />,

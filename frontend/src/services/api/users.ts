@@ -7,7 +7,7 @@
  */
 
 import { getAccessToken } from '@/lib/auth-token';
-import type { ApiEnvelope, PageQuery, User, UserId, UserProfileUpdate } from '@/types';
+import type { ApiEnvelope, Friend, PageQuery, User, UserId, UserProfileUpdate } from '@/types';
 import { apiClient, requestData } from './client';
 
 /** Decode JWT payload (base64url middle segment) without verification. */
@@ -44,6 +44,8 @@ type BackendUser = {
   readonly bio?: string;
   readonly avatar_url?: string;
   readonly follower_count?: number;
+  readonly friend_count?: number;
+  readonly is_following?: boolean;
   readonly price_range?: readonly number[];
   readonly language?: readonly string[];
   readonly cuisine?: readonly string[];
@@ -67,9 +69,37 @@ const mapBackendUser = (u: BackendUser, requestedId: UserId): User => {
     bio: u.bio ?? '',
     avatarUrl: u.avatar_url ?? '',
     followerCount: typeof u.follower_count === 'number' ? u.follower_count : 0,
+    friendCount: typeof u.friend_count === 'number' ? u.friend_count : 0,
+    isFollowing: u.is_following === true,
     priceRange: Array.isArray(u.price_range) ? u.price_range : [],
     language: Array.isArray(u.language) ? u.language : [],
     cuisine: Array.isArray(u.cuisine) ? u.cuisine : [],
+  };
+};
+
+type BackendFriend = {
+  readonly id?: UserId;
+  readonly username?: string;
+  readonly role?: string;
+  readonly bio?: string;
+  readonly avatar_url?: string;
+};
+
+const mapBackendFriend = (friend: BackendFriend): Friend => {
+  if (
+    typeof friend.id !== 'string' ||
+    typeof friend.username !== 'string' ||
+    friend.username.trim().length === 0
+  ) {
+    throw new Error('Invalid friend payload');
+  }
+
+  return {
+    id: friend.id,
+    username: friend.username,
+    role: (friend.role as Friend['role']) ?? 'food_lover',
+    bio: friend.bio ?? '',
+    avatarUrl: friend.avatar_url ?? '',
   };
 };
 
@@ -113,6 +143,29 @@ export const usersApi = {
     return requestBare(
       apiClient.get<BackendUser>('/api/user/getUserById', { params: { user_id: userId } }),
     ).then((data) => mapBackendUser(data, userId));
+  },
+
+  getFriends(userId: UserId) {
+    if (!userId || userId === 'me') {
+      return Promise.reject(new Error('A valid user ID is required'));
+    }
+    return requestBare(
+      apiClient.get<readonly BackendFriend[]>('/api/user/getFriends', {
+        params: { user_id: userId },
+      }),
+    ).then((friends) => friends.map(mapBackendFriend));
+  },
+
+  follow(userId: UserId) {
+    return requestBare(
+      apiClient.post<{ readonly status?: string }>('/api/user/follow', { followed_id: userId }),
+    );
+  },
+
+  unfollow(userId: UserId) {
+    return requestBare(
+      apiClient.post<{ readonly status?: string }>('/api/user/unfollow', { followed_id: userId }),
+    );
   },
 
   listUsers(query?: PageQuery) {

@@ -18,7 +18,9 @@ export const BottomNavigation = () => {
   const location = useLocation();
 
   const isProfileRoute =
-    location.pathname === paths.profile || location.pathname.startsWith('/user/');
+    location.pathname === paths.profile ||
+    location.pathname.startsWith(`${paths.profile}/`) ||
+    location.pathname.startsWith('/user/');
 
   const avatarSrc = customAvatarUrl || user?.avatarUrl || '/no-profile.svg';
 
