@@ -59,6 +59,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
   discovery-service:
     build: ./discovery
     environment:
@@ -84,17 +85,19 @@ services:
     depends_on:
       db:
         condition: service_healthy
-  discovery_sync:
+
+  discovery-sync:
     build: ./discovery
     command:
-      - python
-      - manage.py
-      - sync_indexes
-      - --entity
-      - all
-      - --loop
-      - --interval
-      - "300"
+      - sh
+      - -c
+      - |
+        while true; do
+          python manage.py sync_indexes --entity users || echo "users sync failed"
+          python manage.py sync_indexes --entity menu_items || echo "menu items sync failed"
+          python manage.py sync_indexes --entity posts || echo "posts sync failed"
+          sleep 300
+        done
     environment:
       SKIP_MIGRATE: "1"
       DISCOVERY_DB_NAME: discovery_db
@@ -102,13 +105,14 @@ services:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
-      USERS_SYNC_URL: http://user-management:8000/api/getUsers
-      POSTS_SYNC_URL: http://social_service:10000/api/posts/
-      MENU_ITEMS_SYNC_URL: http://resto_management:9000/restaurant/menu-items
+      USERS_SYNC_URL: ${USERS_SYNC_URL}
+      POSTS_SYNC_URL: ${POSTS_SYNC_URL}
+      MENU_ITEMS_SYNC_URL: ${MENU_ITEMS_SYNC_URL}
     depends_on:
-      discovery_service:
+      discovery-service:
         condition: service_healthy
     restart: unless-stopped
+
   db:
     build: ./database
     volumes:
