@@ -5,4 +5,4 @@ export type { ConversationId, Message, MessageId } from './message';
 export type { Notification, NotificationId } from './notification';
 export type { Post, PostId } from './post';
 export type { Restaurant, RestaurantId } from './restaurant';
-export type { User, UserAccountType, UserId, UserProfileUpdate } from './user';
+export type { Friend, User, UserAccountType, UserId, UserProfileUpdate } from './user';
