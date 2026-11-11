@@ -23,8 +23,8 @@ export const ConversationToolbar = ({
       <h1 className="text-heading-m">Messages</h1>
       <div className="flex items-center gap-2">
         <div className="w-40">
-            <Input placeholder="Enter user UUID" autoComplete="off"
-            aria-label="Recipient UUID" className="min-h-9! text-m!"
+            <Input placeholder="Enter username" autoComplete="off"
+            aria-label="Recipient username" className="min-h-9! text-m!"
             value={recipientUsername}
             onChange={(event) => onRecipientUsernameChange(event.target.value)}
             />
