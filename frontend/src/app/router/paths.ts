@@ -9,6 +9,8 @@ export const paths = {
   chat: (conversationId: string) => `/messages/${conversationId}`,
   notifications: '/notifications',
   profile: '/profile',
+  friends: (userId?: string) =>
+    userId === undefined || userId === 'me' ? '/profile/friends' : `/user/${userId}/friends`,
   settings: '/settings',
   post: (postId: string) => `/post/${postId}`,
   user: (userId: string) => `/user/${userId}`,

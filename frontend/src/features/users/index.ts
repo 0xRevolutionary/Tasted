@@ -1,7 +1,12 @@
 export { EditProfileForm } from './components/EditProfileForm';
 export type { EditProfileFormProps } from './components/EditProfileForm';
+export { FriendsList } from './components/FriendsList';
+export type { FriendsListProps } from './components/FriendsList';
 export { UserProfile } from './components/UserProfile';
 export type { ProfilePost, ProfileUser, UserProfileProps } from './components/UserProfile';
+export { useFollowUser } from './hooks/useFollowUser';
+export { useFriends } from './hooks/useFriends';
+export type { UseFriendsResult } from './hooks/useFriends';
 export { useUpdateUserProfile } from './hooks/useUpdateUserProfile';
 export { useUserPosts } from './hooks/useUserPosts';
 export type { UseUserPostsResult } from './hooks/useUserPosts';
