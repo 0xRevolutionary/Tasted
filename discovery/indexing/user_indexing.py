@@ -15,14 +15,14 @@ def get_user_source_id(user):
 
 def _get_user_defaults(user):
     return {
-        "username": user.get("username", ""),
-        "bio": user.get("bio", ""),
-        "avatar_url": user.get("avatar_url", ""),
-        "follower_count": user.get("follower_count", 0),
-        "role": user.get("role", ""),
-        "cuisine_preferences": user.get("cuisine", []),
-        "language_preferences": user.get("language", []),
-        "price_range_preferences": user.get("price_range", []),
+        "username": user.get("username") or "",
+        "bio": user.get("bio") or "",
+        "avatar_url": user.get("avatar_url") or "",
+        "follower_count": user.get("follower_count") or 0,
+        "role": user.get("role") or "",
+        "cuisine_preferences": user.get("cuisine") or [],
+        "language_preferences": user.get("language") or [],
+        "price_range_preferences": user.get("price_range") or [],
     }
 
 

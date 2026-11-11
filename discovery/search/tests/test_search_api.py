@@ -238,3 +238,52 @@ class SearchEndpointTests(TestCase):
             "users",
             "menu_items",
         })
+
+    def test_search_endpoint_serializes_nullable_fields(self):
+        user = index_user(
+            {
+                "id": uuid.uuid4(),
+                "username": "sara_atlas",
+                "bio": "Food lover exploring ramen restaurants.",
+                "cuisine": ["moroccan"],
+                "language": ["en"],
+            }
+        )[0]
+        menu_item = index_menu_item(
+            {
+                "id": uuid.uuid4(),
+                "restaurant_id": None,
+                "name": "Spicy Ramen",
+                "description": None,
+                "category": None,
+                "photo_url": None,
+                "price": None,
+                "available": None,
+            }
+        )[0]
+        index_post(
+            {
+                "id": uuid.uuid4(),
+                "user_id": user.source_id,
+                "restaurant_id": uuid.uuid4(),
+                "menu_item_id": menu_item.source_id,
+                "caption": "An unrated bowl of ramen.",
+                "photo_url": "https://example.com/ramen.jpg",
+                "rating": None,
+                "created_at": timezone.now(),
+            }
+        )
+
+        response = self.client.get(
+            "/api/search/",
+            {"q": "ramen", "type": "posts,menu_items"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()["results"]
+        post_item = payload["posts"]["items"][0]
+        menu_item_data = payload["menu_items"]["items"][0]
+
+        self.assertIsNone(post_item["rating"])
+        self.assertIsNone(menu_item_data["restaurant_id"])
+        self.assertIsNone(menu_item_data["price"])

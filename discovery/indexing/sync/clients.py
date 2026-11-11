@@ -40,13 +40,26 @@ def _get_next_url(payload):
     return None
 
 
-def _request_json(url):
+def _request_json(url, empty_error=None):
     try:
         response = requests.get(
             url,
             headers=_get_headers(),
             timeout=settings.SYNC_REQUEST_TIMEOUT_SECONDS,
         )
+
+        # The users endpoint reports an empty table as a 400 with an explicit
+        # payload instead of returning an empty list. Treat that specific
+        # response as an empty snapshot so a fresh install can still sync.
+        if empty_error and response.status_code == 400:
+            try:
+                payload = response.json()
+            except ValueError:
+                payload = None
+
+            if isinstance(payload, dict) and payload.get("err") == empty_error:
+                return []
+
         response.raise_for_status()
         return response.json()
     except requests.RequestException as error:
@@ -55,7 +68,7 @@ def _request_json(url):
         raise SourceFetchError("Source response is not valid JSON.") from error
 
 
-def _fetch_list(url):
+def _fetch_list(url, empty_error=None):
     """
     Fetch every record from a source list endpoint.
 
@@ -63,7 +76,7 @@ def _fetch_list(url):
     snapshot is never truncated to the first page.
     """
 
-    payload = _request_json(url)
+    payload = _request_json(url, empty_error=empty_error)
     records = list(_extract_items(payload))
     next_url = _get_next_url(payload)
     visited_urls = {url}
@@ -77,7 +90,7 @@ def _fetch_list(url):
             )
 
         visited_urls.add(next_url)
-        payload = _request_json(next_url)
+        payload = _request_json(next_url, empty_error=empty_error)
         records.extend(_extract_items(payload))
         next_url = _get_next_url(payload)
 
@@ -85,7 +98,7 @@ def _fetch_list(url):
 
 
 def fetch_users():
-    return _fetch_list(settings.USERS_SYNC_URL)
+    return _fetch_list(settings.USERS_SYNC_URL, empty_error="no users found")
 
 
 def fetch_menu_items():
