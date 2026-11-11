@@ -74,6 +74,9 @@ WSGI_APPLICATION = 'resto_manager.wsgi.application'
 SIMPLE_JWT = {
     "SIGNING_KEY": os.environ["JWT_SECRET_KEY"],
 }
+
+INTERNAL_API_KEY = os.environ.get('INTERNAL_API_KEY')
+
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
@@ -87,7 +90,6 @@ DATABASES = {
         'PORT': os.environ.get('DB_PORT', '5432'),
     }
 }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
