@@ -76,7 +76,7 @@ class UpdateUser(APIView):
             if User.objects.filter(username=username).exists():
                 return Response({'err':'username already exists'}, status=409)
             user.username = username
-        if email:
+        if email and email != user.email:
             email = email.lower()
             if User.objects.filter(email=email).exists():
                 return Response({'err':"email already exists"}, status=409)

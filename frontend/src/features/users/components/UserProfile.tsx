@@ -36,6 +36,22 @@ export interface ProfilePost {
   readonly author_id?: UserId;
 }
 
+const MAX_AVATAR_SIZE_BYTES = 2 * 1024 * 1024;
+const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+const AVATAR_ACCEPT = ALLOWED_AVATAR_TYPES.join(',');
+
+const validateAvatarFile = (file: File): string | null => {
+  if (!ALLOWED_AVATAR_TYPES.includes(file.type as (typeof ALLOWED_AVATAR_TYPES)[number])) {
+    return 'Please choose a JPEG, PNG, or WebP image.';
+  }
+
+  if (file.size > MAX_AVATAR_SIZE_BYTES) {
+    return 'Avatar size must be 2 MB or smaller.';
+  }
+
+  return null;
+};
+
 export interface UserProfileProps {
   readonly user: ProfileUser;
   readonly posts: readonly ProfilePost[];
@@ -147,12 +163,14 @@ export const UserProfile = ({
 }: UserProfileProps) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
   const [previewAvatarUrl, setPreviewAvatarUrl] = useState<string | null>(null);
 
   const propAvatarUrl = user.avatarUrl || user.avatar_url || '';
 
   useEffect(() => {
     setAvatarFailed(false);
+    setAvatarError(null);
     setPreviewAvatarUrl(null);
   }, [propAvatarUrl]);
 
@@ -165,6 +183,15 @@ export const UserProfile = ({
     if (!file) {
       return;
     }
+
+    const validationError = validateAvatarFile(file);
+    if (validationError !== null) {
+      setAvatarError(validationError);
+      event.target.value = '';
+      return;
+    }
+
+    setAvatarError(null);
 
     const reader = new FileReader();
     reader.onload = () => {
@@ -229,7 +256,7 @@ export const UserProfile = ({
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*"
+          accept={AVATAR_ACCEPT}
           onChange={handleFileChange}
           className="hidden"
           aria-label="Upload profile picture"
@@ -310,6 +337,12 @@ export const UserProfile = ({
               {resolvedFollowerCount === 1 ? 'follower' : 'followers'}
             </span>
           </div>
+
+          {avatarError !== null ? (
+            <p className="text-m text-content-negative" role="alert">
+              {avatarError}
+            </p>
+          ) : null}
         </div>
       </header>
 

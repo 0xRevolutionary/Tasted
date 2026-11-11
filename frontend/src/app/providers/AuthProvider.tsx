@@ -83,6 +83,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       } catch {
         if (active) {
           authTokenStore.clear();
+          writeStoredAvatar(null);
+          setCustomAvatarUrl(null);
           setUser(null);
           setStatus('unauthenticated');
         }
@@ -97,6 +99,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     setUnauthorizedHandler(() => {
       authTokenStore.clear();
+      writeStoredAvatar(null);
+      setCustomAvatarUrl(null);
       setUser(null);
       setStatus('unauthenticated');
     });
@@ -108,12 +112,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signOut = useCallback(() => {
     authTokenStore.clear();
+    writeStoredAvatar(null);
+    setCustomAvatarUrl(null);
     setUser(null);
     setStatus('unauthenticated');
   }, []);
 
   const signIn = useCallback((access: string, refresh: string) => {
     authTokenStore.set(access, refresh);
+    writeStoredAvatar(null);
+    setCustomAvatarUrl(null);
     setUser(null);
     setStatus('loading');
   }, []);
