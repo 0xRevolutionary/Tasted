@@ -59,15 +59,13 @@ services:
     depends_on:
       db:
         condition: service_healthy
-  discovery_service:
+  discovery-service:
     build: ./discovery
     environment:
       DISCOVERY_MANAGEMENT_PASSWORD: ${DISCOVERY_MANAGEMENT_PASSWORD}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
-    ports:
-      - "11000:11000"
     depends_on:
       db:
         condition: service_healthy
