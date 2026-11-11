@@ -1,0 +1,4 @@
+.venv
+__pycach__/
+*.py[cod]
+db.sqlite3
