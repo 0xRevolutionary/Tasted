@@ -14,6 +14,14 @@ from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from datetime import timedelta
 
+def friend_ids_for(user_id):
+    """IDs of users with whom `user_id` has a mutual follow relationship."""
+    following_ids = Follow.objects.filter(follower_id=user_id).values('following_id')
+    return Follow.objects.filter(
+        following_id=user_id,
+        follower_id__in=following_ids,
+    ).values('follower_id')
+
 # Create your views here.
 
 class RegisterUser(APIView):
@@ -115,11 +123,32 @@ class GetUserById(APIView):
         user = User.objects.filter(id = user_id).first()
         if not user:
             return Response({'err':"user does not exist"}, status=400)
+        # Friends are mutual follows: users this user follows who follow back.
+        friend_count = friend_ids_for(user.id).distinct().count()
+        is_following = Follow.objects.filter(
+            follower_id=request.user.id,
+            following_id=user.id,
+        ).exists()
         return Response({'username':user.username, 'role':user.role,
                          'email':user.email, 'bio':user.bio, 'avatar_url':user.avatar_url,
-                         'follower_count':user.follower_count, 'price_range':user.price_range,
+                         'follower_count':user.follower_count, 'friend_count':friend_count,
+                         'is_following':is_following,
+                         'price_range':user.price_range,
                          'language':user.language, 'cuisine':user.cuisine,
                          })
+
+class GetFriends(APIView):
+    def get(self, request):
+        user_id = request.query_params.get('user_id')
+        if not user_id:
+            return Response({'err':"missing one or more required fields"}, status=400)
+        user = User.objects.filter(id=user_id).first()
+        if not user:
+            return Response({'err':"user does not exist"}, status=400)
+        friends = User.objects.filter(id__in=friend_ids_for(user.id)).values(
+            'id', 'username', 'role', 'bio', 'avatar_url',
+        ).distinct().order_by('username')
+        return Response(list(friends))
 
 class GetIdByUsername(APIView):
     def get(self, request):

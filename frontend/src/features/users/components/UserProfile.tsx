@@ -19,6 +19,10 @@ export interface ProfileUser {
   readonly avatar_url?: string;
   readonly followerCount?: number;
   readonly follower_count?: number;
+  readonly friendCount?: number;
+  readonly friend_count?: number;
+  readonly isFollowing?: boolean;
+  readonly is_following?: boolean;
 }
 
 /**
@@ -57,6 +61,7 @@ export interface UserProfileProps {
   readonly posts: readonly ProfilePost[];
   readonly isLoading?: boolean;
   readonly editableAvatar?: boolean;
+  readonly friendsHref?: string;
   readonly onAvatarChange?: (file: File, previewUrl: string) => void;
   readonly onPostClick?: (post: ProfilePost) => void;
   readonly className?: ClassValue;
@@ -149,7 +154,7 @@ const PostGridTile = ({ post, onPostClick }: PostGridTileProps) => {
  * Reusable Instagram-style UserProfile component.
  *
  * Layout:
- * 1. Header section: User avatar (with Edit Avatar upload picker), username, email, and follower count.
+ * 1. Header section: User avatar (with Edit Avatar upload picker), username, email, and follower/friend counts.
  * 2. Content section: Responsive 3-column grid rendering the user's posts.
  */
 export const UserProfile = ({
@@ -157,6 +162,7 @@ export const UserProfile = ({
   posts,
   isLoading = false,
   editableAvatar = true,
+  friendsHref,
   onAvatarChange,
   onPostClick,
   className,
@@ -248,6 +254,10 @@ export const UserProfile = ({
   const displayBio = typeof user.bio === 'string' ? user.bio.trim() : '';
 
   const resolvedFollowerCount = user.followerCount ?? user.follower_count ?? 0;
+  const resolvedFriendCount = user.friendCount ?? user.friend_count ?? 0;
+  const friendCountLabel = `${resolvedFriendCount.toLocaleString()} ${
+    resolvedFriendCount === 1 ? 'friend' : 'friends'
+  }`;
 
   return (
     <div className={cn('mx-auto flex w-full max-w-[56rem] flex-col', className)}>
@@ -263,7 +273,7 @@ export const UserProfile = ({
         />
       ) : null}
 
-      {/* 1. Header section: User avatar, username, email, and follower count */}
+      {/* 1. Header section: User avatar, username, email, and follower/friend counts */}
       <header
         aria-label="Profile header"
         className="flex w-full items-center gap-4 px-2 pb-6 pt-2 sm:gap-8 tablet:gap-10 tablet:px-6 tablet:pb-8"
@@ -306,7 +316,7 @@ export const UserProfile = ({
           </button>
         </div>
 
-        {/* User info: username, email, follower count, and Edit Avatar button */}
+        {/* User info: username, email, follower/friend counts, and Edit Avatar button */}
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <h1 className="break-words text-heading-s font-semibold text-[#262626] tablet:text-heading-m">
@@ -331,11 +341,32 @@ export const UserProfile = ({
             <p className="whitespace-pre-line break-words text-m text-[#262626]">{displayBio}</p>
           ) : null}
 
-          <div className="mt-1 flex items-baseline gap-1.5 text-m text-[#262626]">
-            <span className="font-semibold">{resolvedFollowerCount.toLocaleString()}</span>
-            <span className="text-[#666666]">
-              {resolvedFollowerCount === 1 ? 'follower' : 'followers'}
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-m text-[#262626]">
+            <span className="flex items-baseline gap-1.5">
+              <span className="font-semibold">{resolvedFollowerCount.toLocaleString()}</span>
+              <span className="text-[#666666]">
+                {resolvedFollowerCount === 1 ? 'follower' : 'followers'}
+              </span>
             </span>
+            {friendsHref !== undefined ? (
+              <Link
+                to={friendsHref}
+                aria-label={`View ${friendCountLabel}`}
+                className="flex items-baseline gap-1.5 rounded-xs hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
+              >
+                <span className="font-semibold">{resolvedFriendCount.toLocaleString()}</span>
+                <span className="text-[#666666]">
+                  {resolvedFriendCount === 1 ? 'friend' : 'friends'}
+                </span>
+              </Link>
+            ) : (
+              <span className="flex items-baseline gap-1.5">
+                <span className="font-semibold">{resolvedFriendCount.toLocaleString()}</span>
+                <span className="text-[#666666]">
+                  {resolvedFriendCount === 1 ? 'friend' : 'friends'}
+                </span>
+              </span>
+            )}
           </div>
 
           {avatarError !== null ? (
