@@ -13,6 +13,7 @@ urlpatterns = [
         path('add-menu', createMenuItem.as_view(), name='adding-menu'),
         path('update-menu/', updateMenuItem.as_view(), name='update-menu'),
         path('menu/items/', getMenuOfresto.as_view(), name='getMainMenu'),
+        path('internal/menu-items', getAllMenuItems.as_view(), name='all-menu-items'),
         path('menu/itemId/', getItemBYid.as_view(), name='getMenuById'),
         path('delete/Item/', deleteMenuItem.as_view(), name='deleteItem'),
 
