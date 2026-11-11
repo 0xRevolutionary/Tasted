@@ -21,6 +21,8 @@ export interface ProfileUser {
   readonly follower_count?: number;
   readonly friendCount?: number;
   readonly friend_count?: number;
+  readonly isFollowing?: boolean;
+  readonly is_following?: boolean;
 }
 
 /**

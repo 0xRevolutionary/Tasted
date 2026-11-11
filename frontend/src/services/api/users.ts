@@ -45,6 +45,7 @@ type BackendUser = {
   readonly avatar_url?: string;
   readonly follower_count?: number;
   readonly friend_count?: number;
+  readonly is_following?: boolean;
   readonly price_range?: readonly number[];
   readonly language?: readonly string[];
   readonly cuisine?: readonly string[];
@@ -69,6 +70,7 @@ const mapBackendUser = (u: BackendUser, requestedId: UserId): User => {
     avatarUrl: u.avatar_url ?? '',
     followerCount: typeof u.follower_count === 'number' ? u.follower_count : 0,
     friendCount: typeof u.friend_count === 'number' ? u.friend_count : 0,
+    isFollowing: u.is_following === true,
     priceRange: Array.isArray(u.price_range) ? u.price_range : [],
     language: Array.isArray(u.language) ? u.language : [],
     cuisine: Array.isArray(u.cuisine) ? u.cuisine : [],
@@ -152,6 +154,18 @@ export const usersApi = {
         params: { user_id: userId },
       }),
     ).then((friends) => friends.map(mapBackendFriend));
+  },
+
+  follow(userId: UserId) {
+    return requestBare(
+      apiClient.post<{ readonly status?: string }>('/api/user/follow', { followed_id: userId }),
+    );
+  },
+
+  unfollow(userId: UserId) {
+    return requestBare(
+      apiClient.post<{ readonly status?: string }>('/api/user/unfollow', { followed_id: userId }),
+    );
   },
 
   listUsers(query?: PageQuery) {

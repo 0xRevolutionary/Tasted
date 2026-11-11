@@ -3,7 +3,7 @@
  *
  * Mirrors the response from users/app/views.py GetUserById endpoint:
  * { username, role, email, bio, avatar_url, follower_count, friend_count,
- *   price_range, language, cuisine }
+ *   is_following, price_range, language, cuisine }
  */
 
 export type UserId = string;
@@ -20,6 +20,7 @@ export type User = {
   readonly avatarUrl: string;
   readonly followerCount: number;
   readonly friendCount: number;
+  readonly isFollowing: boolean;
   readonly priceRange: readonly number[];
   readonly language: readonly string[];
   readonly cuisine: readonly string[];

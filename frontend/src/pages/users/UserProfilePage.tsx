@@ -6,6 +6,7 @@ import { readStoredPosts } from '@/features/posts';
 import {
   EditProfileForm,
   UserProfile,
+  useFollowUser,
   useUserPosts,
   useUserProfile,
   type ProfilePost,
@@ -31,6 +32,7 @@ export const UserProfilePage = () => {
   const navigate = useNavigate();
   const { user: authUser, customAvatarUrl, updateAvatar, isAuthenticated, signOut } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
+  const followUser = useFollowUser();
 
   const isOwnProfile =
     userId === undefined ||
@@ -76,6 +78,15 @@ export const UserProfilePage = () => {
     followerCount:
       baseUser?.followerCount ?? baseUser?.follower_count ?? FALLBACK_USER.followerCount,
     friendCount: baseUser?.friendCount ?? baseUser?.friend_count ?? FALLBACK_USER.friendCount,
+    isFollowing: baseUser?.isFollowing ?? baseUser?.is_following ?? false,
+  };
+
+  const handleFollowToggle = () => {
+    const userId = resolvedUser.id;
+    if (!userId || userId === 'me' || followUser.isPending) {
+      return;
+    }
+    followUser.mutate({ userId, follow: !resolvedUser.isFollowing });
   };
 
   // Read locally created posts belonging to this user and map to ProfilePost
@@ -151,6 +162,22 @@ export const UserProfilePage = () => {
               Log in
             </ButtonLink>
           )}
+        </div>
+      ) : isAuthenticated && resolvedUser.id !== undefined && resolvedUser.id !== 'me' ? (
+        <div className="mx-auto flex w-full max-w-[56rem] items-center justify-end gap-2 px-2 pb-2 tablet:px-6">
+          {followUser.isError ? (
+            <p role="alert" className="text-m text-content-negative">
+              {followUser.error.message}
+            </p>
+          ) : null}
+          <Button
+            variant={resolvedUser.isFollowing ? 'secondary' : 'primary'}
+            size="sm"
+            loading={followUser.isPending}
+            onClick={handleFollowToggle}
+          >
+            {resolvedUser.isFollowing ? 'Unfollow' : 'Follow'}
+          </Button>
         </div>
       ) : null}
 

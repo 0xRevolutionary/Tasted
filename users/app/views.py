@@ -125,9 +125,14 @@ class GetUserById(APIView):
             return Response({'err':"user does not exist"}, status=400)
         # Friends are mutual follows: users this user follows who follow back.
         friend_count = friend_ids_for(user.id).distinct().count()
+        is_following = Follow.objects.filter(
+            follower_id=request.user.id,
+            following_id=user.id,
+        ).exists()
         return Response({'username':user.username, 'role':user.role,
                          'email':user.email, 'bio':user.bio, 'avatar_url':user.avatar_url,
                          'follower_count':user.follower_count, 'friend_count':friend_count,
+                         'is_following':is_following,
                          'price_range':user.price_range,
                          'language':user.language, 'cuisine':user.cuisine,
                          })
