@@ -1,15 +1,16 @@
-from django.contrib import admin
 from django.urls import path
 
 from rest_framework.routers import DefaultRouter
-from .views import PostViewSet, CommentViewSet, LikeViewSet
+from .views import PostViewSet, CommentViewSet, LikeViewSet, InternalPostListView
 
 router = DefaultRouter()
 router.register('posts', PostViewSet)
 router.register('comments', CommentViewSet)
 router.register('likes', LikeViewSet)
 
-urlpatterns = router.urls
+urlpatterns = [
+    path('internal/posts/', InternalPostListView.as_view(), name='internal-post-list'),
+] + router.urls
 
 
 """

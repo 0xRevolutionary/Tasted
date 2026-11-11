@@ -1,14 +1,22 @@
 from django.db import IntegrityError
-from django.shortcuts import render
 
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import ValidationError
 from rest_framework import mixins, viewsets
+from rest_framework.generics import ListAPIView
 
 from .models import Post, Like, Comment
 from .serializers import PostSerializer, LikeSerializer, CommentSerializer
-from .permissions import IsOwnerOrReadOnly
+from .permissions import IsInternalService, IsOwnerOrReadOnly
 from .pagination import PostPagination
+
+
+class InternalPostListView(ListAPIView):
+    authentication_classes = []
+    permission_classes = [IsInternalService]
+    queryset = Post.objects.all()
+    serializer_class = PostSerializer
+    pagination_class = None
 
 
 class PostViewSet(viewsets.ModelViewSet):

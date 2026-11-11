@@ -1,35 +1,72 @@
 /**
- * Token-storage boundary
- * (docs/frontend/social-food-frontend-architecture-breakdown.md:7.6).
- *
- * Isolates token reads, writes and clearing behind `authTokenStore` and
- * `getAccessToken()` so no other module touches storage directly. The current
- * transport is a bearer token kept in localStorage; swapping the storage
- * mechanism (e.g. httpOnly cookies) only requires changing this module plus
- * the request interceptor in services/api/client.ts.
- *
- * localStorage is readable by any script running on the page — see the
- * architecture doc for the XSS trade-offs versus httpOnly cookies.
+ * Cookie-backed storage for the access and refresh tokens.
+ * Replaces localStorage token storage while remaining compatible with the
+ * existing backend JSON token response and Authorization: Bearer header.
  */
 
-const ACCESS_KEY = 'tasted.access-token';
-const REFRESH_KEY = 'tasted.refresh-token';
+const ACCESS_TOKEN_COOKIE = 'tasted_access_token';
+const REFRESH_TOKEN_COOKIE = 'tasted_refresh_token';
+const ONE_DAY_SECONDS = 60 * 60 * 24;
+const SEVEN_DAYS_SECONDS = ONE_DAY_SECONDS * 7;
 
-export const authTokenStore = {
-  getAccess: (): string | null => localStorage.getItem(ACCESS_KEY),
-  getRefresh: (): string | null => localStorage.getItem(REFRESH_KEY),
-  set: (accessToken: string, refreshToken: string): void => {
-    localStorage.setItem(ACCESS_KEY, accessToken);
-    localStorage.setItem(REFRESH_KEY, refreshToken);
-  },
-  clear: (): void => {
-    localStorage.removeItem(ACCESS_KEY);
-    localStorage.removeItem(REFRESH_KEY);
-  },
+const readCookie = (name: string): string | null => {
+  if (typeof document === 'undefined') {
+    return null;
+  }
+  const prefix = `${encodeURIComponent(name)}=`;
+  const cookies = document.cookie ? document.cookie.split('; ') : [];
+  for (const entry of cookies) {
+    if (entry.startsWith(prefix)) {
+      const value = decodeURIComponent(entry.slice(prefix.length));
+      return value.length > 0 ? value : null;
+    }
+  }
+  return null;
 };
 
-/** Read side used by the Axios request interceptor. */
-export const getAccessToken = (): string | null => authTokenStore.getAccess();
+const writeCookie = (name: string, value: string, maxAgeSeconds: number): void => {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  const isSecure =
+    typeof window !== 'undefined' && window.location.protocol === 'https:';
+  const secureFlag = isSecure ? '; Secure' : '';
+  document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(
+    value,
+  )}; path=/; max-age=${maxAgeSeconds}; SameSite=Lax${secureFlag}`;
+};
 
-/** Read side for the refresh token (used by authApi.refresh). */
-export const getRefreshToken = (): string | null => authTokenStore.getRefresh();
+const deleteCookie = (name: string): void => {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  const isSecure =
+    typeof window !== 'undefined' && window.location.protocol === 'https:';
+  const secureFlag = isSecure ? '; Secure' : '';
+  document.cookie = `${encodeURIComponent(
+    name,
+  )}=; path=/; max-age=0; SameSite=Lax${secureFlag}`;
+};
+
+export const getAccessToken = (): string | null => readCookie(ACCESS_TOKEN_COOKIE);
+
+export const getRefreshToken = (): string | null => readCookie(REFRESH_TOKEN_COOKIE);
+
+export const setAuthTokens = (access: string, refresh?: string): void => {
+  writeCookie(ACCESS_TOKEN_COOKIE, access, ONE_DAY_SECONDS);
+  if (refresh !== undefined) {
+    writeCookie(REFRESH_TOKEN_COOKIE, refresh, SEVEN_DAYS_SECONDS);
+  }
+};
+
+export const clearAuthTokens = (): void => {
+  deleteCookie(ACCESS_TOKEN_COOKIE);
+  deleteCookie(REFRESH_TOKEN_COOKIE);
+};
+
+export const authTokenStore = {
+  getAccess: getAccessToken,
+  getRefresh: getRefreshToken,
+  set: setAuthTokens,
+  clear: clearAuthTokens,
+} as const;

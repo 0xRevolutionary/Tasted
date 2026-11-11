@@ -29,10 +29,10 @@ export const MessagesPage = () => {
   const namesLoading = appliedSearch !== '' && profiles.some((profile) => profile.isPending);
   const namesFailed = appliedSearch !== '' && profiles.some((profile) => profile.isError);
   const handleStartConversation = () => {
-    const recipientId = recipientUsername.trim();
+    const username = recipientUsername.trim();
 
-    if (!recipientId || createConversation.isPending) return;
-    createConversation.mutate(recipientId, {
+    if (!username || createConversation.isPending) return;
+    createConversation.mutate(username, {
       onSuccess: (conversation) => {
         setRecipientUsername('');
         navigate(paths.chat(conversation.id));
