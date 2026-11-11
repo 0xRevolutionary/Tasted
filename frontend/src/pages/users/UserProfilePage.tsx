@@ -21,6 +21,7 @@ const FALLBACK_USER: ProfileUser = {
   email: '',
   avatarUrl: '/no-profile.svg',
   followerCount: 0,
+  friendCount: 0,
 };
 
 const FALLBACK_POSTS: readonly ProfilePost[] = [];
@@ -74,6 +75,7 @@ export const UserProfilePage = () => {
       FALLBACK_USER.avatarUrl,
     followerCount:
       baseUser?.followerCount ?? baseUser?.follower_count ?? FALLBACK_USER.followerCount,
+    friendCount: baseUser?.friendCount ?? baseUser?.friend_count ?? FALLBACK_USER.friendCount,
   };
 
   // Read locally created posts belonging to this user and map to ProfilePost
@@ -163,6 +165,7 @@ export const UserProfilePage = () => {
           user={resolvedUser}
           posts={resolvedPosts}
           editableAvatar={isOwnProfile}
+          friendsHref={paths.friends(isOwnProfile ? 'me' : effectiveUserId)}
           onAvatarChange={handleAvatarChange}
           isLoading={
             (isUserPending || isPostsPending) &&

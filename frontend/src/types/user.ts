@@ -2,8 +2,8 @@
  * Users & Identity contract.
  *
  * Mirrors the response from users/app/views.py GetUserById endpoint:
- * { username, role, email, bio, avatar_url, follower_count, price_range,
- *   language, cuisine }
+ * { username, role, email, bio, avatar_url, follower_count, friend_count,
+ *   price_range, language, cuisine }
  */
 
 export type UserId = string;
@@ -19,10 +19,14 @@ export type User = {
   readonly bio: string;
   readonly avatarUrl: string;
   readonly followerCount: number;
+  readonly friendCount: number;
   readonly priceRange: readonly number[];
   readonly language: readonly string[];
   readonly cuisine: readonly string[];
 };
+
+/** Public details returned for an entry in a user's friends list. */
+export type Friend = Pick<User, 'id' | 'username' | 'role' | 'bio' | 'avatarUrl'>;
 
 /** Fields a user can change on their own profile. */
 export type UserProfileUpdate = Partial<Pick<User, 'username' | 'email' | 'bio'>>;
