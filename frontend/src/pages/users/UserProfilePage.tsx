@@ -1,7 +1,10 @@
 import { useAuth } from '@/app/providers/AuthProvider';
+import { paths } from '@/app/router/paths';
 import { ErrorMessage } from '@/components/feedback';
+import { Button, ButtonLink } from '@/components/ui';
 import { readStoredPosts } from '@/features/posts';
 import {
+  EditProfileForm,
   UserProfile,
   useUserPosts,
   useUserProfile,
@@ -9,7 +12,8 @@ import {
   type ProfileUser,
 } from '@/features/users';
 import { usersApi } from '@/services/api';
-import { useParams } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 
 const FALLBACK_USER: ProfileUser = {
   id: 'me',
@@ -23,7 +27,9 @@ const FALLBACK_POSTS: readonly ProfilePost[] = [];
 
 export const UserProfilePage = () => {
   const { userId } = useParams<{ userId: string }>();
-  const { user: authUser, customAvatarUrl, updateAvatar } = useAuth();
+  const navigate = useNavigate();
+  const { user: authUser, customAvatarUrl, updateAvatar, isAuthenticated, signOut } = useAuth();
+  const [isEditing, setIsEditing] = useState(false);
 
   const isOwnProfile =
     userId === undefined ||
@@ -49,6 +55,9 @@ export const UserProfilePage = () => {
   const baseUser: ProfileUser | null =
     fetchedUser ?? (isOwnProfile ? (authUser ?? FALLBACK_USER) : null);
 
+  const editableUser = fetchedUser ?? (isOwnProfile ? authUser : null);
+  const canEditProfile = isOwnProfile && isAuthenticated && editableUser !== null;
+
   const resolvedUser: ProfileUser = {
     id: baseUser?.id ?? FALLBACK_USER.id,
     username:
@@ -56,9 +65,8 @@ export const UserProfilePage = () => {
         ? baseUser.username
         : FALLBACK_USER.username,
     email:
-      baseUser?.email && baseUser.email.trim().length > 0
-        ? baseUser.email
-        : FALLBACK_USER.email,
+      baseUser?.email && baseUser.email.trim().length > 0 ? baseUser.email : FALLBACK_USER.email,
+    bio: baseUser?.bio ?? FALLBACK_USER.bio,
     avatarUrl:
       (isOwnProfile && customAvatarUrl ? customAvatarUrl : null) ??
       baseUser?.avatarUrl ??
@@ -99,6 +107,11 @@ export const UserProfilePage = () => {
     }
   };
 
+  const handleSignOut = () => {
+    signOut();
+    navigate(paths.login, { replace: true });
+  };
+
   if (isUserPending && baseUser === null) {
     return <UserProfile user={FALLBACK_USER} posts={[]} isLoading />;
   }
@@ -117,17 +130,48 @@ export const UserProfilePage = () => {
   }
 
   return (
-    <UserProfile
-      user={resolvedUser}
-      posts={resolvedPosts}
-      editableAvatar={isOwnProfile}
-      onAvatarChange={handleAvatarChange}
-      isLoading={
-        (isUserPending || isPostsPending) &&
-        fetchedUser === undefined &&
-        authUser === null &&
-        !isOwnProfile
-      }
-    />
+    <>
+      {isOwnProfile ? (
+        <div className="mx-auto flex w-full max-w-[56rem] justify-end gap-2 px-2 pb-2 tablet:px-6">
+          {isAuthenticated ? (
+            <>
+              {canEditProfile && !isEditing ? (
+                <Button variant="secondary" size="sm" onClick={() => setIsEditing(true)}>
+                  Edit profile
+                </Button>
+              ) : null}
+              <Button variant="secondary" size="sm" onClick={handleSignOut}>
+                Log out
+              </Button>
+            </>
+          ) : (
+            <ButtonLink to={paths.login} variant="secondary" size="sm">
+              Log in
+            </ButtonLink>
+          )}
+        </div>
+      ) : null}
+
+      {isEditing && canEditProfile && editableUser !== null ? (
+        <EditProfileForm
+          user={editableUser}
+          onCancel={() => setIsEditing(false)}
+          onSaved={() => setIsEditing(false)}
+        />
+      ) : (
+        <UserProfile
+          user={resolvedUser}
+          posts={resolvedPosts}
+          editableAvatar={isOwnProfile}
+          onAvatarChange={handleAvatarChange}
+          isLoading={
+            (isUserPending || isPostsPending) &&
+            fetchedUser === undefined &&
+            authUser === null &&
+            !isOwnProfile
+          }
+        />
+      )}
+    </>
   );
 };

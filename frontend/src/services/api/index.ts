@@ -17,3 +17,4 @@ export { postsApi } from './posts';
 export type { PostsQuery } from './posts';
 export { restaurantsApi } from './restaurants';
 export { usersApi } from './users';
+export type { ChangePasswordRequest } from './users';

@@ -6,6 +6,7 @@ export const paths = {
   search: '/search',
   create: '/create',
   messages: '/messages',
+  chat: (conversationId: string) => `/messages/${conversationId}`,
   notifications: '/notifications',
   profile: '/profile',
   settings: '/settings',

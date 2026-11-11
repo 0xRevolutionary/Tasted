@@ -23,3 +23,6 @@ export type User = {
   readonly language: readonly string[];
   readonly cuisine: readonly string[];
 };
+
+/** Fields a user can change on their own profile. */
+export type UserProfileUpdate = Partial<Pick<User, 'username' | 'email' | 'bio'>>;

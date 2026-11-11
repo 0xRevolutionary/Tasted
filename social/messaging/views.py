@@ -2,7 +2,7 @@ from rest_framework import viewsets, mixins, serializers
 from rest_framework.permissions import IsAuthenticated
 from .models import Conversation, Message
 from .serializers import ConversationSerializer, MessageSerializer
-from django.db.models import Q
+from django.db.models import OuterRef, Q, Subquery
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from django.db import transaction
@@ -19,7 +19,11 @@ class ConversationViewSet(
 
     def get_queryset(self):
         caller_id = self.request.user.id
-        queryset = Conversation.objects.filter(Q(user1_id=caller_id) | Q(user2_id=caller_id))
+        latest_message = Message.objects.filter(conversation_id=OuterRef('pk')).order_by('-sent_at', '-id')
+        queryset = Conversation.objects.filter(Q(user1_id=caller_id) | Q(user2_id=caller_id)).annotate(
+            latest_message_text=Subquery(latest_message.values('text')[:1]),
+            latest_message_sent_at=Subquery(latest_message.values('sent_at')[:1]),
+        )
         return queryset
 
 class MessageViewSet(
