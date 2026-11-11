@@ -31,6 +31,9 @@ services:
       - user-management
       - resto-management
       - social-service
+      - discovery-service
+      - upload
+      - frontend
 
   upload:
     build: ./upload
