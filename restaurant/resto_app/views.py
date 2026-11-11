@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404
 from .authentication import TokenAuthentication
 from rest_framework.permissions import AllowAny
 from rest_framework.permissions import IsAuthenticated
+from .permissions import IsInternalService
 
 from .serializer import *
 
@@ -153,6 +154,15 @@ class getMenuOfresto(APIView):
         if not items:
             return Response({'error':'no items found for this resto'}, status=400)
 
+        serializer = serialize_items(items, many=True)
+        return Response(serializer.data, status=200)
+
+class getAllMenuItems(APIView):
+    authentication_classes = []
+    permission_classes = [IsInternalService]
+
+    def get(self, request):
+        items = MenuItems.objects.all().order_by('name')
         serializer = serialize_items(items, many=True)
         return Response(serializer.data, status=200)
 
