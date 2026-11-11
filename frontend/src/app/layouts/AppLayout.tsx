@@ -8,20 +8,22 @@ import { Outlet } from 'react-router-dom';
  * (docs/engineering/architecture/frontend.md:10).
  */
 export const AppLayout = () => (
-  <div className="flex min-h-dvh flex-col bg-bg-primary">
+  <div className="flex h-dvh w-full flex-col justify-between overflow-hidden bg-[#fafafa]">
     <AppHeader />
 
-    <div className="mx-auto flex w-full max-w-6xl flex-1 gap-6 px-4">
-      <aside className="hidden w-52 shrink-0 tablet:block">
-        <div className="sticky top-14 py-4">
-          <SidebarNav />
-        </div>
-      </aside>
+    <main className="w-full flex-1 overflow-y-auto pb-20 tablet:pb-8">
+      <div className="mx-auto flex w-full max-w-[72rem] flex-1 gap-6 px-3 sm:px-4">
+        <aside className="hidden w-52 shrink-0 tablet:block">
+          <div className="sticky top-14 py-4">
+            <SidebarNav />
+          </div>
+        </aside>
 
-      <main className="min-w-0 flex-1 py-6 pb-20 tablet:pb-8">
-        <Outlet />
-      </main>
-    </div>
+        <section className="min-w-0 w-full flex-1 py-4 tablet:py-6">
+          <Outlet />
+        </section>
+      </div>
+    </main>
 
     <BottomNavigation />
   </div>

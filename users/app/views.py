@@ -36,7 +36,7 @@ class RegisterUser(APIView):
             return Response({'err':"username already exists"}, status=409)
         if User.objects.filter(email=email).exists():
             return Response({'err':"email already exists"}, status=409)
-        if role != "food_lover" and role != "restaurant":
+        if role != "food_lover" and role != "food_business":
             return Response({'err':"invalid role"}, status=409)
         user = User.objects.create_user(username=username, email=email, password=password, follower_count=0, role=role)
         refresh = RefreshToken.for_user(user)
@@ -76,7 +76,7 @@ class UpdateUser(APIView):
             if User.objects.filter(username=username).exists():
                 return Response({'err':'username already exists'}, status=409)
             user.username = username
-        if email:
+        if email and email != user.email:
             email = email.lower()
             if User.objects.filter(email=email).exists():
                 return Response({'err':"email already exists"}, status=409)
@@ -120,6 +120,16 @@ class GetUserById(APIView):
                          'follower_count':user.follower_count, 'price_range':user.price_range,
                          'language':user.language, 'cuisine':user.cuisine,
                          })
+
+class GetIdByUsername(APIView):
+    def get(self, request):
+        username = request.query_params.get('username')
+        if not username:
+            return Response({'err':"missing one or more required fields"}, status=400)
+        user = User.objects.filter(username = username).first()
+        if not user:
+            return Response({'err':"user does not exist"}, status=400)
+        return Response({'id':user.id})
 
 class GetUsers(APIView):
     permission_classes = [IsInternalService]

@@ -1,21 +1,84 @@
-/**
- * Post endpoints, owned by the Social service.
- *
- * PLACEHOLDER: see docs/engineering/architecture/communication.md:487-503.
- * Writes are intentionally absent; the first vertical slice defines them.
- */
+import type {
+  ApiEnvelope,
+  MenuItemId,
+  PageQuery,
+  Post,
+  PostId,
+  RestaurantId,
+  UserId,
+} from '@/types';
+import { apiClient } from './client';
 
-import type { ApiEnvelope, PageQuery, Post, PostId } from '@/types';
-import { apiClient, requestData } from './client';
+export type PostsQuery = PageQuery & {
+  readonly user_id?: UserId;
+  readonly restaurant_id?: RestaurantId;
+};
+
+export type CreatePostRequest = {
+  readonly restaurant_id: RestaurantId;
+  readonly menu_item_id?: MenuItemId | null;
+  readonly rating?: number | null;
+  readonly caption: string;
+  readonly photo_url: string;
+};
+
+type DrfPaginatedList<T> = {
+  readonly count?: number;
+  readonly next?: string | null;
+  readonly previous?: string | null;
+  readonly results: readonly T[];
+};
+
+const unwrapPostsList = (
+  payload:
+    | ApiEnvelope<readonly Post[]>
+    | DrfPaginatedList<Post>
+    | readonly Post[],
+): readonly Post[] => {
+  if (Array.isArray(payload)) {
+    return payload;
+  }
+  if (typeof payload === 'object' && payload !== null) {
+    if ('results' in payload && Array.isArray(payload.results)) {
+      return payload.results;
+    }
+    if ('data' in payload && Array.isArray(payload.data)) {
+      return payload.data;
+    }
+  }
+  return [];
+};
 
 export const postsApi = {
-  getPost(postId: PostId) {
-    return requestData(apiClient.get<ApiEnvelope<Post>>(`/api/posts/${postId}`));
+  async getPost(postId: PostId): Promise<Post> {
+    const response = await apiClient.get<ApiEnvelope<Post> | Post>(
+      `/api/social/posts/${postId}/`,
+    );
+    const body = response.data;
+    if (
+      typeof body === 'object' &&
+      body !== null &&
+      'data' in body &&
+      body.data !== undefined
+    ) {
+      return body.data;
+    }
+    return body as Post;
   },
 
-  getPosts(query?: PageQuery) {
-    return requestData(
-      apiClient.get<ApiEnvelope<readonly Post[]>>('/api/posts', { params: query }),
-    );
+  async getPosts(query?: PostsQuery): Promise<readonly Post[]> {
+    const response = await apiClient.get<
+      ApiEnvelope<readonly Post[]> | DrfPaginatedList<Post> | readonly Post[]
+    >('/api/social/posts/', { params: query });
+    return unwrapPostsList(response.data);
+  },
+
+  async getUserPosts(userId: UserId, query?: PageQuery): Promise<readonly Post[]> {
+    return this.getPosts({ ...query, user_id: userId });
+  },
+
+  async createPost(payload: CreatePostRequest): Promise<Post> {
+    const response = await apiClient.post<Post>('/api/social/posts/', payload);
+    return response.data;
   },
 };
