@@ -9,7 +9,6 @@ export const userKeys = {
   me: () => ['users', 'me'] as const,
   detail: (userId: UserId) => ['users', 'detail', userId] as const,
   posts: (userId: UserId) => ['users', 'posts', userId] as const,
-  friends: (userId: UserId) => ['users', 'friends', userId] as const,
 };
 
 export type UseUserProfileResult = UseQueryResult<User, ApiError>;
@@ -19,7 +18,7 @@ export type UseUserProfileResult = UseQueryResult<User, ApiError>;
  * `userId` is omitted or `'me'`.
  */
 export const useUserProfile = (userId?: UserId): UseUserProfileResult => {
-  const { user: authUser } = useAuth();
+  const { user: authUser, isAuthenticated } = useAuth();
   const isSelf = userId === undefined || userId === 'me' || userId === authUser?.id;
   const targetId = isSelf ? (authUser?.id ?? 'me') : userId;
   const hasToken = getAccessToken() !== null;
@@ -27,7 +26,6 @@ export const useUserProfile = (userId?: UserId): UseUserProfileResult => {
   return useQuery<User, ApiError>({
     queryKey: isSelf ? userKeys.me() : userKeys.detail(targetId),
     queryFn: () => (isSelf ? usersApi.getMe() : usersApi.getUser(targetId)),
-    initialData: isSelf && authUser !== null ? authUser : undefined,
-    enabled: isSelf ? hasToken : Boolean(targetId && targetId !== 'me'),
+    enabled: isAuthenticated && (isSelf ? hasToken : Boolean(targetId && targetId !== 'me')),
   });
 };
