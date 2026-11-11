@@ -19,19 +19,29 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       host: true,
-      allowedHosts: ['frontend', 'localhost'],
+      allowedHosts: ['frontend', 'nginx', 'localhost'],
       port: DEV_SERVER_PORT,
       proxy: {
-        '/api': {
-          target: 'https://localhost:8443',
+        '/api/user': {
+          target: 'http://user-management:8000',
           changeOrigin: true,
-          secure: false,
         },
-        '/ws/chat/': {
-          target: 'wss://localhost:8443',
+        '/api/restaurant': {
+          target: 'http://resto-management:9000',
           changeOrigin: true,
-          secure: false,
+        },
+        '/api/social': {
+          target: 'http://social-service:10000',
+          changeOrigin: true,
           ws: true,
+        },
+        '/upload': {
+          target: 'http://upload:8888',
+          changeOrigin: true,
+        },
+        '/media': {
+          target: 'http://upload:8888',
+          changeOrigin: true,
         },
       },
       strictPort: true,
