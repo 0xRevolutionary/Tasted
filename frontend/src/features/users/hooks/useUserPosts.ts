@@ -12,13 +12,12 @@ export type UseUserPostsResult = UseQueryResult<readonly Post[], ApiError>;
  */
 export const useUserPosts = (userId?: UserId): UseUserPostsResult => {
   const { user: authUser } = useAuth();
-  const resolvedUserId =
-    userId === undefined || userId === 'me' ? (authUser?.id ?? 'me') : userId;
+  const resolvedUserId = userId === 'me' ? authUser?.id : userId;
   const hasToken = getAccessToken() !== null;
 
   return useQuery<readonly Post[], ApiError>({
-    queryKey: userKeys.posts(resolvedUserId),
-    queryFn: () => postsApi.getUserPosts(resolvedUserId),
-    enabled: resolvedUserId !== 'me' ? Boolean(resolvedUserId) : hasToken,
+    queryKey: userKeys.posts(resolvedUserId ?? 'unknown'),
+    queryFn: () => postsApi.getUserPosts(resolvedUserId!),
+    enabled: Boolean(resolvedUserId) && hasToken,
   });
 };
