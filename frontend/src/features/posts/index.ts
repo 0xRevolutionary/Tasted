@@ -1,7 +1,4 @@
 export { PostCard } from './components/PostCard';
 export type { PostCardProps } from './components/PostCard';
-export {
-  CREATED_POSTS_STORAGE_KEY,
-  readStoredPosts,
-  saveStoredPost,
-} from './storage';
+export { useCreatePost } from './hooks/useCreatePost';
+export { postKeys, usePost } from './hooks/usePost';
