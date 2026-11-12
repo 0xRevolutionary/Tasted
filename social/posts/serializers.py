@@ -29,7 +29,7 @@ class PostSerializer(serializers.ModelSerializer):
         if request.user.role == Post.PostType.FOOD_BUSINESS:
             base_url = settings.RESTAURANT_SERVICE_URL.rstrip('/')
             ownership_request = Request(
-                url=f"{base_url}/restaurant/user/",
+                url=f"{base_url}/api/restaurant/user/",
                 headers={
                     "Authorization": request.headers.get("Authorization", ""),
                     "Accept": "application/json",
@@ -70,7 +70,7 @@ class PostSerializer(serializers.ModelSerializer):
         base_url = settings.RESTAURANT_SERVICE_URL.rstrip('/')
         query = urlencode({'item_id': str(menu_item_id)})
         menue_request = Request(
-            url=f"{base_url}/restaurant/menu/itemId/?{query}",
+            url=f"{base_url}/api/restaurant/menu/itemId/?{query}",
             headers={
                 "Authorization": request.headers.get("Authorization", ""),
                 "Accept": "application/json",
@@ -108,7 +108,7 @@ class PostSerializer(serializers.ModelSerializer):
         query = urlencode({'id': str(value)})
 
         restaurant_request = Request(
-            url=f"{base_url}/restaurant/id/?{query}",
+            url=f"{base_url}/api/restaurant/id/?{query}",
             headers={
                 "Authorization": request.headers.get("Authorization", ""),
                 "Accept": "application/json",
