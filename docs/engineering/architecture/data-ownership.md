@@ -636,7 +636,7 @@ Examples:
 * search indexes
 * recommendation data
 * ranking
-* discovery feeds
+* feed read models
 * notifications
 * analytics-style projections
 

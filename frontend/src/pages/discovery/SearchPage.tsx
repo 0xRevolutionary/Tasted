@@ -1,9 +1,80 @@
-import { RoutePlaceholder } from '@/pages/RoutePlaceholder';
+import { EmptyState, ErrorMessage } from '@/components/feedback';
+import {
+  SearchBar,
+  SearchResults,
+  SearchResultsSkeleton,
+  useSearch,
+  useSearchQuery,
+} from '@/features/search';
+import type { SearchResponse } from '@/types';
+import { Search as SearchIcon } from 'lucide-react';
 
-/** Search is owned by the Discovery service, so its page lives here. */
-export const SearchPage = () => (
-  <RoutePlaceholder
-    title="Search"
-    description="Search across restaurants, menu items, users and posts. Filters and sorting are not designed yet."
-  />
-);
+const hasResults = (data: SearchResponse): boolean =>
+  (data.results.users?.items.length ?? 0) > 0 ||
+  (data.results.posts?.items.length ?? 0) > 0 ||
+  (data.results.menu_items?.items.length ?? 0) > 0;
+
+/**
+ * Discovery-owned search screen.
+ *
+ * Flow: SearchBar -> useSearchQuery (URL + debounce) -> useSearch -> searchApi
+ * -> GET /api/search/ -> grouped result cards.
+ */
+export const SearchPage = () => {
+  const { input, query, setInput } = useSearchQuery();
+  const { data, error, isPending, isError, refetch } = useSearch(query);
+
+  const hasQuery = query.trim().length > 0;
+  const isEmpty = data !== undefined && !hasResults(data);
+
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-heading-m text-content-primary">Search</h1>
+        <p className="text-l text-content-tertiary">
+          Find people, posts, and dishes across Tasted.
+        </p>
+      </header>
+
+      <SearchBar value={input} onChange={setInput} />
+
+      {!hasQuery ? (
+        <EmptyState
+          icon={SearchIcon}
+          title="Start searching"
+          description="Search for a username, a dish, a restaurant, or something you remember from a post."
+        />
+      ) : null}
+
+      {hasQuery && isPending ? <SearchResultsSkeleton /> : null}
+
+      {hasQuery && isError && error !== null ? (
+        <ErrorMessage
+          message={
+            <>
+              {error.message}
+              {error.isNetworkError
+                ? ' Check the Discovery service and the Vite /api/search proxy.'
+                : null}
+            </>
+          }
+          onRetry={() => {
+            void refetch();
+          }}
+        />
+      ) : null}
+
+      {hasQuery && data !== undefined && !isPending && !isError && isEmpty ? (
+        <EmptyState
+          icon={SearchIcon}
+          title={`No results for “${query}”`}
+          description="Try a different name, dish, or keyword."
+        />
+      ) : null}
+
+      {hasQuery && data !== undefined && !isPending && !isError && !isEmpty ? (
+        <SearchResults data={data} />
+      ) : null}
+    </div>
+  );
+};
