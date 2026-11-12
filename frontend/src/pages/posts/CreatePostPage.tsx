@@ -3,12 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, ImagePlus, Star, X, XCircle } from 'lucide-react';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { paths } from '@/app/router/paths';
-import { saveStoredPost, type PostCardProps } from '@/features/posts';
+import { useCreatePost } from '@/features/posts';
 import {
   restaurantsApi,
+  toPublicMediaUrl,
+  uploadsApi,
   type BackendMenuItem,
   type BackendRestaurant,
-} from '@/services/api/restaurants';
+  type CreatePostRequest,
+} from '@/services/api';
 
 const formatMenuPrice = (price: string | number | null | undefined): string => {
   if (price === null || price === undefined || price === '') return '';
@@ -18,12 +21,15 @@ const formatMenuPrice = (price: string | number | null | undefined): string => {
 
 export const CreatePostPage = () => {
   const navigate = useNavigate();
-  const { user, customAvatarUrl } = useAuth();
+  const { user } = useAuth();
 
   const isRestaurantUser = user?.role === 'food_business';
+  const createPost = useCreatePost(user?.id);
 
   const [photoUrl, setPhotoUrl] = useState('');
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [caption, setCaption] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Restaurant validation & menu state
   const [restaurants, setRestaurants] = useState<BackendRestaurant[]>([]);
@@ -145,6 +151,7 @@ export const CreatePostPage = () => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    setPhotoFile(file);
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
@@ -158,23 +165,26 @@ export const CreatePostPage = () => {
   const isRatingValid = isRestaurantUser || (rating >= 1 && rating <= 5);
 
   const canSubmit = Boolean(
-    photoUrl.trim() &&
+    photoFile &&
+      photoUrl.trim() &&
+      caption.trim() &&
       matchedRestaurant &&
       !isLoadingRestaurants &&
       !isLoadingMenu &&
       availableMenuItems.length > 0 &&
       selectedMenuItem &&
-      isRatingValid,
+      isRatingValid &&
+      !isSubmitting,
   );
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    if (isLoadingRestaurants || isLoadingMenu) {
+    if (isSubmitting || isLoadingRestaurants || isLoadingMenu) {
       return;
     }
 
-    if (!photoUrl.trim()) {
+    if (!photoFile) {
       setError('Please select a photo for your post.');
       return;
     }
@@ -199,29 +209,39 @@ export const CreatePostPage = () => {
       return;
     }
 
-    const locationLabel = `${matchedRestaurant.name} • ${selectedMenuItem.name}`;
+    if (!caption.trim()) {
+      setError('Please write a caption for your post.');
+      return;
+    }
 
-    const newPost: PostCardProps = {
-      id: `post-${Date.now()}`,
-      authorId: user?.id,
-      authorName:
-        user?.username ||
-        matchedRestaurant.name ||
-        (isRestaurantUser ? 'Restaurant' : 'User'),
-      authorAvatarUrl: customAvatarUrl ?? user?.avatarUrl,
-      location: locationLabel,
-      authorRole: isRestaurantUser ? 'food_business' : 'food_lover',
-      restaurantId: matchedRestaurant.id,
-      menuItemId: selectedMenuItem.id,
-      photoUrl: photoUrl.trim(),
-      caption: caption.trim() || undefined,
-      likesCount: 0,
-      commentsCount: 0,
-      rating: isRestaurantUser ? 0 : rating,
-    };
+    const file = photoFile;
+    const restaurant = matchedRestaurant;
+    const menuItem = selectedMenuItem;
 
-    saveStoredPost(newPost);
-    navigate(paths.discover);
+    setIsSubmitting(true);
+    setError(null);
+
+    try {
+      const upload = await uploadsApi.uploadPostImage(file);
+      const payload: CreatePostRequest = {
+        restaurant_id: restaurant.id,
+        menu_item_id: menuItem.id,
+        caption: caption.trim(),
+        photo_url: toPublicMediaUrl(upload.image_url),
+        ...(isRestaurantUser ? {} : { rating }),
+      };
+
+      await createPost.mutateAsync(payload);
+      navigate(paths.profile);
+    } catch (submitError) {
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : 'Could not create the post. Please try again.',
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const activeStarDisplay = hoveredStar ?? rating;
@@ -254,7 +274,10 @@ export const CreatePostPage = () => {
               />
               <button
                 type="button"
-                onClick={() => setPhotoUrl('')}
+                onClick={() => {
+                  setPhotoUrl('');
+                  setPhotoFile(null);
+                }}
                 aria-label="Remove photo"
                 className="absolute top-3 right-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
               >
@@ -312,12 +335,16 @@ export const CreatePostPage = () => {
                 matchedRestaurant ? (
                   <p className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600">
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    <span>Restaurant available: {matchedRestaurant.name}</span>
+                    <span>Matched restaurant: {matchedRestaurant.name}</span>
+                  </p>
+                ) : matchingSuggestions.length > 0 ? (
+                  <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8e8e8e]">
+                    <span>Multiple restaurants match. Choose one of the suggestions above.</span>
                   </p>
                 ) : (
                   <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#ed4956]">
                     <XCircle className="h-4 w-4 shrink-0" />
-                    <span>Restaurant not available</span>
+                    <span>No matching restaurant found.</span>
                   </p>
                 )
               ) : null}
@@ -417,7 +444,7 @@ export const CreatePostPage = () => {
           {/* 5. Caption */}
           <div className="flex flex-col gap-1">
             <label htmlFor="post-caption" className="text-xs font-semibold text-[#8e8e8e]">
-              Caption
+              Caption *
             </label>
             <textarea
               id="post-caption"
@@ -440,7 +467,7 @@ export const CreatePostPage = () => {
             disabled={!canSubmit}
             className="w-full cursor-pointer rounded-xl bg-[#8bbbc9] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#78aab8] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Post
+            {isSubmitting ? 'Publishing...' : 'Post'}
           </button>
         </form>
       </div>
