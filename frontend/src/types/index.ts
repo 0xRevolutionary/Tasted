@@ -5,4 +5,14 @@ export type { ConversationId, Message, MessageId } from './message';
 export type { Notification, NotificationId } from './notification';
 export type { Post, PostId } from './post';
 export type { Restaurant, RestaurantId } from './restaurant';
+export type {
+  SearchEntityType,
+  SearchMenuItem,
+  SearchPagination,
+  SearchPost,
+  SearchResponse,
+  SearchResultSection,
+  SearchType,
+  SearchUser,
+} from './search';
 export type { Friend, User, UserAccountType, UserId, UserProfileUpdate } from './user';
