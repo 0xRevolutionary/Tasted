@@ -16,6 +16,7 @@ export { ordersApi } from './orders';
 export { postsApi } from './posts';
 export type { CreatePostRequest, PostsQuery } from './posts';
 export { restaurantsApi } from './restaurants';
+export type { BackendMenuItem, BackendRestaurant } from './restaurants';
 export { uploadsApi, toPublicMediaUrl } from './uploads';
 export type { UploadedPostImage } from './uploads';
 export { usersApi } from './users';

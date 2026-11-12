@@ -24,7 +24,7 @@ export const CreatePostPage = () => {
   const { user } = useAuth();
 
   const isRestaurantUser = user?.role === 'food_business';
-  const createPost = useCreatePost();
+  const createPost = useCreatePost(user?.id);
 
   const [photoUrl, setPhotoUrl] = useState('');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
