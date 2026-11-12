@@ -8,8 +8,6 @@
 
 export { ApiError, apiClient, requestData, setUnauthorizedHandler } from './client';
 export { authApi } from './auth';
-export { discoveryApi } from './discovery';
-export type { DiscoveryFeedQuery } from './discovery';
 export { messagingApi } from './messaging';
 export { notificationsApi } from './notifications';
 export { ordersApi } from './orders';
@@ -17,6 +15,8 @@ export { postsApi } from './posts';
 export type { CreatePostRequest, PostsQuery } from './posts';
 export { restaurantsApi } from './restaurants';
 export type { BackendMenuItem, BackendRestaurant } from './restaurants';
+export { searchApi } from './search';
+export type { SearchParams } from './search';
 export { uploadsApi, toPublicMediaUrl } from './uploads';
 export type { UploadedPostImage } from './uploads';
 export { usersApi } from './users';
