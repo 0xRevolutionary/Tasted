@@ -151,9 +151,6 @@ Example:
 /api/search/*
       └──► Discovery
 
-/api/discovery/*
-      └──► Discovery
-
 /api/notifications/*
       └──► Notifications
 
@@ -189,7 +186,6 @@ Examples:
 /api/conversations/{conversation_id}
 
 /api/search
-/api/discovery/feed
 
 /api/notifications
 
@@ -235,7 +231,6 @@ Each public API route must have one owning service.
 | `/api/conversations/*`            | Social           |
 | `/api/messages/*`                 | Social           |
 | `/api/search/*`                   | Discovery        |
-| `/api/discovery/*`                | Discovery        |
 | `/api/notifications/*`            | Notifications    |
 | `/api/notification-preferences/*` | Notifications    |
 | `/api/admin/*`                    | Administration   |
@@ -334,11 +329,7 @@ server {
     }
 
     location /api/search/ {
-        proxy_pass http://discovery-service:8000;
-    }
-
-    location /api/discovery/ {
-        proxy_pass http://discovery-service:8000;
+        proxy_pass http://discovery-service:11000;
     }
 
     location /api/notifications/ {
@@ -888,7 +879,6 @@ The current external routing contract is:
 /api/messages/*          → Social
 
 /api/search/*            → Discovery
-/api/discovery/*         → Discovery
 
 /api/notifications/*     → Notifications
 /api/notification-preferences/*

@@ -568,18 +568,6 @@ It does not become the authoritative owner of those entities.
 
 ---
 
-## Recommendations
-
-| Method | Endpoint                     | Purpose                                 |
-| ------ | ---------------------------- | --------------------------------------- |
-| `GET`  | `/api/discovery/feed`        | Retrieve personalized discovery content |
-| `GET`  | `/api/discovery/restaurants` | Retrieve recommended restaurants        |
-| `GET`  | `/api/discovery/menu-items`  | Retrieve recommended menu items         |
-
-Recommendation algorithms and response composition remain internal to Discovery.
-
----
-
 # Notifications API
 
 Notifications owns notification state and preferences.

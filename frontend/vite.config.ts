@@ -35,6 +35,10 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           ws: true,
         },
+        '/api/search': {
+          target: 'http://discovery-service:11000',
+          changeOrigin: true,
+        },
         '/upload': {
           target: 'http://upload:8888',
           changeOrigin: true,

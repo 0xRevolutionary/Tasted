@@ -5,7 +5,7 @@ import { HomePage } from '@/pages/HomePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
-import { DiscoveryPage } from '@/pages/discovery/DiscoveryPage';
+import { FeedPage } from '@/pages/feed/FeedPage';
 import { SearchPage } from '@/pages/discovery/SearchPage';
 import { MessagesPage } from '@/pages/messaging/MessagesPage';
 import { ChatPage } from '@/pages/messaging/ChatPage';
@@ -45,7 +45,7 @@ export const routes: RouteObject[] = [
     errorElement: <RouteErrorElement />,
     children: [
       { path: 'home', element: <HomePage /> },
-      { path: 'discover', element: <DiscoveryPage /> },
+      { path: 'discover', element: <FeedPage /> },
       { path: 'search', element: <SearchPage /> },
       { path: 'profile', element: <UserProfilePage /> },
       { path: 'profile/friends', element: <UserFriendsPage /> },
