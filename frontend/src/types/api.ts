@@ -28,6 +28,7 @@ export type ApiEnvelope<TData> = {
 export type ApiErrorDetail = {
   readonly code?: string;
   readonly message?: string;
+  readonly details?: unknown;
 };
 
 export type ApiErrorBody = {
