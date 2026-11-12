@@ -19,6 +19,21 @@ const formatMenuPrice = (price: string | number | null | undefined): string => {
   return Number.isFinite(numeric) ? ` - $${numeric.toFixed(2)}` : '';
 };
 
+const MAX_POST_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_POST_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+
+const validatePostImage = (file: File): string | null => {
+  if (!ALLOWED_POST_IMAGE_TYPES.includes(file.type as (typeof ALLOWED_POST_IMAGE_TYPES)[number])) {
+    return 'Please choose a JPEG, PNG, or WebP image.';
+  }
+
+  if (file.size > MAX_POST_IMAGE_SIZE_BYTES) {
+    return 'Image size must be 5 MB or smaller.';
+  }
+
+  return null;
+};
+
 export const CreatePostPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -151,12 +166,19 @@ export const CreatePostPage = () => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    const validationError = validatePostImage(file);
+    if (validationError !== null) {
+      setError(validationError);
+      e.target.value = '';
+      return;
+    }
+
+    setError(null);
     setPhotoFile(file);
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
         setPhotoUrl(reader.result);
-        setError(null);
       }
     };
     reader.readAsDataURL(file);
@@ -260,7 +282,7 @@ export const CreatePostPage = () => {
               <span className="text-sm font-medium">Click to upload a dish photo</span>
               <input
                 type="file"
-                accept="image/*"
+                accept={ALLOWED_POST_IMAGE_TYPES.join(',')}
                 onChange={handleImageFileChange}
                 className="hidden"
               />
