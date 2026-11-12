@@ -54,7 +54,7 @@ const isApiErrorBody = (value: unknown): value is ApiErrorBody => {
 };
 
 const readErrorDetail = (data: unknown): ApiErrorDetail | null =>
-  isApiErrorBody(data) ? data.error : null;
+  isApiErrorBody(data) ? (data.error ?? null) : null;
 
 const readLegacyErrorMessage = (data: unknown): string | null => {
   if (typeof data !== 'object' || data === null) {
