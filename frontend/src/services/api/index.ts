@@ -8,8 +8,6 @@
 
 export { ApiError, apiClient, requestData, setUnauthorizedHandler } from './client';
 export { authApi } from './auth';
-export { discoveryApi } from './discovery';
-export type { DiscoveryFeedQuery } from './discovery';
 export { messagingApi } from './messaging';
 export { notificationsApi } from './notifications';
 export { ordersApi } from './orders';
