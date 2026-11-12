@@ -130,6 +130,22 @@ class PostSearchTests(TestCase):
             [2, 3, 4, 5],
         )
 
+    def test_rating_orderings_place_unrated_posts_last(self):
+        rated = _index_post(caption="Rated", rating=5)
+        unrated = _index_post(caption="Unrated", rating=None)
+
+        highest = list(search_posts(ordering="highest_rated").object_list)
+        lowest = list(search_posts(ordering="lowest_rated").object_list)
+
+        self.assertEqual(
+            [post.source_id for post in highest],
+            [rated["id"], unrated["id"]],
+        )
+        self.assertEqual(
+            [post.source_id for post in lowest],
+            [rated["id"], unrated["id"]],
+        )
+
     def test_invalid_ordering_raises_error(self):
         with self.assertRaises(ValueError):
             search_posts(ordering="random")

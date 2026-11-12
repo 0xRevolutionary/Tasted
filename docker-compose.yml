@@ -8,6 +8,16 @@ services:
       DB_PORT: ${DB_PORT}
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; socket.create_connection(('127.0.0.1', 8000), 2)"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
     depends_on:
       db:
         condition: service_healthy
@@ -21,6 +31,9 @@ services:
       - user-management
       - resto-management
       - social-service
+      - discovery-service
+      - upload
+      - frontend
 
   upload:
     build: ./upload
@@ -42,6 +55,16 @@ services:
       DB_PORT: ${DB_PORT}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; socket.create_connection(('127.0.0.1', 9000), 2)"
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
     depends_on:
       db:
         condition: service_healthy
@@ -58,19 +81,79 @@ services:
       DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL}
       DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD}
       RESTAURANT_SERVICE_URL: http://resto-management:9000
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; socket.create_connection(('127.0.0.1', 10000), 2)"
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
     depends_on:
       db:
         condition: service_healthy
+
   discovery-service:
     build: ./discovery
     environment:
+      DISCOVERY_DB_NAME: discovery_db
       DISCOVERY_MANAGEMENT_PASSWORD: ${DISCOVERY_MANAGEMENT_PASSWORD}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
+      USERS_SYNC_URL: ${USERS_SYNC_URL:-http://user-management:8000/api/user/getUsers}
+      POSTS_SYNC_URL: ${POSTS_SYNC_URL:-http://social-service:10000/api/social/internal/posts/}
+      MENU_ITEMS_SYNC_URL: ${MENU_ITEMS_SYNC_URL:-http://resto-management:9000/api/restaurant/internal/menu-items}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:11000/api/search/?q=test', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     depends_on:
       db:
         condition: service_healthy
+      user-management:
+        condition: service_healthy
+      resto-management:
+        condition: service_healthy
+      social-service:
+        condition: service_healthy
+
+  discovery-sync:
+    build: ./discovery
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          python manage.py sync_indexes --entity users || echo "users sync failed"
+          python manage.py sync_indexes --entity menu_items || echo "menu items sync failed"
+          python manage.py sync_indexes --entity posts || echo "posts sync failed"
+          sleep 10
+        done
+    environment:
+      SKIP_MIGRATE: "1"
+      DISCOVERY_DB_NAME: discovery_db
+      DISCOVERY_MANAGEMENT_PASSWORD: ${DISCOVERY_MANAGEMENT_PASSWORD}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      USERS_SYNC_URL: ${USERS_SYNC_URL:-http://user-management:8000/api/user/getUsers}
+      POSTS_SYNC_URL: ${POSTS_SYNC_URL:-http://social-service:10000/api/social/internal/posts/}
+      MENU_ITEMS_SYNC_URL: ${MENU_ITEMS_SYNC_URL:-http://resto-management:9000/api/restaurant/internal/menu-items}
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+    restart: unless-stopped
+
   db:
     build: ./database
     volumes:

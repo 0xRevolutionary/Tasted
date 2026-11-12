@@ -82,6 +82,39 @@ class PostSearchTests(TestCase):
 
         self.assertEqual(results, [])
 
+    def test_menu_item_price_ordering_places_priceless_items_last(self):
+        priced = index_menu_item(
+            {
+                "id": uuid.uuid4(),
+                "restaurant_id": uuid.uuid4(),
+                "name": "Priced item",
+                "description": "",
+                "category": "",
+                "photo_url": "",
+                "price": 10,
+                "available": True,
+            }
+        )[0]
+        priceless = index_menu_item(
+            {
+                "id": uuid.uuid4(),
+                "restaurant_id": None,
+                "name": "Priceless item",
+                "description": "",
+                "category": "",
+                "photo_url": "",
+                "price": None,
+                "available": True,
+            }
+        )[0]
+
+        high = list(search_menu_items(ordering="price_high").object_list)
+        low = list(search_menu_items(ordering="price_low").object_list)
+
+        expected = [priced.source_id, priceless.source_id]
+        self.assertEqual([item.source_id for item in high], expected)
+        self.assertEqual([item.source_id for item in low], expected)
+
     def test_search_users_returns_matching_users(self):
         entities = _index_sample_entities()
 

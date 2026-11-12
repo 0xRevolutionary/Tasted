@@ -67,6 +67,31 @@ class MenuItemDocumentIndexingTests(TestCase):
 
         self.assertFalse(document.is_active)
 
+    def test_index_menu_item_normalizes_null_fields(self):
+        menu_item = self._fake_menu_item()
+        menu_item.update(
+            {
+                "restaurant_id": None,
+                "name": None,
+                "description": None,
+                "category": None,
+                "photo_url": None,
+                "price": None,
+                "available": None,
+            }
+        )
+
+        document, created = index_menu_item(menu_item)
+
+        self.assertTrue(created)
+        self.assertIsNone(document.restaurant_id)
+        self.assertEqual(document.name, "")
+        self.assertEqual(document.description, "")
+        self.assertEqual(document.category, "")
+        self.assertEqual(document.photo_url, "")
+        self.assertIsNone(document.price)
+        self.assertTrue(document.is_active)
+
     def test_delete_menu_item_removes_document(self):
         menu_item = self._fake_menu_item()
         index_menu_item(menu_item)

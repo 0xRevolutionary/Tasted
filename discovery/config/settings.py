@@ -76,12 +76,33 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+DB_HOST = os.environ.get("DB_HOST")
+
+if DB_HOST:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ.get("DISCOVERY_DB_NAME", "discovery_db"),
+            "USER": os.environ.get(
+                "DISCOVERY_DB_USER",
+                "discovery_manager",
+            ),
+            "PASSWORD": os.environ.get(
+                "DISCOVERY_MANAGEMENT_PASSWORD",
+                os.environ.get("POSTGRES_PASSWORD", ""),
+            ),
+            "HOST": DB_HOST,
+            "PORT": os.environ.get("DB_PORT", "5432"),
+            "CONN_MAX_AGE": 60,
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 # Password validation
@@ -119,6 +140,24 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = "static/"
+
+# Source service endpoints used by the periodic index sync worker.
+INTERNAL_API_KEY = os.environ.get("INTERNAL_API_KEY", "")
+USERS_SYNC_URL = os.environ.get(
+    "USERS_SYNC_URL",
+    "http://user-management:8000/api/getUsers",
+)
+POSTS_SYNC_URL = os.environ.get(
+    "POSTS_SYNC_URL",
+    "http://social_service:10000/api/posts/",
+)
+MENU_ITEMS_SYNC_URL = os.environ.get(
+    "MENU_ITEMS_SYNC_URL",
+    "http://resto_management:9000/restaurant/menu-items",
+)
+SYNC_REQUEST_TIMEOUT_SECONDS = float(
+    os.environ.get("SYNC_REQUEST_TIMEOUT_SECONDS", "10")
+)
 
 
 # Email
