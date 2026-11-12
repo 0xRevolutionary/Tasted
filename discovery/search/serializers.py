@@ -8,7 +8,7 @@ class PostSearchResultSerializer(serializers.Serializer):
     menu_item_id = serializers.UUIDField(allow_null=True)
     caption = serializers.CharField()
     photo_url = serializers.URLField()
-    rating = serializers.IntegerField()
+    rating = serializers.IntegerField(allow_null=True)
     author_name = serializers.CharField(allow_blank=True)
     author_avatar_url = serializers.CharField(allow_blank=True)
     restaurant_name = serializers.CharField(allow_blank=True)
@@ -36,12 +36,16 @@ class UserSearchResultSerializer(serializers.Serializer):
 
 class MenuItemSearchResultSerializer(serializers.Serializer):
     id = serializers.UUIDField(source="source_id")
-    restaurant_id = serializers.UUIDField()
+    restaurant_id = serializers.UUIDField(allow_null=True)
     name = serializers.CharField(allow_blank=True)
     description = serializers.CharField(allow_blank=True)
     category = serializers.CharField(allow_blank=True)
     photo_url = serializers.CharField(allow_blank=True)
-    price = serializers.DecimalField(max_digits=10, decimal_places=2)
+    price = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=4,
+        allow_null=True,
+    )
     is_active = serializers.BooleanField()
 
 

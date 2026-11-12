@@ -80,30 +80,37 @@ def _build_searchable_text(post, names):
     )
 
 
+def build_post_defaults(post):
+    """
+    Build the PostDocument field values represented by a source post.
+    """
+
+    names = _get_post_names(post)
+
+    return {
+        "user_id": post["user_id"],
+        "restaurant_id": post["restaurant_id"],
+        "menu_item_id": post["menu_item_id"],
+        "caption": post["caption"],
+        "photo_url": post["photo_url"],
+        "rating": post.get("rating"),
+        "author_name": names["author_name"] or "",
+        "author_avatar_url": names["author_avatar_url"] or "",
+        "restaurant_name": names["restaurant_name"] or "",
+        "menu_item_name": names["menu_item_name"] or "",
+        "searchable_text": _build_searchable_text(post, names),
+        "published_at": post["created_at"],
+    }
+
+
 def index_post(post):
     """
     Create or update a PostDocument from a source post.
     """
 
-    names = _get_post_names(post)
-    searchable_text = _build_searchable_text(post, names)
-
     document, created = PostDocument.objects.update_or_create(
         source_id=post["id"],
-        defaults={
-            "user_id": post["user_id"],
-            "restaurant_id": post["restaurant_id"],
-            "menu_item_id": post["menu_item_id"],
-            "caption": post["caption"],
-            "photo_url": post["photo_url"],
-            "rating": post["rating"],
-            "author_name": names["author_name"] or "",
-            "author_avatar_url": names["author_avatar_url"] or "",
-            "restaurant_name": names["restaurant_name"] or "",
-            "menu_item_name": names["menu_item_name"] or "",
-            "searchable_text": searchable_text,
-            "published_at": post["created_at"],
-        },
+        defaults=build_post_defaults(post),
     )
 
     return document, created

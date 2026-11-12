@@ -1,10 +1,13 @@
+from django.db.models import F
+
 from indexing.models import MenuItemDocument
 from search.helpers.common import _apply_text_filter, build_page
 
 ORDERING_OPTIONS = {
     "name": "name",
-    "price_low": "price",
-    "price_high": "-price",
+    # Priceless items sort after priced items in either direction.
+    "price_low": F("price").asc(nulls_last=True),
+    "price_high": F("price").desc(nulls_last=True),
     "newest": "-created_at",
     "oldest": "created_at",
 }

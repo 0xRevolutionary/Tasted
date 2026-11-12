@@ -21,7 +21,8 @@ class PostDocument(models.Model):
 
     caption = models.CharField(max_length=500)
     photo_url = models.URLField()
-    rating = models.IntegerField()
+    # Social allows unrated posts (for example restaurant accounts).
+    rating = models.IntegerField(null=True, blank=True)
 
     author_name = models.CharField(max_length=150, blank=True, default="")
     author_avatar_url = models.CharField(max_length=150, blank=True, default="")
@@ -87,14 +88,22 @@ class MenuItemDocument(models.Model):
 
     # Identity of the original menu item in the source restaurant namespace.
     source_id = models.UUIDField(unique=True)
-    restaurant_id = models.UUIDField()
+    # The restaurant service allows menu items without a restaurant reference.
+    restaurant_id = models.UUIDField(null=True, blank=True)
 
-    name = models.CharField(max_length=250)
+    name = models.CharField(max_length=250, blank=True, default="")
     description = models.TextField(blank=True, default="")
-    category = models.CharField(max_length=150, blank=True, default="")
+    category = models.CharField(max_length=300, blank=True, default="")
     photo_url = models.CharField(max_length=200, blank=True, default="")
 
-    price = models.DecimalField(max_digits=10, decimal_places=2)
+    # The restaurant service allows menu items without a price and stores
+    # prices with up to four decimal places.
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=4,
+        null=True,
+        blank=True,
+    )
     is_active = models.BooleanField(default=True)
 
     searchable_text = models.TextField(blank=True, default="")
@@ -103,3 +112,55 @@ class MenuItemDocument(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class IndexSyncState(models.Model):
+    """
+    Last full-snapshot synchronization result for one index entity type.
+    """
+
+    ENTITY_USERS = "users"
+    ENTITY_MENU_ITEMS = "menu_items"
+    ENTITY_POSTS = "posts"
+
+    ENTITY_CHOICES = (
+        (ENTITY_USERS, "Users"),
+        (ENTITY_MENU_ITEMS, "Menu items"),
+        (ENTITY_POSTS, "Posts"),
+    )
+
+    STATUS_IDLE = "idle"
+    STATUS_RUNNING = "running"
+    STATUS_SUCCESS = "success"
+    STATUS_FAILED = "failed"
+
+    STATUS_CHOICES = (
+        (STATUS_IDLE, "Idle"),
+        (STATUS_RUNNING, "Running"),
+        (STATUS_SUCCESS, "Success"),
+        (STATUS_FAILED, "Failed"),
+    )
+
+    entity_type = models.CharField(
+        max_length=32,
+        unique=True,
+        choices=ENTITY_CHOICES,
+    )
+    last_started_at = models.DateTimeField(null=True, blank=True)
+    last_finished_at = models.DateTimeField(null=True, blank=True)
+    last_successful_at = models.DateTimeField(null=True, blank=True)
+    last_status = models.CharField(
+        max_length=16,
+        choices=STATUS_CHOICES,
+        default=STATUS_IDLE,
+    )
+    last_error = models.TextField(blank=True, default="")
+    records_seen = models.PositiveIntegerField(default=0)
+    records_created = models.PositiveIntegerField(default=0)
+    records_updated = models.PositiveIntegerField(default=0)
+    records_deleted = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.entity_type}: {self.last_status}"
+

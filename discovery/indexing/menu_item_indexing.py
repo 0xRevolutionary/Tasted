@@ -1,7 +1,7 @@
 from indexing.models import MenuItemDocument
 
 
-def _get_menu_item_source_id(menu_item):
+def get_menu_item_source_id(menu_item):
     source_id = menu_item.get("source_id")
     if source_id is None:
         source_id = menu_item.get("id")
@@ -13,17 +13,22 @@ def _get_menu_item_source_id(menu_item):
 
 
 def _get_menu_item_defaults(menu_item):
+    available = menu_item.get("available")
+
+    if available is None:
+        available = menu_item.get("is_active")
+
+    if available is None:
+        available = True
+
     return {
         "restaurant_id": menu_item.get("restaurant_id"),
-        "name": menu_item.get("name", ""),
-        "description": menu_item.get("description", ""),
-        "category": menu_item.get("category", ""),
-        "photo_url": menu_item.get("photo_url", ""),
-        "price": menu_item.get("price"),
-        "is_active": menu_item.get(
-            "available",
-            menu_item.get("is_active", True),
-        ),
+        "name": menu_item.get("name") or "",
+        "description": menu_item.get("description") or "",
+        "category": menu_item.get("category") or "",
+        "photo_url": menu_item.get("photo_url") or "",
+        "price": menu_item.get("price") or None,
+        "is_active": bool(available),
     }
 
 
@@ -38,18 +43,26 @@ def _get_searchable_text(menu_item):
     )
 
 
+def build_menu_item_defaults(menu_item):
+    """
+    Build the MenuItemDocument field values represented by a source item.
+    """
+
+    defaults = _get_menu_item_defaults(menu_item)
+    defaults["searchable_text"] = _get_searchable_text(menu_item)
+    return defaults
+
+
 def index_menu_item(menu_item):
     """
     Create or update a MenuItemDocument from a source menu item.
     """
 
-    source_id = _get_menu_item_source_id(menu_item)
-    defaults = _get_menu_item_defaults(menu_item)
-    defaults["searchable_text"] = _get_searchable_text(menu_item)
+    source_id = get_menu_item_source_id(menu_item)
 
     return MenuItemDocument.objects.update_or_create(
         source_id=source_id,
-        defaults=defaults,
+        defaults=build_menu_item_defaults(menu_item),
     )
 
 
