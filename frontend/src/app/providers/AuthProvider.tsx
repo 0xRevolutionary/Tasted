@@ -1,16 +1,9 @@
 import { authTokenStore } from '@/lib/auth-token';
 import { setUnauthorizedHandler } from '@/services/api/client';
 import { usersApi } from '@/services/api/users';
-import type { User } from '@/types';
+import type { User, UserProfileUpdate } from '@/types';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 
@@ -22,6 +15,7 @@ export type AuthContextValue = {
   readonly signOut: () => void;
   readonly signIn: (access: string, refresh: string) => void;
   readonly updateAvatar: (avatarUrl: string) => void;
+  readonly updateUser: (updates: UserProfileUpdate) => void;
 };
 
 const unauthenticated: AuthContextValue = {
@@ -32,6 +26,7 @@ const unauthenticated: AuthContextValue = {
   signOut: () => undefined,
   signIn: () => undefined,
   updateAvatar: () => undefined,
+  updateUser: () => undefined,
 };
 
 const AuthContext = createContext<AuthContextValue>(unauthenticated);
@@ -116,6 +111,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser((prev) => (prev !== null ? { ...prev, avatarUrl } : null));
   }, []);
 
+  const updateUser = useCallback((updates: UserProfileUpdate) => {
+    setUser((prev) => (prev !== null ? { ...prev, ...updates } : null));
+  }, []);
+
   const value: AuthContextValue = {
     status,
     user,
@@ -124,6 +123,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     signOut,
     signIn,
     updateAvatar,
+    updateUser,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

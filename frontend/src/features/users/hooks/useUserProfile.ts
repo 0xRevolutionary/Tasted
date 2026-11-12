@@ -9,6 +9,7 @@ export const userKeys = {
   me: () => ['users', 'me'] as const,
   detail: (userId: UserId) => ['users', 'detail', userId] as const,
   posts: (userId: UserId) => ['users', 'posts', userId] as const,
+  friends: (userId: UserId) => ['users', 'friends', userId] as const,
 };
 
 export type UseUserProfileResult = UseQueryResult<User, ApiError>;
