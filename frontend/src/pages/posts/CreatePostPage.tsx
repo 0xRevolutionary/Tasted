@@ -335,12 +335,16 @@ export const CreatePostPage = () => {
                 matchedRestaurant ? (
                   <p className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600">
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    <span>Restaurant available: {matchedRestaurant.name}</span>
+                    <span>Matched restaurant: {matchedRestaurant.name}</span>
+                  </p>
+                ) : matchingSuggestions.length > 0 ? (
+                  <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8e8e8e]">
+                    <span>Multiple restaurants match. Choose one of the suggestions above.</span>
                   </p>
                 ) : (
                   <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#ed4956]">
                     <XCircle className="h-4 w-4 shrink-0" />
-                    <span>Restaurant not available</span>
+                    <span>No matching restaurant found.</span>
                   </p>
                 )
               ) : null}
