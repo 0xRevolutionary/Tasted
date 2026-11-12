@@ -1,28 +1,42 @@
-import { useAuth } from '@/app/providers/AuthProvider';
-import { paths } from '@/app/router/paths';
-import { PostCard, readStoredPosts, type PostCardProps } from '@/features/posts';
 import { ArrowLeft } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 
+import { useAuth } from '@/app/providers/AuthProvider';
+import { paths } from '@/app/router/paths';
+import { ErrorMessage } from '@/components/feedback';
+import { PostCard, usePost } from '@/features/posts';
+import { useUserProfile } from '@/features/users';
+import type { Post } from '@/types';
+
+const PostDetailContent = ({ post }: { post: Post }) => {
+  const { customAvatarUrl, user } = useAuth();
+  const { data: author } = useUserProfile(post.user_id);
+
+  const isCurrentUsersPost = Boolean(
+    user && post.user_id && post.user_id === user.id,
+  );
+
+  return (
+    <PostCard
+      id={post.id}
+      authorId={post.user_id}
+      authorName={author?.username ?? 'Unknown user'}
+      authorAvatarUrl={
+        author?.avatarUrl ||
+        (isCurrentUsersPost ? customAvatarUrl || user?.avatarUrl : undefined)
+      }
+      photoUrl={post.photo_url ?? post.imageUrl ?? ''}
+      caption={post.caption}
+      rating={post.rating ?? undefined}
+      restaurantId={post.restaurant_id}
+      menuItemId={post.menu_item_id ?? undefined}
+    />
+  );
+};
+
 export const PostDetailPage = () => {
   const { postId } = useParams<{ postId: string }>();
-  const { user, customAvatarUrl } = useAuth();
-
-  const storedPosts = readStoredPosts();
-  const clickedPost = storedPosts.find((p) => p.id === postId);
-
-  // Only gather author posts when the clicked post is found
-  const orderedPosts: PostCardProps[] = clickedPost
-    ? [
-        clickedPost,
-        ...storedPosts.filter(
-          (p) =>
-            p.id !== clickedPost.id &&
-            ((clickedPost.authorId && p.authorId === clickedPost.authorId) ||
-              p.authorName.toLowerCase() === clickedPost.authorName.toLowerCase()),
-        ),
-      ]
-    : [];
+  const { data: post, error, isError, isPending, refetch } = usePost(postId);
 
   return (
     <div className="mx-auto flex w-full max-w-[520px] flex-col items-center gap-6 py-4 px-2">
@@ -36,36 +50,37 @@ export const PostDetailPage = () => {
           <span>Back to profile</span>
         </Link>
 
-        <span className="text-sm font-bold text-[#1a1a1a]">Posts</span>
+        <span className="text-sm font-bold text-[#1a1a1a]">Post</span>
       </div>
 
-      {/* Vertical list of the author's posts starting with the clicked post */}
-      {orderedPosts.length > 0 ? (
-        <div className="flex w-full flex-col items-center gap-8">
-          {orderedPosts.map((post) => {
-            const isCurrentUsersPost = Boolean(
-              user &&
-                ((post.authorId && post.authorId === user.id) ||
-                  post.authorName.toLowerCase() === user.username.toLowerCase()),
-            );
-
-            return (
-              <PostCard
-                key={post.id}
-                {...post}
-                authorAvatarUrl={
-                  post.authorAvatarUrl ||
-                  (isCurrentUsersPost ? customAvatarUrl || user?.avatarUrl : undefined)
-                }
-              />
-            );
-          })}
+      {isPending ? (
+        <div className="w-full max-w-[470px] rounded-2xl border border-[#dbdbdb] bg-white p-8 text-center text-sm text-[#8e8e8e]">
+          Loading post...
         </div>
-      ) : (
+      ) : null}
+
+      {isError && error !== null ? (
+        <div className="w-full max-w-[470px]">
+          <ErrorMessage
+            message={error.message}
+            onRetry={() => {
+              void refetch();
+            }}
+          />
+        </div>
+      ) : null}
+
+      {post ? (
+        <div className="flex w-full flex-col items-center gap-8">
+          <PostDetailContent post={post} />
+        </div>
+      ) : null}
+
+      {!isPending && !isError && !post ? (
         <div className="w-full max-w-[470px] rounded-2xl border border-[#dbdbdb] bg-white p-8 text-center text-sm text-[#8e8e8e]">
           Post not found.
         </div>
-      )}
+      ) : null}
     </div>
   );
 };

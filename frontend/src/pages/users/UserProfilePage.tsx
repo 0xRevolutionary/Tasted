@@ -2,7 +2,6 @@ import { useAuth } from '@/app/providers/AuthProvider';
 import { paths } from '@/app/router/paths';
 import { ErrorMessage } from '@/components/feedback';
 import { Button, ButtonLink } from '@/components/ui';
-import { readStoredPosts } from '@/features/posts';
 import {
   EditProfileForm,
   UserProfile,
@@ -89,27 +88,8 @@ export const UserProfilePage = () => {
     followUser.mutate({ userId, follow: !resolvedUser.isFollowing });
   };
 
-  // Read locally created posts belonging to this user and map to ProfilePost
-  const localUserPosts: ProfilePost[] = readStoredPosts()
-    .filter(
-      (p) =>
-        (p.authorId && p.authorId === resolvedUser.id) ||
-        (resolvedUser.username.length > 0 &&
-          p.authorName.toLowerCase() === resolvedUser.username.toLowerCase()),
-    )
-    .map((p) => ({
-      id: p.id,
-      photo_url: p.photoUrl,
-      imageUrl: p.photoUrl,
-      caption: p.caption,
-      rating: p.rating,
-      user_id: resolvedUser.id,
-    }));
-
-  const resolvedPosts: readonly ProfilePost[] = [
-    ...localUserPosts,
-    ...(fetchedPosts && fetchedPosts.length > 0 ? fetchedPosts : FALLBACK_POSTS),
-  ];
+  const resolvedPosts: readonly ProfilePost[] =
+    fetchedPosts && fetchedPosts.length > 0 ? fetchedPosts : FALLBACK_POSTS;
 
   const handleAvatarChange = (file: File, previewUrl: string) => {
     updateAvatar(previewUrl);
