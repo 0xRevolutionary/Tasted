@@ -345,7 +345,35 @@ frontend/src/pages/discovery/DiscoveryPage.tsx
 
 ---
 
-## 8. Routing and runtime
+## 8. Rendering investigation and fix
+
+The first browser render exposed a collapsed content column: the search page was
+only about 90 px wide even though the layout shell was full width.
+
+**Cause:** the page used `max-w-3xl`. This project defines both a container scale
+(`--container-3xl: 48rem`) and a spacing scale (`--spacing-3xl: 2.5rem`) in the
+Tailwind theme. Tailwind resolved `max-w-3xl` against the spacing token, producing
+a `max-width` of roughly 40 px instead of 48 rem.
+
+**Fix:** the search page now uses the same explicit value pattern as the
+application shell:
+
+```tsx
+<div className="mx-auto flex w-full max-w-[48rem] flex-col gap-6">
+```
+
+Follow-up checks also fixed two card details found during browser verification:
+
+- Result counters now use `1 result` / `N results` instead of always plural.
+- Post and menu-item images now fall back to a placeholder icon when the image
+  URL fails to load.
+- Follower counts now use `1 follower` / `N followers`.
+
+The page was re-checked at desktop (`1366 × 2200`) and mobile (`390 × 1200`) sizes.
+
+---
+
+## 9. Routing and runtime
 
 - Route: `/search`
 - Layout: `AppLayout`
@@ -358,7 +386,7 @@ The temporary `/discover` route now renders the neutral `FeedPage` placeholder.
 
 ---
 
-## 9. Verification
+## 10. Verification
 
 Verification was run inside the running `tasted-frontend-1` container because the
 host Node installation is missing `libsimdjson.so.34`.
@@ -408,6 +436,9 @@ The search route itself responded successfully:
 GET https://localhost:8443/search?q=ramen → 200
 ```
 
+Headless Firefox checks confirmed the grouped sections and cards render at both
+desktop (`1366 × 2200`) and mobile (`390 × 1200`) viewport sizes.
+
 ### Not runnable
 
 `npm run lint` cannot run because the repository has no `eslint.config.*` file.
@@ -416,7 +447,7 @@ failure.
 
 ---
 
-## 10. Known limitations and follow-ups
+## 11. Known limitations and follow-ups
 
 1. **No pagination UI.** Each section shows the first 20 matches. The API already
    returns `has_next` and `total_items`, so per-section “Show more” can be added

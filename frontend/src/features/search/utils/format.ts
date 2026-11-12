@@ -44,4 +44,4 @@ export const formatUserRole = (role: string): string => {
 };
 
 export const formatFollowerCount = (count: number): string =>
-  `${new Intl.NumberFormat().format(count)} followers`;
+  `${new Intl.NumberFormat().format(count)} ${count === 1 ? 'follower' : 'followers'}`;

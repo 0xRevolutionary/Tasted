@@ -3,6 +3,7 @@ import { Card, Icon } from '@/components/ui';
 import { formatSearchPrice } from '@/features/search/utils/format';
 import type { SearchMenuItem } from '@/types';
 import { Utensils } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 export type MenuItemSearchCardProps = {
@@ -10,7 +11,8 @@ export type MenuItemSearchCardProps = {
 };
 
 const MenuItemCardBody = ({ item }: MenuItemSearchCardProps) => {
-  const hasPhoto = item.photo_url.trim().length > 0;
+  const [imageFailed, setImageFailed] = useState(false);
+  const hasPhoto = item.photo_url.trim().length > 0 && !imageFailed;
 
   return (
     <Card className="overflow-hidden transition-colors hover:bg-bg-hover">
@@ -23,6 +25,9 @@ const MenuItemCardBody = ({ item }: MenuItemSearchCardProps) => {
               loading="lazy"
               decoding="async"
               className="size-full object-cover"
+              onError={() => {
+                setImageFailed(true);
+              }}
             />
           ) : (
             <span className="flex size-full items-center justify-center text-content-tertiary">

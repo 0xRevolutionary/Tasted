@@ -3,6 +3,7 @@ import { Avatar, Card, Icon } from '@/components/ui';
 import { formatSearchDate } from '@/features/search/utils/format';
 import type { SearchPost } from '@/types';
 import { ImageOff, Star } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 export type PostSearchCardProps = {
@@ -15,7 +16,8 @@ export type PostSearchCardProps = {
  * feed's follow/order interactions.
  */
 export const PostSearchCard = ({ post }: PostSearchCardProps) => {
-  const hasPhoto = post.photo_url.trim().length > 0;
+  const [imageFailed, setImageFailed] = useState(false);
+  const hasPhoto = post.photo_url.trim().length > 0 && !imageFailed;
   const hasRating = post.rating !== null && post.rating > 0;
   const publishedAt = formatSearchDate(post.published_at);
 
@@ -34,6 +36,9 @@ export const PostSearchCard = ({ post }: PostSearchCardProps) => {
                 loading="lazy"
                 decoding="async"
                 className="size-full object-cover"
+                onError={() => {
+                  setImageFailed(true);
+                }}
               />
             ) : (
               <span className="flex size-full items-center justify-center text-content-tertiary">
