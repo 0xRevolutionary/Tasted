@@ -28,7 +28,7 @@ export const SearchPage = () => {
   const isEmpty = data !== undefined && !hasResults(data);
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-[48rem] flex-col gap-6">
       <header className="flex flex-col gap-1">
         <h1 className="text-heading-m text-content-primary">Search</h1>
         <p className="text-l text-content-tertiary">

@@ -19,7 +19,7 @@ export const SearchSection = ({ title, total, children }: SearchSectionProps) =>
         </h2>
         {total !== undefined ? (
           <span className="text-m text-content-tertiary">
-            {new Intl.NumberFormat().format(total)} results
+            {total === 1 ? '1 result' : `${new Intl.NumberFormat().format(total)} results`}
           </span>
         ) : null}
       </div>
