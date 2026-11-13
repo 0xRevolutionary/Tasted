@@ -1,10 +1,16 @@
+import { useEffect } from 'react';
 import { EmptyState, ErrorMessage } from '@/components/feedback';
 import {
+  DEFAULT_SEARCH_ORDERING,
   SearchBar,
+  SearchPagination,
   SearchResults,
   SearchResultsSkeleton,
+  SearchSortSelect,
+  SearchTypeFilter,
+  getSearchPageSize,
   useSearch,
-  useSearchQuery,
+  useSearchState,
 } from '@/features/search';
 import type { SearchResponse } from '@/types';
 import { Search as SearchIcon } from 'lucide-react';
@@ -17,15 +23,36 @@ const hasResults = (data: SearchResponse): boolean =>
 /**
  * Discovery-owned search screen.
  *
- * Flow: SearchBar -> useSearchQuery (URL + debounce) -> useSearch -> searchApi
- * -> GET /api/search/ -> grouped result cards.
+ * Flow: SearchBar + filters -> useSearchState (URL + debounce) -> useSearch
+ * -> searchApi -> GET /api/search/ -> grouped result cards.
  */
 export const SearchPage = () => {
-  const { input, query, setInput } = useSearchQuery();
-  const { data, error, isPending, isError, refetch } = useSearch(query);
+  const { input, setInput, query, type, ordering, page, setType, setOrdering, setPage } =
+    useSearchState();
+  const pageSize = getSearchPageSize(type);
+  const { data, error, isPending, isError, refetch } = useSearch({
+    q: query,
+    type,
+    ordering,
+    page,
+    pageSize,
+  });
 
   const hasQuery = query.trim().length > 0;
   const isEmpty = data !== undefined && !hasResults(data);
+  const activeSection = data !== undefined && type !== 'all' ? data.results[type] : undefined;
+
+  useEffect(() => {
+    if (activeSection === undefined) {
+      return;
+    }
+
+    const totalPages = Math.max(activeSection.pagination.total_pages, 1);
+
+    if (page > totalPages) {
+      setPage(totalPages);
+    }
+  }, [activeSection, page, setPage]);
 
   return (
     <div className="mx-auto flex w-full max-w-[48rem] flex-col gap-6">
@@ -38,6 +65,18 @@ export const SearchPage = () => {
 
       <SearchBar value={input} onChange={setInput} />
 
+      <div className="flex flex-col gap-3 tablet:flex-row tablet:items-center tablet:justify-between">
+        <SearchTypeFilter value={type} onChange={setType} />
+
+        {type !== 'all' ? (
+          <SearchSortSelect
+            type={type}
+            value={ordering ?? DEFAULT_SEARCH_ORDERING[type]}
+            onChange={setOrdering}
+          />
+        ) : null}
+      </div>
+
       {!hasQuery ? (
         <EmptyState
           icon={SearchIcon}
@@ -46,7 +85,7 @@ export const SearchPage = () => {
         />
       ) : null}
 
-      {hasQuery && isPending ? <SearchResultsSkeleton /> : null}
+      {hasQuery && isPending ? <SearchResultsSkeleton type={type} /> : null}
 
       {hasQuery && isError && error !== null ? (
         <ErrorMessage
@@ -73,7 +112,19 @@ export const SearchPage = () => {
       ) : null}
 
       {hasQuery && data !== undefined && !isPending && !isError && !isEmpty ? (
-        <SearchResults data={data} />
+        <>
+          <SearchResults data={data} type={type} onSelectType={setType} />
+
+          {activeSection !== undefined ? (
+            <SearchPagination
+              page={activeSection.pagination.page}
+              totalPages={activeSection.pagination.total_pages}
+              hasNext={activeSection.pagination.has_next}
+              hasPrevious={activeSection.pagination.has_previous}
+              onPageChange={setPage}
+            />
+          ) : null}
+        </>
       ) : null}
     </div>
   );
