@@ -207,8 +207,8 @@ export const PostCard = ({
             onClick={handleFollow}
             className={`shrink-0 cursor-pointer rounded-xl px-5 py-1.5 text-sm font-medium transition-colors ${
               following
-                ? 'bg-[#8bbbc9] text-white'
-                : 'bg-[#f0f2f5] text-[#1a1a1a] hover:bg-[#e4e6eb]'
+                ? 'bg-[#f0f2f5] text-[#1a1a1a] hover:bg-[#e4e6eb]'
+                : 'bg-[#8bbbc9] text-white'
             }`}
           >
             {following ? 'Following' : 'Follow'}
