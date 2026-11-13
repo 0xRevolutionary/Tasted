@@ -1,21 +1,38 @@
+import { Button } from '@/components/ui';
 import { MenuItemSearchCard } from '@/features/search/components/MenuItemSearchCard';
 import { PostSearchCard } from '@/features/search/components/PostSearchCard';
 import { SearchSection } from '@/features/search/components/SearchSection';
 import { UserSearchCard } from '@/features/search/components/UserSearchCard';
-import type { SearchResponse } from '@/types';
+import type { SearchEntityType, SearchResponse, SearchType } from '@/types';
 
 export type SearchResultsProps = {
   readonly data: SearchResponse;
+  readonly type: SearchType;
+  readonly onSelectType: (type: SearchEntityType) => void;
 };
 
 /**
- * Grouped search results in the product order: users, posts, menu items.
- * Empty sections are omitted; the page owns the global empty state.
+ * Grouped results in the product order: users, posts, menu items.
+ *
+ * The "All" view shows every non-empty section with a "See all" action. A
+ * filtered view renders only the selected section.
  */
-export const SearchResults = ({ data }: SearchResultsProps) => {
+export const SearchResults = ({ data, type, onSelectType }: SearchResultsProps) => {
   const users = data.results.users;
   const posts = data.results.posts;
   const menuItems = data.results.menu_items;
+
+  const seeAll = (target: SearchEntityType) => (
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={() => {
+        onSelectType(target);
+      }}
+    >
+      See all
+    </Button>
+  );
 
   return (
     <div
@@ -24,34 +41,55 @@ export const SearchResults = ({ data }: SearchResultsProps) => {
       aria-label="Search results"
       aria-live="polite"
     >
-      {users !== undefined && users.items.length > 0 ? (
-        <SearchSection title="Users" total={users.pagination.total_items}>
-          {users.items.map((user) => (
-            <li key={user.id}>
-              <UserSearchCard user={user} />
-            </li>
-          ))}
-        </SearchSection>
+      {type === 'all' || type === 'users' ? (
+        users !== undefined && users.items.length > 0 ? (
+          <SearchSection
+            title="Users"
+            rendered={users.items.length}
+            total={users.pagination.total_items}
+            action={type === 'all' ? seeAll('users') : undefined}
+          >
+            {users.items.map((user) => (
+              <li key={user.id}>
+                <UserSearchCard user={user} />
+              </li>
+            ))}
+          </SearchSection>
+        ) : null
       ) : null}
 
-      {posts !== undefined && posts.items.length > 0 ? (
-        <SearchSection title="Posts" total={posts.pagination.total_items}>
-          {posts.items.map((post) => (
-            <li key={post.id}>
-              <PostSearchCard post={post} />
-            </li>
-          ))}
-        </SearchSection>
+      {type === 'all' || type === 'posts' ? (
+        posts !== undefined && posts.items.length > 0 ? (
+          <SearchSection
+            title="Posts"
+            rendered={posts.items.length}
+            total={posts.pagination.total_items}
+            action={type === 'all' ? seeAll('posts') : undefined}
+          >
+            {posts.items.map((post) => (
+              <li key={post.id}>
+                <PostSearchCard post={post} />
+              </li>
+            ))}
+          </SearchSection>
+        ) : null
       ) : null}
 
-      {menuItems !== undefined && menuItems.items.length > 0 ? (
-        <SearchSection title="Menu items" total={menuItems.pagination.total_items}>
-          {menuItems.items.map((item) => (
-            <li key={item.id}>
-              <MenuItemSearchCard item={item} />
-            </li>
-          ))}
-        </SearchSection>
+      {type === 'all' || type === 'menu_items' ? (
+        menuItems !== undefined && menuItems.items.length > 0 ? (
+          <SearchSection
+            title="Menu items"
+            rendered={menuItems.items.length}
+            total={menuItems.pagination.total_items}
+            action={type === 'all' ? seeAll('menu_items') : undefined}
+          >
+            {menuItems.items.map((item) => (
+              <li key={item.id}>
+                <MenuItemSearchCard item={item} />
+              </li>
+            ))}
+          </SearchSection>
+        ) : null
       ) : null}
     </div>
   );
