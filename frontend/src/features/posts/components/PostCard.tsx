@@ -1,14 +1,10 @@
 import { useAuth } from '@/app/providers/AuthProvider';
+import { paths } from '@/app/router/paths';
 import { restaurantsApi } from '@/services/api/restaurants';
-import type {
-  MenuItemId,
-  PostId,
-  RestaurantId,
-  UserAccountType,
-  UserId,
-} from '@/types';
+import type { MenuItemId, PostId, RestaurantId, UserAccountType, UserId } from '@/types';
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 export interface PostCardProps {
   readonly id: PostId;
@@ -41,8 +37,7 @@ const extractOrderErrorMessage = (err: unknown): string => {
     const details = (err as { details?: unknown }).details;
     if (typeof details === 'object' && details !== null) {
       const backendError =
-        (details as { error?: unknown; err?: unknown }).error ??
-        (details as { err?: unknown }).err;
+        (details as { error?: unknown; err?: unknown }).error ?? (details as { err?: unknown }).err;
       if (typeof backendError === 'string' && backendError.trim().length > 0) {
         return backendError;
       }
@@ -203,8 +198,8 @@ export const PostCard = ({
 
   const isOwnPost = Boolean(
     user &&
-      ((authorId && user.id === authorId) ||
-        user.username.toLowerCase() === authorName.toLowerCase()),
+    ((authorId && user.id === authorId) ||
+      user.username.toLowerCase() === authorName.toLowerCase()),
   );
 
   // Only allow ordering when both restaurantId and menuItemId exist
@@ -251,6 +246,37 @@ export const PostCard = ({
 
   const totalLikes = Math.max(0, likesCount + likeDelta);
   const displayedRating = hoveredRating ?? currentRating;
+  const profileLabel = authorName.trim().length > 0 ? authorName : 'user';
+
+  const avatarContent =
+    authorAvatarUrl && !avatarFailed ? (
+      <img
+        src={authorAvatarUrl}
+        alt={authorName}
+        className="h-10 w-10 shrink-0 rounded-full object-cover"
+        onError={() => setAvatarFailed(true)}
+      />
+    ) : (
+      <div
+        aria-hidden="true"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e4e6eb] text-sm font-bold text-[#4d4d4d]"
+      >
+        {authorName.charAt(0).toUpperCase()}
+      </div>
+    );
+
+  const authorAvatar =
+    authorId !== undefined ? (
+      <Link
+        to={paths.user(authorId)}
+        aria-label={`View ${profileLabel}'s profile`}
+        className="shrink-0 rounded-full transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
+      >
+        {avatarContent}
+      </Link>
+    ) : (
+      avatarContent
+    );
 
   return (
     <article
@@ -259,21 +285,7 @@ export const PostCard = ({
       {/* 1. Header */}
       <header className="flex items-center justify-between gap-3 px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
-          {authorAvatarUrl && !avatarFailed ? (
-            <img
-              src={authorAvatarUrl}
-              alt={authorName}
-              className="h-10 w-10 shrink-0 rounded-full object-cover"
-              onError={() => setAvatarFailed(true)}
-            />
-          ) : (
-            <div
-              aria-hidden="true"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e4e6eb] text-sm font-bold text-[#4d4d4d]"
-            >
-              {authorName.charAt(0).toUpperCase()}
-            </div>
-          )}
+          {authorAvatar}
 
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-base leading-tight font-bold text-[#1a1a1a]">
@@ -314,9 +326,7 @@ export const PostCard = ({
       <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3">
         <div
           className={`flex items-center ${
-            canOrder || showRatingBadge
-              ? 'flex-1 justify-evenly'
-              : 'w-full justify-center gap-16'
+            canOrder || showRatingBadge ? 'flex-1 justify-evenly' : 'w-full justify-center gap-16'
           }`}
         >
           <button
@@ -372,11 +382,7 @@ export const PostCard = ({
                 disabled={isOrdering}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#8bbbc9] px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isOrdering ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <PizzaIcon />
-                )}
+                {isOrdering ? <Loader2 className="h-4 w-4 animate-spin" /> : <PizzaIcon />}
                 <span>Order It</span>
               </button>
             ) : null}
@@ -385,9 +391,7 @@ export const PostCard = ({
       </div>
 
       {orderError ? (
-        <div className="px-4 pb-2 text-right text-xs text-[#ed4956]">
-          {orderError}
-        </div>
+        <div className="px-4 pb-2 text-right text-xs text-[#ed4956]">{orderError}</div>
       ) : null}
 
       {/* 4. Caption */}
