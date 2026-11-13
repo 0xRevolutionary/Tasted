@@ -1,14 +1,9 @@
 import { useAuth } from '@/app/providers/AuthProvider';
-import { restaurantsApi } from '@/services/api/restaurants';
-import type {
-  MenuItemId,
-  PostId,
-  RestaurantId,
-  UserAccountType,
-  UserId,
-} from '@/types';
-import { Loader2 } from 'lucide-react';
+import { paths } from '@/app/router/paths';
+import type { MenuItemId, PostId, RestaurantId, UserAccountType, UserId } from '@/types';
+import { Star } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 export interface PostCardProps {
   readonly id: PostId;
@@ -21,10 +16,8 @@ export interface PostCardProps {
   readonly menuItemId?: MenuItemId;
   readonly photoUrl: string;
   readonly caption?: string;
-  /** Rating from 0 to 5. */
+  /** Author's rating from creation; display-only. */
   readonly rating?: number;
-  /** Whether the current user has already ordered from this post. */
-  readonly hasOrdered?: boolean;
   readonly likesCount?: number;
   readonly commentsCount?: number;
   readonly isLiked?: boolean;
@@ -32,40 +25,14 @@ export interface PostCardProps {
   readonly onLikeToggle?: (postId: PostId, nextLiked: boolean) => void;
   readonly onCommentClick?: (postId: PostId) => void;
   readonly onFollowToggle?: (authorId: UserId | undefined, nextFollowing: boolean) => void;
-  readonly onRatingChange?: (postId: PostId, newRating: number) => void;
+  /** Reserved for the future order page; navigation is not wired yet. */
+  readonly onOrderClick?: (
+    postId: PostId,
+    restaurantId: RestaurantId,
+    menuItemId: MenuItemId,
+  ) => void;
   readonly className?: string;
 }
-
-const extractOrderErrorMessage = (err: unknown): string => {
-  if (typeof err === 'object' && err !== null) {
-    const details = (err as { details?: unknown }).details;
-    if (typeof details === 'object' && details !== null) {
-      const backendError =
-        (details as { error?: unknown; err?: unknown }).error ??
-        (details as { err?: unknown }).err;
-      if (typeof backendError === 'string' && backendError.trim().length > 0) {
-        return backendError;
-      }
-    }
-
-    const responseData = (err as { response?: { data?: unknown } }).response?.data;
-    if (typeof responseData === 'object' && responseData !== null) {
-      const dataError =
-        (responseData as { error?: unknown; err?: unknown; message?: unknown }).error ??
-        (responseData as { err?: unknown }).err ??
-        (responseData as { message?: unknown }).message;
-      if (typeof dataError === 'string' && dataError.trim().length > 0) {
-        return dataError;
-      }
-    }
-  }
-
-  if (err instanceof Error && err.message) {
-    return err.message;
-  }
-
-  return 'Could not place order.';
-};
 
 const HeartIcon = ({ liked }: { liked: boolean }) => (
   <svg
@@ -120,64 +87,18 @@ const PizzaIcon = () => (
   </svg>
 );
 
-const InteractiveStar = ({
-  starValue,
-  displayRating,
-  onSelect,
-  onHover,
-}: {
-  starValue: number;
-  displayRating: number;
-  onSelect: (value: number) => void;
-  onHover: (value: number | null) => void;
-}) => {
-  const fillAmount = Math.max(0, Math.min(1, displayRating - (starValue - 1)));
-  const clipId = `star-clip-${starValue}-${Math.round(fillAmount * 100)}`;
-
-  return (
-    <button
-      type="button"
-      onClick={() => onSelect(starValue)}
-      onMouseEnter={() => onHover(starValue)}
-      onFocus={() => onHover(starValue)}
-      onBlur={() => onHover(null)}
-      aria-label={`Rate ${starValue} out of 5 stars`}
-      className="cursor-pointer p-0.5 transition-transform hover:scale-115 active:scale-95"
-    >
-      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
-        <defs>
-          <clipPath id={clipId}>
-            <rect x="0" y="0" width={24 * fillAmount} height="24" />
-          </clipPath>
-        </defs>
-        <path
-          d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
-          fill="#ffffff"
-        />
-        {fillAmount > 0 ? (
-          <path
-            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
-            fill="#facc15"
-            clipPath={`url(#${clipId})`}
-          />
-        ) : null}
-      </svg>
-    </button>
-  );
-};
-
 export const PostCard = ({
   id,
   authorId,
   authorName,
   authorAvatarUrl,
   location,
+  authorRole,
   restaurantId,
   menuItemId,
   photoUrl,
   caption,
-  rating: initialRating = 0,
-  hasOrdered: initialHasOrdered = false,
+  rating = 0,
   likesCount = 0,
   commentsCount = 0,
   isLiked: initialLiked = false,
@@ -185,7 +106,7 @@ export const PostCard = ({
   onLikeToggle,
   onCommentClick,
   onFollowToggle,
-  onRatingChange,
+  onOrderClick,
   className = '',
 }: PostCardProps) => {
   const { user } = useAuth();
@@ -195,21 +116,19 @@ export const PostCard = ({
   const [following, setFollowing] = useState(initialFollowing);
   const [avatarFailed, setAvatarFailed] = useState(false);
 
-  const [ordered, setOrdered] = useState(initialHasOrdered);
-  const [isOrdering, setIsOrdering] = useState(false);
-  const [orderError, setOrderError] = useState<string | null>(null);
-  const [currentRating, setCurrentRating] = useState(initialRating);
-  const [hoveredRating, setHoveredRating] = useState<number | null>(null);
-
   const isOwnPost = Boolean(
     user &&
-      ((authorId && user.id === authorId) ||
-        user.username.toLowerCase() === authorName.toLowerCase()),
+    ((authorId && user.id === authorId) ||
+      user.username.toLowerCase() === authorName.toLowerCase()),
   );
 
-  // Only allow ordering when both restaurantId and menuItemId exist
+  // Only allow ordering when both restaurantId and menuItemId exist.
   const canOrder = Boolean(restaurantId && menuItemId);
-  const showRatingBadge = currentRating > 0 || ordered;
+  // A business author should never see the order action on their own post.
+  const isFoodBusinessAuthor =
+    isOwnPost && (authorRole === 'food_business' || user?.role === 'food_business');
+  const showOrderButton = canOrder && !isFoodBusinessAuthor;
+  const showRatingBadge = rating > 0;
 
   const handleLike = () => {
     const nextLiked = !liked;
@@ -224,33 +143,44 @@ export const PostCard = ({
     onFollowToggle?.(authorId, nextFollowing);
   };
 
-  const handleOrder = async () => {
-    if (!restaurantId || !menuItemId) {
-      setOrderError('Cannot place order: missing restaurant or menu item.');
-      return;
+  const handleOrderClick = () => {
+    if (restaurantId && menuItemId) {
+      onOrderClick?.(id, restaurantId, menuItemId);
     }
-    if (isOrdering || ordered) return;
-
-    setOrderError(null);
-    setIsOrdering(true);
-
-    try {
-      await restaurantsApi.createOrder(restaurantId, menuItemId);
-      setOrdered(true);
-    } catch (err: unknown) {
-      setOrderError(extractOrderErrorMessage(err));
-    } finally {
-      setIsOrdering(false);
-    }
-  };
-
-  const handleSelectRating = (newRating: number) => {
-    setCurrentRating(newRating);
-    onRatingChange?.(id, newRating);
   };
 
   const totalLikes = Math.max(0, likesCount + likeDelta);
-  const displayedRating = hoveredRating ?? currentRating;
+  const profileLabel = authorName.trim().length > 0 ? authorName : 'user';
+
+  const avatarContent =
+    authorAvatarUrl && !avatarFailed ? (
+      <img
+        src={authorAvatarUrl}
+        alt={authorName}
+        className="h-10 w-10 shrink-0 rounded-full object-cover"
+        onError={() => setAvatarFailed(true)}
+      />
+    ) : (
+      <div
+        aria-hidden="true"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e4e6eb] text-sm font-bold text-[#4d4d4d]"
+      >
+        {authorName.charAt(0).toUpperCase()}
+      </div>
+    );
+
+  const authorAvatar =
+    authorId !== undefined ? (
+      <Link
+        to={paths.user(authorId)}
+        aria-label={`View ${profileLabel}'s profile`}
+        className="shrink-0 rounded-full transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
+      >
+        {avatarContent}
+      </Link>
+    ) : (
+      avatarContent
+    );
 
   return (
     <article
@@ -259,21 +189,7 @@ export const PostCard = ({
       {/* 1. Header */}
       <header className="flex items-center justify-between gap-3 px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
-          {authorAvatarUrl && !avatarFailed ? (
-            <img
-              src={authorAvatarUrl}
-              alt={authorName}
-              className="h-10 w-10 shrink-0 rounded-full object-cover"
-              onError={() => setAvatarFailed(true)}
-            />
-          ) : (
-            <div
-              aria-hidden="true"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e4e6eb] text-sm font-bold text-[#4d4d4d]"
-            >
-              {authorName.charAt(0).toUpperCase()}
-            </div>
-          )}
+          {authorAvatar}
 
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-base leading-tight font-bold text-[#1a1a1a]">
@@ -291,8 +207,8 @@ export const PostCard = ({
             onClick={handleFollow}
             className={`shrink-0 cursor-pointer rounded-xl px-5 py-1.5 text-sm font-medium transition-colors ${
               following
-                ? 'bg-[#8bbbc9] text-white'
-                : 'bg-[#f0f2f5] text-[#1a1a1a] hover:bg-[#e4e6eb]'
+                ? 'bg-[#f0f2f5] text-[#1a1a1a] hover:bg-[#e4e6eb]'
+                : 'bg-[#8bbbc9] text-white'
             }`}
           >
             {following ? 'Following' : 'Follow'}
@@ -314,7 +230,7 @@ export const PostCard = ({
       <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3">
         <div
           className={`flex items-center ${
-            canOrder || showRatingBadge
+            showOrderButton || showRatingBadge
               ? 'flex-1 justify-evenly'
               : 'w-full justify-center gap-16'
           }`}
@@ -342,53 +258,41 @@ export const PostCard = ({
         </div>
 
         {/* Right: Rating Stars & Order It button */}
-        {canOrder || showRatingBadge ? (
+        {showOrderButton || showRatingBadge ? (
           <div className="flex items-center gap-2">
             {showRatingBadge ? (
               <div
-                role="group"
-                aria-label={`Rating: ${currentRating} out of 5 stars`}
-                onMouseLeave={() => setHoveredRating(null)}
+                role="img"
+                aria-label={`Author rating: ${rating} out of 5 stars`}
                 className="inline-flex items-center gap-0.5 rounded-lg bg-[#8bbbc9] px-2.5 py-1.5"
               >
                 {[1, 2, 3, 4, 5].map((starValue) => (
-                  <InteractiveStar
+                  <Star
                     key={starValue}
-                    starValue={starValue}
-                    displayRating={displayedRating}
-                    onSelect={handleSelectRating}
-                    onHover={setHoveredRating}
+                    aria-hidden="true"
+                    className={`h-4 w-4 shrink-0 ${
+                      starValue <= rating
+                        ? 'fill-[#facc15] text-[#facc15]'
+                        : 'fill-white text-white'
+                    }`}
                   />
                 ))}
               </div>
             ) : null}
 
-            {canOrder && !ordered ? (
+            {showOrderButton ? (
               <button
                 type="button"
-                onClick={() => {
-                  void handleOrder();
-                }}
-                disabled={isOrdering}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#8bbbc9] px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                onClick={handleOrderClick}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#8bbbc9] px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 active:scale-[0.98]"
               >
-                {isOrdering ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <PizzaIcon />
-                )}
+                <PizzaIcon />
                 <span>Order It</span>
               </button>
             ) : null}
           </div>
         ) : null}
       </div>
-
-      {orderError ? (
-        <div className="px-4 pb-2 text-right text-xs text-[#ed4956]">
-          {orderError}
-        </div>
-      ) : null}
 
       {/* 4. Caption */}
       {caption ? (
