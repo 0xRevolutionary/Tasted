@@ -63,6 +63,9 @@ const readLegacyErrorMessage = (data: unknown): string | null => {
   if ('err' in data && typeof (data as { err: unknown }).err === 'string') {
     return (data as { err: string }).err;
   }
+  if ('error' in data && typeof (data as { error: unknown }).error === 'string') {
+    return (data as { error: string }).error;
+  }
   if ('detail' in data && typeof (data as { detail: unknown }).detail === 'string') {
     return (data as { detail: string }).detail;
   }
