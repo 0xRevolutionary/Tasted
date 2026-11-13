@@ -2,7 +2,7 @@ import { useAuth } from '@/app/providers/AuthProvider';
 import { paths } from '@/app/router/paths';
 import { restaurantsApi } from '@/services/api/restaurants';
 import type { MenuItemId, PostId, RestaurantId, UserAccountType, UserId } from '@/types';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Star } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -17,7 +17,7 @@ export interface PostCardProps {
   readonly menuItemId?: MenuItemId;
   readonly photoUrl: string;
   readonly caption?: string;
-  /** Rating from 0 to 5. */
+  /** Author's rating from creation; display-only. */
   readonly rating?: number;
   /** Whether the current user has already ordered from this post. */
   readonly hasOrdered?: boolean;
@@ -28,7 +28,6 @@ export interface PostCardProps {
   readonly onLikeToggle?: (postId: PostId, nextLiked: boolean) => void;
   readonly onCommentClick?: (postId: PostId) => void;
   readonly onFollowToggle?: (authorId: UserId | undefined, nextFollowing: boolean) => void;
-  readonly onRatingChange?: (postId: PostId, newRating: number) => void;
   readonly className?: string;
 }
 
@@ -115,52 +114,6 @@ const PizzaIcon = () => (
   </svg>
 );
 
-const InteractiveStar = ({
-  starValue,
-  displayRating,
-  onSelect,
-  onHover,
-}: {
-  starValue: number;
-  displayRating: number;
-  onSelect: (value: number) => void;
-  onHover: (value: number | null) => void;
-}) => {
-  const fillAmount = Math.max(0, Math.min(1, displayRating - (starValue - 1)));
-  const clipId = `star-clip-${starValue}-${Math.round(fillAmount * 100)}`;
-
-  return (
-    <button
-      type="button"
-      onClick={() => onSelect(starValue)}
-      onMouseEnter={() => onHover(starValue)}
-      onFocus={() => onHover(starValue)}
-      onBlur={() => onHover(null)}
-      aria-label={`Rate ${starValue} out of 5 stars`}
-      className="cursor-pointer p-0.5 transition-transform hover:scale-115 active:scale-95"
-    >
-      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
-        <defs>
-          <clipPath id={clipId}>
-            <rect x="0" y="0" width={24 * fillAmount} height="24" />
-          </clipPath>
-        </defs>
-        <path
-          d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
-          fill="#ffffff"
-        />
-        {fillAmount > 0 ? (
-          <path
-            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
-            fill="#facc15"
-            clipPath={`url(#${clipId})`}
-          />
-        ) : null}
-      </svg>
-    </button>
-  );
-};
-
 export const PostCard = ({
   id,
   authorId,
@@ -171,7 +124,7 @@ export const PostCard = ({
   menuItemId,
   photoUrl,
   caption,
-  rating: initialRating = 0,
+  rating = 0,
   hasOrdered: initialHasOrdered = false,
   likesCount = 0,
   commentsCount = 0,
@@ -180,7 +133,6 @@ export const PostCard = ({
   onLikeToggle,
   onCommentClick,
   onFollowToggle,
-  onRatingChange,
   className = '',
 }: PostCardProps) => {
   const { user } = useAuth();
@@ -193,8 +145,6 @@ export const PostCard = ({
   const [ordered, setOrdered] = useState(initialHasOrdered);
   const [isOrdering, setIsOrdering] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
-  const [currentRating, setCurrentRating] = useState(initialRating);
-  const [hoveredRating, setHoveredRating] = useState<number | null>(null);
 
   const isOwnPost = Boolean(
     user &&
@@ -204,7 +154,7 @@ export const PostCard = ({
 
   // Only allow ordering when both restaurantId and menuItemId exist
   const canOrder = Boolean(restaurantId && menuItemId);
-  const showRatingBadge = currentRating > 0 || ordered;
+  const showRatingBadge = rating > 0 || ordered;
 
   const handleLike = () => {
     const nextLiked = !liked;
@@ -239,13 +189,7 @@ export const PostCard = ({
     }
   };
 
-  const handleSelectRating = (newRating: number) => {
-    setCurrentRating(newRating);
-    onRatingChange?.(id, newRating);
-  };
-
   const totalLikes = Math.max(0, likesCount + likeDelta);
-  const displayedRating = hoveredRating ?? currentRating;
   const profileLabel = authorName.trim().length > 0 ? authorName : 'user';
 
   const avatarContent =
@@ -356,18 +300,19 @@ export const PostCard = ({
           <div className="flex items-center gap-2">
             {showRatingBadge ? (
               <div
-                role="group"
-                aria-label={`Rating: ${currentRating} out of 5 stars`}
-                onMouseLeave={() => setHoveredRating(null)}
+                role="img"
+                aria-label={`Author rating: ${rating} out of 5 stars`}
                 className="inline-flex items-center gap-0.5 rounded-lg bg-[#8bbbc9] px-2.5 py-1.5"
               >
                 {[1, 2, 3, 4, 5].map((starValue) => (
-                  <InteractiveStar
+                  <Star
                     key={starValue}
-                    starValue={starValue}
-                    displayRating={displayedRating}
-                    onSelect={handleSelectRating}
-                    onHover={setHoveredRating}
+                    aria-hidden="true"
+                    className={`h-4 w-4 shrink-0 ${
+                      starValue <= rating
+                        ? 'fill-[#facc15] text-[#facc15]'
+                        : 'fill-white text-white'
+                    }`}
                   />
                 ))}
               </div>
