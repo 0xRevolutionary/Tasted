@@ -1,8 +1,7 @@
 import { useAuth } from '@/app/providers/AuthProvider';
 import { paths } from '@/app/router/paths';
-import { restaurantsApi } from '@/services/api/restaurants';
 import type { MenuItemId, PostId, RestaurantId, UserAccountType, UserId } from '@/types';
-import { Loader2, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -19,8 +18,6 @@ export interface PostCardProps {
   readonly caption?: string;
   /** Author's rating from creation; display-only. */
   readonly rating?: number;
-  /** Whether the current user has already ordered from this post. */
-  readonly hasOrdered?: boolean;
   readonly likesCount?: number;
   readonly commentsCount?: number;
   readonly isLiked?: boolean;
@@ -28,38 +25,14 @@ export interface PostCardProps {
   readonly onLikeToggle?: (postId: PostId, nextLiked: boolean) => void;
   readonly onCommentClick?: (postId: PostId) => void;
   readonly onFollowToggle?: (authorId: UserId | undefined, nextFollowing: boolean) => void;
+  /** Reserved for the future order page; navigation is not wired yet. */
+  readonly onOrderClick?: (
+    postId: PostId,
+    restaurantId: RestaurantId,
+    menuItemId: MenuItemId,
+  ) => void;
   readonly className?: string;
 }
-
-const extractOrderErrorMessage = (err: unknown): string => {
-  if (typeof err === 'object' && err !== null) {
-    const details = (err as { details?: unknown }).details;
-    if (typeof details === 'object' && details !== null) {
-      const backendError =
-        (details as { error?: unknown; err?: unknown }).error ?? (details as { err?: unknown }).err;
-      if (typeof backendError === 'string' && backendError.trim().length > 0) {
-        return backendError;
-      }
-    }
-
-    const responseData = (err as { response?: { data?: unknown } }).response?.data;
-    if (typeof responseData === 'object' && responseData !== null) {
-      const dataError =
-        (responseData as { error?: unknown; err?: unknown; message?: unknown }).error ??
-        (responseData as { err?: unknown }).err ??
-        (responseData as { message?: unknown }).message;
-      if (typeof dataError === 'string' && dataError.trim().length > 0) {
-        return dataError;
-      }
-    }
-  }
-
-  if (err instanceof Error && err.message) {
-    return err.message;
-  }
-
-  return 'Could not place order.';
-};
 
 const HeartIcon = ({ liked }: { liked: boolean }) => (
   <svg
@@ -120,12 +93,12 @@ export const PostCard = ({
   authorName,
   authorAvatarUrl,
   location,
+  authorRole,
   restaurantId,
   menuItemId,
   photoUrl,
   caption,
   rating = 0,
-  hasOrdered: initialHasOrdered = false,
   likesCount = 0,
   commentsCount = 0,
   isLiked: initialLiked = false,
@@ -133,6 +106,7 @@ export const PostCard = ({
   onLikeToggle,
   onCommentClick,
   onFollowToggle,
+  onOrderClick,
   className = '',
 }: PostCardProps) => {
   const { user } = useAuth();
@@ -142,19 +116,19 @@ export const PostCard = ({
   const [following, setFollowing] = useState(initialFollowing);
   const [avatarFailed, setAvatarFailed] = useState(false);
 
-  const [ordered, setOrdered] = useState(initialHasOrdered);
-  const [isOrdering, setIsOrdering] = useState(false);
-  const [orderError, setOrderError] = useState<string | null>(null);
-
   const isOwnPost = Boolean(
     user &&
     ((authorId && user.id === authorId) ||
       user.username.toLowerCase() === authorName.toLowerCase()),
   );
 
-  // Only allow ordering when both restaurantId and menuItemId exist
+  // Only allow ordering when both restaurantId and menuItemId exist.
   const canOrder = Boolean(restaurantId && menuItemId);
-  const showRatingBadge = rating > 0 || ordered;
+  // A business author should never see the order action on their own post.
+  const isFoodBusinessAuthor =
+    isOwnPost && (authorRole === 'food_business' || user?.role === 'food_business');
+  const showOrderButton = canOrder && !isFoodBusinessAuthor;
+  const showRatingBadge = rating > 0;
 
   const handleLike = () => {
     const nextLiked = !liked;
@@ -169,23 +143,9 @@ export const PostCard = ({
     onFollowToggle?.(authorId, nextFollowing);
   };
 
-  const handleOrder = async () => {
-    if (!restaurantId || !menuItemId) {
-      setOrderError('Cannot place order: missing restaurant or menu item.');
-      return;
-    }
-    if (isOrdering || ordered) return;
-
-    setOrderError(null);
-    setIsOrdering(true);
-
-    try {
-      await restaurantsApi.createOrder(restaurantId, menuItemId);
-      setOrdered(true);
-    } catch (err: unknown) {
-      setOrderError(extractOrderErrorMessage(err));
-    } finally {
-      setIsOrdering(false);
+  const handleOrderClick = () => {
+    if (restaurantId && menuItemId) {
+      onOrderClick?.(id, restaurantId, menuItemId);
     }
   };
 
@@ -270,7 +230,9 @@ export const PostCard = ({
       <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3">
         <div
           className={`flex items-center ${
-            canOrder || showRatingBadge ? 'flex-1 justify-evenly' : 'w-full justify-center gap-16'
+            showOrderButton || showRatingBadge
+              ? 'flex-1 justify-evenly'
+              : 'w-full justify-center gap-16'
           }`}
         >
           <button
@@ -296,7 +258,7 @@ export const PostCard = ({
         </div>
 
         {/* Right: Rating Stars & Order It button */}
-        {canOrder || showRatingBadge ? (
+        {showOrderButton || showRatingBadge ? (
           <div className="flex items-center gap-2">
             {showRatingBadge ? (
               <div
@@ -318,26 +280,19 @@ export const PostCard = ({
               </div>
             ) : null}
 
-            {canOrder && !ordered ? (
+            {showOrderButton ? (
               <button
                 type="button"
-                onClick={() => {
-                  void handleOrder();
-                }}
-                disabled={isOrdering}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#8bbbc9] px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                onClick={handleOrderClick}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#8bbbc9] px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 active:scale-[0.98]"
               >
-                {isOrdering ? <Loader2 className="h-4 w-4 animate-spin" /> : <PizzaIcon />}
+                <PizzaIcon />
                 <span>Order It</span>
               </button>
             ) : null}
           </div>
         ) : null}
       </div>
-
-      {orderError ? (
-        <div className="px-4 pb-2 text-right text-xs text-[#ed4956]">{orderError}</div>
-      ) : null}
 
       {/* 4. Caption */}
       {caption ? (
