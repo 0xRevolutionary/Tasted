@@ -8,6 +8,7 @@ export type { Restaurant, RestaurantId } from './restaurant';
 export type {
   SearchEntityType,
   SearchMenuItem,
+  SearchOrdering,
   SearchPagination,
   SearchPost,
   SearchResponse,
