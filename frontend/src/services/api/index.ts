@@ -14,7 +14,12 @@ export { ordersApi } from './orders';
 export { postsApi } from './posts';
 export type { CreatePostRequest, PostsQuery } from './posts';
 export { restaurantsApi } from './restaurants';
-export type { BackendMenuItem, BackendRestaurant } from './restaurants';
+export type {
+  BackendMenuItem,
+  BackendRestaurant,
+  CreateMenuItemRequest,
+  CreateMenuItemResponse,
+} from './restaurants';
 export { searchApi } from './search';
 export type { SearchParams } from './search';
 export { uploadsApi, toPublicMediaUrl } from './uploads';
