@@ -495,6 +495,12 @@ Headless Firefox checks confirmed:
 This is a pre-existing project configuration gap, not a search implementation
 failure.
 
+### Demo data
+
+The deterministic test dataset used for sorting, filtering and pagination checks
+is documented in
+[docs/engineering/testing/search-demo-data.md](../engineering/testing/search-demo-data.md).
+
 ---
 
 ## 11. Known limitations and follow-ups
