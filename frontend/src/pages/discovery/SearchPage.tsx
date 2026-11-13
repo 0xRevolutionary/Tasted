@@ -8,6 +8,7 @@ import {
   SearchResultsSkeleton,
   SearchSortSelect,
   SearchTypeFilter,
+  getSearchPageSize,
   useSearch,
   useSearchState,
 } from '@/features/search';
@@ -28,11 +29,13 @@ const hasResults = (data: SearchResponse): boolean =>
 export const SearchPage = () => {
   const { input, setInput, query, type, ordering, page, setType, setOrdering, setPage } =
     useSearchState();
+  const pageSize = getSearchPageSize(type);
   const { data, error, isPending, isError, refetch } = useSearch({
     q: query,
     type,
     ordering,
     page,
+    pageSize,
   });
 
   const hasQuery = query.trim().length > 0;

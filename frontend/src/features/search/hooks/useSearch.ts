@@ -8,6 +8,7 @@ export type UseSearchOptions = {
   readonly type: SearchType;
   readonly ordering?: SearchOrdering;
   readonly page?: number;
+  readonly pageSize: number;
 };
 
 export const searchKeys = {
@@ -21,6 +22,7 @@ export const searchKeys = {
         type: options.type,
         ordering: options.ordering ?? null,
         page: options.page ?? 1,
+        pageSize: options.pageSize,
       },
     ] as const,
 };
@@ -36,12 +38,14 @@ export const useSearch = ({
   type,
   ordering,
   page = 1,
+  pageSize,
 }: UseSearchOptions): UseQueryResult<SearchResponse, ApiError> => {
   const normalizedQuery = q.trim();
 
   return useQuery<SearchResponse, ApiError>({
-    queryKey: searchKeys.query({ q: normalizedQuery, type, ordering, page }),
-    queryFn: ({ signal }) => searchApi.search({ q: normalizedQuery, type, ordering, page }, signal),
+    queryKey: searchKeys.query({ q: normalizedQuery, type, ordering, page, pageSize }),
+    queryFn: ({ signal }) =>
+      searchApi.search({ q: normalizedQuery, type, ordering, page, page_size: pageSize }, signal),
     enabled: normalizedQuery.length > 0,
   });
 };

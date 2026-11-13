@@ -1,7 +1,10 @@
 export {
+  ALL_RESULTS_PAGE_SIZE,
   DEFAULT_SEARCH_ORDERING,
+  FILTERED_RESULTS_PAGE_SIZE,
   SEARCH_ORDERING_OPTIONS,
   SEARCH_TYPE_OPTIONS,
+  getSearchPageSize,
   isSearchOrdering,
   isSearchType,
 } from './constants';

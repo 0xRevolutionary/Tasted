@@ -45,6 +45,7 @@ export const SearchResults = ({ data, type, onSelectType }: SearchResultsProps) 
         users !== undefined && users.items.length > 0 ? (
           <SearchSection
             title="Users"
+            rendered={users.items.length}
             total={users.pagination.total_items}
             action={type === 'all' ? seeAll('users') : undefined}
           >
@@ -61,6 +62,7 @@ export const SearchResults = ({ data, type, onSelectType }: SearchResultsProps) 
         posts !== undefined && posts.items.length > 0 ? (
           <SearchSection
             title="Posts"
+            rendered={posts.items.length}
             total={posts.pagination.total_items}
             action={type === 'all' ? seeAll('posts') : undefined}
           >
@@ -77,6 +79,7 @@ export const SearchResults = ({ data, type, onSelectType }: SearchResultsProps) 
         menuItems !== undefined && menuItems.items.length > 0 ? (
           <SearchSection
             title="Menu items"
+            rendered={menuItems.items.length}
             total={menuItems.pagination.total_items}
             action={type === 'all' ? seeAll('menu_items') : undefined}
           >
