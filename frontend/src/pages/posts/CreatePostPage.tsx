@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, ImagePlus, Star, X, XCircle } from 'lucide-react';
 import { useAuth } from '@/app/providers/AuthProvider';
@@ -36,6 +36,9 @@ export const CreatePostPage = () => {
   // Restaurant validation & menu state
   const [restaurants, setRestaurants] = useState<BackendRestaurant[]>([]);
   const [restaurantInput, setRestaurantInput] = useState('');
+  const [selectedRestaurant, setSelectedRestaurant] = useState<BackendRestaurant | null>(null);
+  const [isRestaurantDropdownOpen, setIsRestaurantDropdownOpen] = useState(false);
+  const restaurantDropdownRef = useRef<HTMLDivElement | null>(null);
   const [myRestaurant, setMyRestaurant] = useState<BackendRestaurant | null>(null);
   const [menuItems, setMenuItems] = useState<BackendMenuItem[]>([]);
   const [selectedMenuItemId, setSelectedMenuItemId] = useState('');
@@ -84,28 +87,51 @@ export const CreatePostPage = () => {
     };
   }, [isRestaurantUser]);
 
-  // Exact match first, falling back to a unique partial/fuzzy match
-  const matchedRestaurant: BackendRestaurant | null = useMemo(() => {
-    if (isRestaurantUser) {
-      return myRestaurant;
-    }
-    const query = restaurantInput.trim().toLowerCase();
-    if (!query) return null;
+  // The restaurant must be explicitly chosen from the suggestions.
+  const matchedRestaurant = isRestaurantUser ? myRestaurant : selectedRestaurant;
 
-    const exactMatch = restaurants.find((r) => r.name.trim().toLowerCase() === query);
-    if (exactMatch) return exactMatch;
-
-    const partialMatches = restaurants.filter((r) => r.name.trim().toLowerCase().includes(query));
-    return partialMatches.length === 1 ? (partialMatches[0] ?? null) : null;
-  }, [isRestaurantUser, myRestaurant, restaurantInput, restaurants]);
-
-  // Partial-match suggestions when multiple restaurants match the typed query
+  // Match suggestions as soon as the user types; never auto-select one.
   const matchingSuggestions: BackendRestaurant[] = useMemo(() => {
-    if (isRestaurantUser || matchedRestaurant) return [];
+    if (isRestaurantUser) {
+      return [];
+    }
+
     const query = restaurantInput.trim().toLowerCase();
-    if (!query) return [];
-    return restaurants.filter((r) => r.name.toLowerCase().includes(query)).slice(0, 5);
-  }, [isRestaurantUser, matchedRestaurant, restaurantInput, restaurants]);
+    if (!query) {
+      return [];
+    }
+
+    return restaurants
+      .filter((restaurant) => restaurant.name.toLowerCase().includes(query))
+      .slice(0, 8);
+  }, [isRestaurantUser, restaurantInput, restaurants]);
+
+  const showRestaurantSuggestions =
+    !isRestaurantUser &&
+    isRestaurantDropdownOpen &&
+    selectedRestaurant === null &&
+    matchingSuggestions.length > 0;
+
+  useEffect(() => {
+    if (!isRestaurantDropdownOpen) {
+      return;
+    }
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        restaurantDropdownRef.current !== null &&
+        !restaurantDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsRestaurantDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, [isRestaurantDropdownOpen]);
 
   // 2. When a valid restaurant is matched (or owned), fetch its available menu items
   useEffect(() => {
@@ -145,6 +171,20 @@ export const CreatePostPage = () => {
     () => availableMenuItems.find((item) => item.id === selectedMenuItemId) ?? null,
     [availableMenuItems, selectedMenuItemId],
   );
+
+  const handleRestaurantInputChange = (value: string) => {
+    setRestaurantInput(value);
+    setSelectedRestaurant(null);
+    setIsRestaurantDropdownOpen(true);
+    setError(null);
+  };
+
+  const handleRestaurantSelect = (restaurant: BackendRestaurant) => {
+    setSelectedRestaurant(restaurant);
+    setRestaurantInput(restaurant.name);
+    setIsRestaurantDropdownOpen(false);
+    setError(null);
+  };
 
   const handleImageFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -189,7 +229,7 @@ export const CreatePostPage = () => {
     }
 
     if (!matchedRestaurant) {
-      setError('Please enter an available restaurant name.');
+      setError('Please select a restaurant from the suggestions.');
       return;
     }
 
@@ -333,54 +373,70 @@ export const CreatePostPage = () => {
                 <label htmlFor="post-restaurant" className="text-xs font-semibold text-[#8e8e8e]">
                   Restaurant name *
                 </label>
-                <input
-                  id="post-restaurant"
-                  type="text"
-                  value={restaurantInput}
-                  onChange={(e) => {
-                    setRestaurantInput(e.target.value);
-                    setError(null);
-                  }}
-                  placeholder={
-                    isLoadingRestaurants
-                      ? 'Loading available restaurants...'
-                      : 'Type restaurant name...'
-                  }
-                  disabled={isLoadingRestaurants}
-                  required
-                  className="w-full rounded-lg border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-sm text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none disabled:opacity-50"
-                />
 
-                {/* Clickable partial-match suggestions when multiple restaurants match */}
-                {matchingSuggestions.length > 0 ? (
-                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                    <span className="text-[11px] text-[#8e8e8e]">Matches:</span>
-                    {matchingSuggestions.map((resto) => (
-                      <button
-                        key={resto.id}
-                        type="button"
-                        onClick={() => {
-                          setRestaurantInput(resto.name);
-                          setError(null);
-                        }}
-                        className="cursor-pointer rounded-md border border-[#dbdbdb] bg-[#f0f2f5] px-2 py-0.5 text-xs font-medium text-[#1a1a1a] hover:bg-[#e4e6eb]"
-                      >
-                        {resto.name}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
+                <div ref={restaurantDropdownRef} className="relative">
+                  <input
+                    id="post-restaurant"
+                    type="text"
+                    value={restaurantInput}
+                    onChange={(event) => {
+                      handleRestaurantInputChange(event.target.value);
+                    }}
+                    onFocus={() => {
+                      if (selectedRestaurant === null) {
+                        setIsRestaurantDropdownOpen(true);
+                      }
+                    }}
+                    placeholder={
+                      isLoadingRestaurants
+                        ? 'Loading available restaurants...'
+                        : 'Type restaurant name...'
+                    }
+                    disabled={isLoadingRestaurants}
+                    required
+                    autoComplete="off"
+                    aria-expanded={showRestaurantSuggestions}
+                    aria-controls="restaurant-suggestions"
+                    className="w-full rounded-lg border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-sm text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none disabled:opacity-50"
+                  />
+
+                  {showRestaurantSuggestions ? (
+                    <ul
+                      id="restaurant-suggestions"
+                      className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-[#dbdbdb] bg-white py-1 shadow-lg"
+                    >
+                      {matchingSuggestions.map((restaurant) => (
+                        <li key={restaurant.id}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handleRestaurantSelect(restaurant);
+                            }}
+                            className="flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2 text-left text-sm text-[#1a1a1a] hover:bg-[#f0f2f5]"
+                          >
+                            <span className="truncate">{restaurant.name}</span>
+                            {restaurant.city ? (
+                              <span className="shrink-0 text-[11px] text-[#8e8e8e]">
+                                {restaurant.city}
+                              </span>
+                            ) : null}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
 
                 {/* Validation Feedback */}
                 {hasTypedRestaurant ? (
-                  matchedRestaurant ? (
+                  selectedRestaurant !== null ? (
                     <p className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600">
                       <CheckCircle2 className="h-4 w-4 shrink-0" />
-                      <span>Matched restaurant: {matchedRestaurant.name}</span>
+                      <span>Selected restaurant: {selectedRestaurant.name}</span>
                     </p>
                   ) : matchingSuggestions.length > 0 ? (
                     <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8e8e8e]">
-                      <span>Multiple restaurants match. Choose one of the suggestions above.</span>
+                      <span>Select a restaurant from the suggestions.</span>
                     </p>
                   ) : (
                     <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#ed4956]">
