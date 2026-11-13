@@ -65,7 +65,7 @@ Type, ordering and page are read from the same URL
         ↓
 useSearch derives a React Query key from q, type, ordering and page
         ↓
-searchApi.search({ q, type, ordering, page, page_size: 20 })
+searchApi.search({ q, type, ordering, page, page_size: type === 'all' ? 5 : 15 })
         ↓
 Axios client adds base URL, auth token and error normalisation
         ↓
@@ -87,7 +87,7 @@ Changing the query, type or ordering resets the page to 1.
 ### Endpoint
 
 ```text
-GET /api/search/?q=<query>&type=all&page_size=20
+GET /api/search/?q=<query>&type=all&page_size=5
 ```
 
 Optional parameters:
@@ -95,7 +95,7 @@ Optional parameters:
 - `type` — `all`, `posts`, `users`, `menu_items`
 - `ordering` — type-specific ordering (see below)
 - `page` — positive integer, defaults to 1
-- `page_size` — positive integer, defaults to 20 in the frontend
+- `page_size` — positive integer; 5 for the All preview, 15 for a filtered view
 
 ### Supported types
 
@@ -121,7 +121,7 @@ envelope:
       "items": [],
       "pagination": {
         "page": 1,
-        "page_size": 20,
+        "page_size": 5,
         "total_items": 0,
         "total_pages": 1,
         "has_next": false,
@@ -134,9 +134,11 @@ envelope:
 }
 ```
 
-Every result section has its own pagination object. The All view displays the
-first page of each section; a filtered view uses the selected section's
-pagination controls.
+Every result section has its own pagination object. The All view displays up to 5
+items per section; a filtered view displays up to 15 items per page and uses the
+selected section's pagination controls. Section headers show
+`Showing X of Y results`, where `X` is the number of cards currently rendered and
+`Y` is the backend's total matching count.
 
 ### Supported orderings
 
@@ -204,7 +206,8 @@ values, and optional result sections.
 Added `frontend/src/services/api/search.ts`.
 
 - Calls `/api/search/`.
-- Defaults to `type=all`, `page=1`, `page_size=20`.
+- Accepts `type`, `ordering`, `page` and `page_size`.
+- Uses `page_size=5` for the All preview and `page_size=15` for filtered views.
 - Trims the query before sending.
 - Returns `response.data` directly because the endpoint is bare.
 - Forwards an optional `AbortSignal` so React Query can cancel stale requests.
@@ -407,7 +410,7 @@ application shell:
 
 Follow-up checks also fixed two card details found during browser verification:
 
-- Result counters now use `1 result` / `N results` instead of always plural.
+- Result counters now use `Showing X of Y results` instead of only the total.
 - Post and menu-item images now fall back to a placeholder icon when the image
   URL fails to load.
 - Follower counts now use `1 follower` / `N followers`.
@@ -465,12 +468,12 @@ All matched files use Prettier code style!
 Discovery was seeded and synced, then queried through nginx:
 
 ```text
-GET https://localhost:8443/api/search/?q=s&type=all&page_size=20
+GET https://localhost:8443/api/search/?q=s&type=all&page_size=5
 → posts: 2, users: 1, menu_items: 1
 ```
 
 ```text
-GET https://localhost:8443/api/search/?q=w&type=all&page_size=20
+GET https://localhost:8443/api/search/?q=w&type=all&page_size=5
 → posts: 1, users: 2, menu_items: 0
 ```
 
@@ -483,10 +486,14 @@ GET https://localhost:8443/search?q=ramen → 200
 Headless Firefox checks confirmed:
 
 - All view renders the three result sections and “See all” actions.
+- All view limits each section to 5 cards; with the demo dataset it shows
+  `Showing 5 of 6 results` for users and `Showing 5 of 60 results` for posts.
 - Users filter shows only users and the Username sort select.
+- Posts filter shows up to 15 cards per page and reports
+  `Showing 15 of 60 results` with `Page 1 of 4`.
 - Posts filter with `ordering=highest_rated` orders posts by rating.
-- Posts filter with `page=2` shows `Page 2 of 2`, with Previous enabled and Next
-  disabled.
+- Posts filter with `page=2` shows `Page 2 of 4` with Previous and Next enabled.
+- Page 4 shows `Page 4 of 4` with Next disabled.
 - Desktop (`1366 × 2200`) and mobile (`390 × 1200`) layouts render correctly.
 
 ### Not runnable
@@ -505,7 +512,7 @@ is documented in
 
 ## 11. Known limitations and follow-ups
 
-1. **No pagination in the All view.** It shows the first page of each section and
+1. **No pagination in the All view.** It shows up to 5 items per section and
    relies on “See all” to reach the filtered, paginated view.
 2. **No global sort in the All view.** Sorting is type-specific because only
    `newest` and `oldest` are valid for every entity type.

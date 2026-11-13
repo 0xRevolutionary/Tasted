@@ -76,9 +76,10 @@ q=ramen,  type=all        → posts, users, and menu items containing "ramen"
 Suggested manual checks:
 
 - `type=users` shows all six demo users.
-- `type=posts` supports sorting and pagination (60 posts).
-- `type=menu_items` shows the seeded dishes.
-- The All view shows each non-empty section with a “See all” action.
+- `type=posts` supports sorting and pagination (60 posts, 15 per page).
+- The All view previews 5 posts, 5 users, and 5 menu items where available.
+- Section headers show `Showing X of Y results`, where `X` is the number of
+  rendered cards and `Y` is the total number of matching records.
 
 ## Notes
 
