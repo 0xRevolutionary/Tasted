@@ -37,7 +37,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const queryClient = useQueryClient();
 
   const [status, setStatus] = useState<AuthStatus>(() =>
-    authTokenStore.getAccess() === null ? 'unauthenticated' : 'loading',
+    authTokenStore.getAccess() === null && authTokenStore.getRefresh() === null
+      ? 'unauthenticated'
+      : 'loading',
   );
   const [user, setUser] = useState<User | null>(null);
   const [customAvatarUrl, setCustomAvatarUrl] = useState<string | null>(null);
