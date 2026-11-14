@@ -2,7 +2,7 @@ import { useAuth } from '@/app/providers/AuthProvider';
 import { paths } from '@/app/router/paths';
 import type { MenuItemId, PostId, RestaurantId, UserAccountType, UserId } from '@/types';
 import { Star } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useFollowUser } from '@/features/users';
 
@@ -117,6 +117,11 @@ export const PostCard = ({
   const [likeDelta, setLikeDelta] = useState(0);
   const [following, setFollowing] = useState(initialFollowing);
   const [avatarFailed, setAvatarFailed] = useState(false);
+
+  // Keep the button in sync when the author profile loads or changes.
+  useEffect(() => {
+    setFollowing(initialFollowing);
+  }, [authorId, initialFollowing]);
 
   const isOwnPost = Boolean(
     user &&
