@@ -2,7 +2,6 @@
 export const paths = {
   home: '/',
   homeAuthed: '/home',
-  discover: '/discover',
   search: '/search',
   create: '/create',
   messages: '/messages',
