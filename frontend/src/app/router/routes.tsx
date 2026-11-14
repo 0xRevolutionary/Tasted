@@ -10,7 +10,7 @@ import { FeedPage } from '@/pages/feed/FeedPage';
 import { SearchPage } from '@/pages/discovery/SearchPage';
 import { MessagesPage } from '@/pages/messaging/MessagesPage';
 import { ChatPage } from '@/pages/messaging/ChatPage';
-import { NotificationsPage } from '@/pages/notifications/NotificationsPage';
+import { RestaurantsPage } from '@/pages/restaurants/RestaurantsPage';
 import { CreatePostPage } from '@/pages/posts/CreatePostPage';
 import { PostDetailPage } from '@/pages/posts/PostDetailPage';
 import { RestaurantDetailPage } from '@/pages/restaurants/RestaurantDetailPage';
@@ -68,7 +68,7 @@ export const routes: RouteObject[] = [
       { path: 'create', element: <CreatePostPage /> },
       { path: 'messages', element: <MessagesPage /> },
       { path: 'messages/:conversationId', element: <ChatPage /> },
-      { path: 'notifications', element: <NotificationsPage /> },
+      { path: 'restaurants', element: <RestaurantsPage /> },
       { path: 'settings', element: <SettingsPage /> },
     ],
   },

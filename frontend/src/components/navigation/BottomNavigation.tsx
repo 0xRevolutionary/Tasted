@@ -6,7 +6,7 @@ const NAV_ITEMS = [
   { to: paths.homeAuthed, icon: '/home.svg', alt: 'Home', label: 'Home' },
   { to: paths.search, icon: '/search.svg', alt: 'Search', label: 'Search' },
   { to: paths.messages, icon: '/send.svg', alt: 'Messages', label: 'Messages' },
-  { to: paths.notifications, icon: '/restaurant.svg', alt: 'Restaurants', label: 'Restaurants' },
+  { to: paths.restaurants, icon: '/restaurant.svg', alt: 'Restaurants', label: 'Restaurants' },
 ] as const;
 
 /**
