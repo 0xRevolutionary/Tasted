@@ -2,6 +2,7 @@ import { useAuth } from '@/app/providers/AuthProvider';
 import { paths } from '@/app/router/paths';
 import { ErrorMessage } from '@/components/feedback';
 import { Button, ButtonLink } from '@/components/ui';
+import { OrdersSection } from '@/features/orders';
 import {
   EditProfileForm,
   UserProfile,
@@ -91,6 +92,9 @@ export const UserProfilePage = () => {
   const resolvedPosts: readonly ProfilePost[] =
     fetchedPosts && fetchedPosts.length > 0 ? fetchedPosts : FALLBACK_POSTS;
 
+  const ordersMode: 'business' | 'customer' =
+    (authUser?.role ?? fetchedUser?.role) === 'food_business' ? 'business' : 'customer';
+
   const handleAvatarChange = (file: File, previewUrl: string) => {
     updateAvatar(previewUrl);
     if (authUser?.id && authUser.id !== 'me') {
@@ -174,6 +178,10 @@ export const UserProfilePage = () => {
           editableAvatar={isOwnProfile}
           friendsHref={paths.friends(isOwnProfile ? 'me' : effectiveUserId)}
           onAvatarChange={handleAvatarChange}
+          ordersLabel={ordersMode === 'business' ? 'Restaurant orders' : 'My orders'}
+          ordersContent={
+            isOwnProfile && isAuthenticated ? <OrdersSection mode={ordersMode} /> : undefined
+          }
           isLoading={
             (isUserPending || isPostsPending) &&
             fetchedUser === undefined &&
