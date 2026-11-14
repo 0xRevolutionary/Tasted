@@ -25,7 +25,7 @@ export const RequireAuth = ({ children }: { children: ReactNode }) => {
   }
 
   if (status !== 'authenticated') {
-    return <Navigate to={paths.home} replace />;
+    return <Navigate to={paths.login} replace />;
   }
 
   return <>{children}</>;
