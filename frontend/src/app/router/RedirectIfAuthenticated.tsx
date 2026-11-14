@@ -1,27 +1,15 @@
 import { useAuth } from '@/app/providers/AuthProvider';
 import { paths } from '@/app/router/paths';
-import {
-  Card,
-  CardBody,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  ButtonLink,
-  Skeleton,
-} from '@/components/ui';
-import { Outlet } from 'react-router-dom';
+import { Skeleton } from '@/components/ui';
+import { Navigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
 
 /**
- * Route-level authentication gate
- * (docs/engineering/architecture/frontend.md:9.2).
+ * Public-route gate.
  *
- * Renders an inline notice instead of redirecting so every route stays reachable
- * and testable while the authentication flow does not exist. Tightening this to a
- * redirect to `paths.login` is a change local to this file.
- *
- * This is a routing affordance, not a security control: the API remains the
- * authority on who may read or write a resource.
+ * Redirects authenticated users to the authenticated home page (`paths.homeAuthed`)
+ * so they cannot see the landing or auth screens while signed in. Shows a loading
+ * state while the session is being verified.
  */
 export const RedirectIfAuthenticated = ({ children }: { children: ReactNode }) => {
   const { status } = useAuth();
@@ -35,16 +23,9 @@ export const RedirectIfAuthenticated = ({ children }: { children: ReactNode }) =
     );
   }
 
-  if (status == 'authenticated') {
-    return <Navigate to={paths.homeAuthed} replace />
+  if (status === 'authenticated') {
+    return <Navigate to={paths.homeAuthed} replace />;
   }
 
   return <>{children}</>;
 };
-
-/** Pathless layout route form of the guard, so several routes can share it. */
-export const RedirectIfAuthenticated = () => (
-  <RequireAuth>
-    <Outlet />
-  </RequireAuth>
-);
