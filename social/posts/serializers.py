@@ -13,6 +13,10 @@ class RestaurantServiceUnavailable(APIException):
     default_code = "restaurant_service_unavailable"
 
 class PostSerializer(serializers.ModelSerializer):
+
+    likes_count = serializers.IntegerField(read_only=True)
+    comments_count = serializers.IntegerField(read_only=True)
+    is_liked = serializers.BooleanField(read_only=True)
     class Meta:
         model = Post
         fields = '__all__'

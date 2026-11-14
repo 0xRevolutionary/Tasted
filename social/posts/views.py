@@ -1,4 +1,5 @@
 from django.db import IntegrityError
+from django.db.models import Count, Exists, OuterRef
 
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import ValidationError
@@ -28,10 +29,23 @@ class PostViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         if self.request.user.role not in Post.PostType.values:
             raise ValidationError({"PostType": ["Invalid PostType"]})
-        serializer.save(user_id=self.request.user.id, post_type=self.request.user.role)
-    
+        post = serializer.save(user_id=self.request.user.id, post_type=self.request.user.role)
+        serializer.instance = Post.objects.annotate(
+            likes_count=Count('likes', distinct=True),
+            comments_count=Count('comments', distinct=True),
+            is_liked=Exists(
+                Like.objects.filter(post=OuterRef('pk'), user_id=self.request.user.id)
+            ),
+        ).get(pk=post.pk)
+
     def get_queryset(self):
-        queryset = Post.objects.all()
+        queryset = Post.objects.annotate(
+            likes_count=Count('likes', distinct=True),
+            comments_count=Count('comments', distinct=True),
+            is_liked=Exists(
+                Like.objects.filter(post=OuterRef('pk'), user_id=self.request.user.id)
+            ),
+        ).order_by('-created_at', '-id')
         restaurant_id = self.request.query_params.get('restaurant_id')
         user_id = self.request.query_params.get('user_id')
         if restaurant_id:
