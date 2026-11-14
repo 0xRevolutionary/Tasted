@@ -44,8 +44,7 @@ export const routes: RouteObject[] = [
     element: <AppLayout />,
     errorElement: <RouteErrorElement />,
     children: [
-      { path: 'home', element: <HomePage /> },
-      { path: 'discover', element: <FeedPage /> },
+      { path: 'home', element: <FeedPage /> },
       { path: 'search', element: <SearchPage /> },
       { path: 'profile', element: <UserProfilePage /> },
       { path: 'profile/friends', element: <UserFriendsPage /> },
