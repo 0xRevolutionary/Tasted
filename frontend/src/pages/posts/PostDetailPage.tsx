@@ -12,9 +12,7 @@ const PostDetailContent = ({ post }: { post: Post }) => {
   const { customAvatarUrl, user } = useAuth();
   const { data: author } = useUserProfile(post.user_id);
 
-  const isCurrentUsersPost = Boolean(
-    user && post.user_id && post.user_id === user.id,
-  );
+  const isCurrentUsersPost = Boolean(user && post.user_id && post.user_id === user.id);
 
   return (
     <PostCard
@@ -22,14 +20,14 @@ const PostDetailContent = ({ post }: { post: Post }) => {
       authorId={post.user_id}
       authorName={author?.username ?? 'Unknown user'}
       authorAvatarUrl={
-        author?.avatarUrl ||
-        (isCurrentUsersPost ? customAvatarUrl || user?.avatarUrl : undefined)
+        author?.avatarUrl || (isCurrentUsersPost ? customAvatarUrl || user?.avatarUrl : undefined)
       }
       photoUrl={post.photo_url ?? post.imageUrl ?? ''}
       caption={post.caption}
       rating={post.rating ?? undefined}
       restaurantId={post.restaurant_id}
       menuItemId={post.menu_item_id ?? undefined}
+      isFollowing={author?.isFollowing ?? false}
     />
   );
 };

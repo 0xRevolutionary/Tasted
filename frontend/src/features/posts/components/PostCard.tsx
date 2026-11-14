@@ -2,8 +2,9 @@ import { useAuth } from '@/app/providers/AuthProvider';
 import { paths } from '@/app/router/paths';
 import type { MenuItemId, PostId, RestaurantId, UserAccountType, UserId } from '@/types';
 import { Star } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useFollowUser } from '@/features/users';
 
 export interface PostCardProps {
   readonly id: PostId;
@@ -110,11 +111,17 @@ export const PostCard = ({
   className = '',
 }: PostCardProps) => {
   const { user } = useAuth();
+  const followAuthor = useFollowUser();
 
   const [liked, setLiked] = useState(initialLiked);
   const [likeDelta, setLikeDelta] = useState(0);
   const [following, setFollowing] = useState(initialFollowing);
   const [avatarFailed, setAvatarFailed] = useState(false);
+
+  // Keep the button in sync when the author profile loads or changes.
+  useEffect(() => {
+    setFollowing(initialFollowing);
+  }, [authorId, initialFollowing]);
 
   const isOwnPost = Boolean(
     user &&
@@ -137,10 +144,21 @@ export const PostCard = ({
     onLikeToggle?.(id, nextLiked);
   };
 
-  const handleFollow = () => {
+  const handleFollowToggle = () => {
+    if (authorId === undefined || followAuthor.isPending) {
+      return;
+    }
+
     const nextFollowing = !following;
-    setFollowing(nextFollowing);
-    onFollowToggle?.(authorId, nextFollowing);
+    followAuthor.mutate(
+      { userId: authorId, follow: nextFollowing },
+      {
+        onSuccess: () => {
+          setFollowing(nextFollowing);
+          onFollowToggle?.(authorId, nextFollowing);
+        },
+      },
+    );
   };
 
   const handleOrderClick = () => {
@@ -204,8 +222,10 @@ export const PostCard = ({
         {!isOwnPost ? (
           <button
             type="button"
-            onClick={handleFollow}
-            className={`shrink-0 cursor-pointer rounded-xl px-5 py-1.5 text-sm font-medium transition-colors ${
+            onClick={handleFollowToggle}
+            disabled={followAuthor.isPending}
+            aria-busy={followAuthor.isPending || undefined}
+            className={`shrink-0 cursor-pointer rounded-xl px-5 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
               following
                 ? 'bg-[#f0f2f5] text-[#1a1a1a] hover:bg-[#e4e6eb]'
                 : 'bg-[#8bbbc9] text-white'
