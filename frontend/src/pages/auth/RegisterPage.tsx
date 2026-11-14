@@ -41,14 +41,14 @@ const floatingInputClass = cn(
   'peer w-full bg-[#fafafa] border border-[#dbdbdb] rounded-[3px] px-4 pt-5 pb-1.5 text-sm text-black',
   'placeholder-transparent',
   'focus:outline-none focus:border-[#8e8e8e]',
-  'disabled:opacity-50 disabled:cursor-not-allowed'
+  'disabled:opacity-50 disabled:cursor-not-allowed',
 );
 
 const floatingLabelClass = cn(
   'absolute left-4 top-3 text-sm text-[#8e8e8e] pointer-events-none transition-all duration-200',
   'peer-placeholder-shown:top-3 peer-placeholder-shown:text-sm',
   'peer-focus:top-1.5 peer-focus:text-[10px] peer-focus:text-[#8e8e8e]',
-  'peer-[&:not(:placeholder-shown)]:top-1.5 peer-[&:not(:placeholder-shown)]:text-[10px] peer-[&:not(:placeholder-shown)]:text-[#8e8e8e]'
+  'peer-[&:not(:placeholder-shown)]:top-1.5 peer-[&:not(:placeholder-shown)]:text-[10px] peer-[&:not(:placeholder-shown)]:text-[#8e8e8e]',
 );
 
 export const RegisterPage = () => {
@@ -69,8 +69,7 @@ export const RegisterPage = () => {
   const isPasswordValid = password.length >= 6;
 
   // Restaurant validation constraints matching the Django model
-  const isRestaurantNameValid =
-    restaurant.name.trim().length > 0 && restaurant.name.length <= 200;
+  const isRestaurantNameValid = restaurant.name.trim().length > 0 && restaurant.name.length <= 200;
   const isRestaurantEmailValid =
     restaurant.email.trim().length === 0 ||
     (restaurant.email.includes('@') && restaurant.email.length <= 50);
@@ -80,8 +79,7 @@ export const RegisterPage = () => {
     role !== 'food_business' ||
     (isRestaurantNameValid && isRestaurantEmailValid && isOpeningHoursValid);
 
-  const isFormValid =
-    isUsernameValid && isEmailValid && isPasswordValid && isRestaurantValid;
+  const isFormValid = isUsernameValid && isEmailValid && isPasswordValid && isRestaurantValid;
 
   const handleUsernameChange = (e: ChangeEvent<HTMLInputElement>) => {
     setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, ''));
@@ -98,9 +96,7 @@ export const RegisterPage = () => {
     if (error) setError(null);
   };
 
-  const handleRestaurantChange = (
-    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
+  const handleRestaurantChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setRestaurant((prev) => ({
       ...prev,
@@ -129,8 +125,7 @@ export const RegisterPage = () => {
     setError(null);
 
     try {
-      const restaurantPayload =
-        role === 'food_business' ? buildRestaurantPayload() : undefined;
+      const restaurantPayload = role === 'food_business' ? buildRestaurantPayload() : undefined;
 
       const { access, refresh } = await authApi.register({
         username,
@@ -158,11 +153,7 @@ export const RegisterPage = () => {
     <div className="w-full max-h-full overflow-y-auto px-6 py-4 bg-[#fafafa]">
       {/* Logo */}
       <div className="flex justify-center mb-6 overflow-hidden">
-        <img
-          src="/tasted.svg"
-          alt="Tasted"
-          className="h-14 w-auto object-contain scale-[5]"
-        />
+        <img src="/tasted.svg" alt="Tasted" className="h-14 w-auto object-contain scale-[5]" />
       </div>
 
       {/* Register Form */}
@@ -412,10 +403,7 @@ export const RegisterPage = () => {
                   className={floatingInputClass}
                   disabled={isLoading}
                 />
-                <label
-                  htmlFor="restaurant-opening-hours"
-                  className={floatingLabelClass}
-                >
+                <label htmlFor="restaurant-opening-hours" className={floatingLabelClass}>
                   Opening hours (HH:MM:SS)
                 </label>
               </div>
@@ -442,11 +430,7 @@ export const RegisterPage = () => {
         )}
 
         {/* Error Message */}
-        {error && (
-          <div className="text-center text-xs text-[#ed4956] min-h-[18px]">
-            {error}
-          </div>
-        )}
+        {error && <div className="text-center text-xs text-[#ed4956] min-h-[18px]">{error}</div>}
 
         {/* Submit Button */}
         <button
@@ -457,7 +441,7 @@ export const RegisterPage = () => {
             'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8bbbc9] focus-visible:ring-offset-2',
             isFormValid && !isLoading
               ? 'bg-[#8bbbc9] hover:bg-[#78aab8] active:bg-[#6b9ba9] cursor-pointer'
-              : 'bg-[#8bbbc9] opacity-40 cursor-not-allowed pointer-events-none'
+              : 'bg-[#8bbbc9] opacity-40 cursor-not-allowed pointer-events-none',
           )}
         >
           {isLoading ? (

@@ -12,11 +12,7 @@ export const HomePage = () => (
           aria-label="Tasted home"
           className="flex h-12 items-center overflow-y-hidden transition-opacity hover:opacity-80"
         >
-          <img
-            src="/tasted.svg"
-            alt="Tasted"
-            className="h-32 w-auto max-w-none object-contain"
-          />
+          <img src="/tasted.svg" alt="Tasted" className="h-32 w-auto max-w-none object-contain" />
         </Link>
 
         <nav aria-label="Authentication" className="flex items-center gap-4 sm:gap-6">
