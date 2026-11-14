@@ -1,5 +1,6 @@
 import { AppLayout, AuthLayout, PublicLayout } from '@/app/layouts';
-import { RequireAuthLayout } from '@/app/router/RequireAuth';
+import { RequireAuth } from '@/app/router/RequireAuth';
+import { RedirectIfAuthenticated } from '@/app/router/RedirectIfAuthenticated';
 import { RouteErrorElement } from '@/app/router/RouteErrorElement';
 import { HomePage } from '@/pages/HomePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
@@ -28,12 +29,20 @@ import type { RouteObject } from 'react-router-dom';
  */
 export const routes: RouteObject[] = [
   {
-    element: <PublicLayout />,
+    element: (
+      <RedirectIfAuthenticated>
+        <PublicLayout />
+      </RedirectIfAuthenticated>
+    ),
     errorElement: <RouteErrorElement />,
     children: [{ index: true, element: <HomePage /> }],
   },
   {
-    element: <AuthLayout />,
+    element: (
+      <RedirectIfAuthenticated>
+        <AuthLayout />
+      </RedirectIfAuthenticated>
+    ),
     errorElement: <RouteErrorElement />,
     children: [
       { path: 'auth/login', element: <LoginPage /> },
@@ -41,7 +50,11 @@ export const routes: RouteObject[] = [
     ],
   },
   {
-    element: <AppLayout />,
+    element: (
+      <RequireAuth>
+        <AppLayout />
+      </RequireAuth>
+    ),
     errorElement: <RouteErrorElement />,
     children: [
       { path: 'home', element: <FeedPage /> },
@@ -52,16 +65,11 @@ export const routes: RouteObject[] = [
       { path: 'user/:userId', element: <UserProfilePage /> },
       { path: 'user/:userId/friends', element: <UserFriendsPage /> },
       { path: 'restaurant/:restaurantId', element: <RestaurantDetailPage /> },
-      {
-        element: <RequireAuthLayout />,
-        children: [
-          { path: 'create', element: <CreatePostPage /> },
-          { path: 'messages', element: <MessagesPage /> },
-          { path: 'messages/:conversationId', element: <ChatPage /> },
-          { path: 'notifications', element: <NotificationsPage /> },
-          { path: 'settings', element: <SettingsPage /> },
-        ],
-      },
+      { path: 'create', element: <CreatePostPage /> },
+      { path: 'messages', element: <MessagesPage /> },
+      { path: 'messages/:conversationId', element: <ChatPage /> },
+      { path: 'notifications', element: <NotificationsPage /> },
+      { path: 'settings', element: <SettingsPage /> },
     ],
   },
   { path: '*', element: <NotFoundPage /> },
