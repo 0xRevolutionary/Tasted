@@ -92,6 +92,9 @@ export const UserProfilePage = () => {
   const resolvedPosts: readonly ProfilePost[] =
     fetchedPosts && fetchedPosts.length > 0 ? fetchedPosts : FALLBACK_POSTS;
 
+  const ordersMode: 'business' | 'customer' =
+    (authUser?.role ?? fetchedUser?.role) === 'food_business' ? 'business' : 'customer';
+
   const handleAvatarChange = (file: File, previewUrl: string) => {
     updateAvatar(previewUrl);
     if (authUser?.id && authUser.id !== 'me') {
@@ -169,30 +172,23 @@ export const UserProfilePage = () => {
           onSaved={() => setIsEditing(false)}
         />
       ) : (
-        <>
-          <UserProfile
-            user={resolvedUser}
-            posts={resolvedPosts}
-            editableAvatar={isOwnProfile}
-            friendsHref={paths.friends(isOwnProfile ? 'me' : effectiveUserId)}
-            onAvatarChange={handleAvatarChange}
-            isLoading={
-              (isUserPending || isPostsPending) &&
-              fetchedUser === undefined &&
-              authUser === null &&
-              !isOwnProfile
-            }
-          />
-
-          {isOwnProfile && isAuthenticated ? (
-            <OrdersSection
-              mode={
-                (authUser?.role ?? fetchedUser?.role) === 'food_business' ? 'business' : 'customer'
-              }
-              className="mt-8"
-            />
-          ) : null}
-        </>
+        <UserProfile
+          user={resolvedUser}
+          posts={resolvedPosts}
+          editableAvatar={isOwnProfile}
+          friendsHref={paths.friends(isOwnProfile ? 'me' : effectiveUserId)}
+          onAvatarChange={handleAvatarChange}
+          ordersLabel={ordersMode === 'business' ? 'Restaurant orders' : 'My orders'}
+          ordersContent={
+            isOwnProfile && isAuthenticated ? <OrdersSection mode={ordersMode} /> : undefined
+          }
+          isLoading={
+            (isUserPending || isPostsPending) &&
+            fetchedUser === undefined &&
+            authUser === null &&
+            !isOwnProfile
+          }
+        />
       )}
     </>
   );
