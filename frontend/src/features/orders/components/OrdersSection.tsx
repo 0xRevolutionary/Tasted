@@ -1,14 +1,12 @@
 import { ErrorMessage } from '@/components/feedback';
 import { Button, Skeleton } from '@/components/ui';
-import { cn, type ClassValue } from '@/lib/cn';
 import type { Order } from '@/types';
-import { Check, ClipboardList, ShoppingBag } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useCompleteOrder, useMyOrders, useRestaurantOrders } from '../hooks/useOrders';
 
 export type OrdersSectionProps = {
   /** `customer` shows orders placed by the user; `business` shows incoming orders. */
   readonly mode: 'customer' | 'business';
-  readonly className?: ClassValue;
 };
 
 const formatOrderDate = (value?: string): string => {
@@ -72,7 +70,7 @@ const OrderRow = ({ order, mode, onComplete, isCompleting }: OrderRowProps) => {
  * Customers see the orders they placed; business profiles see the orders made
  * to their restaurant and can mark them as done, which removes them.
  */
-export const OrdersSection = ({ mode, className }: OrdersSectionProps) => {
+export const OrdersSection = ({ mode }: OrdersSectionProps) => {
   const myOrders = useMyOrders(mode === 'customer');
   const restaurantOrders = useRestaurantOrders(mode === 'business');
   const ordersQuery = mode === 'customer' ? myOrders : restaurantOrders;
@@ -80,69 +78,58 @@ export const OrdersSection = ({ mode, className }: OrdersSectionProps) => {
 
   const orders = ordersQuery.data ?? [];
   const title = mode === 'customer' ? 'My orders' : 'Restaurant orders';
-  const Icon = mode === 'customer' ? ShoppingBag : ClipboardList;
 
   return (
-    <section
-      aria-label={title}
-      className={cn('mx-auto w-full max-w-[56rem] border-t border-[#dbdbdb]', className)}
-    >
-      <div className="flex w-full justify-center">
-        <div className="-mt-px flex items-center gap-1.5 border-t border-[#262626] py-3 text-xs font-semibold tracking-widest text-[#262626] uppercase">
-          <Icon size={14} aria-hidden="true" />
-          <span>{title}</span>
+    <section aria-label={title} className="flex flex-col gap-2">
+      <h2 className="sr-only">{title}</h2>
+
+      {ordersQuery.isPending ? (
+        <div className="flex flex-col gap-2" aria-busy="true" aria-label={`Loading ${title}`}>
+          {Array.from({ length: 3 }).map((_, index) => (
+            <Skeleton key={index} className="h-16 w-full" rounded="s" />
+          ))}
         </div>
-      </div>
+      ) : null}
 
-      <div className="flex flex-col gap-2 px-2 pb-8 tablet:px-6">
-        {ordersQuery.isPending ? (
-          <div className="flex flex-col gap-2" aria-busy="true" aria-label={`Loading ${title}`}>
-            {Array.from({ length: 3 }).map((_, index) => (
-              <Skeleton key={index} className="h-16 w-full" rounded="s" />
-            ))}
-          </div>
-        ) : null}
+      {ordersQuery.isError ? (
+        <ErrorMessage
+          title={`Could not load ${title.toLowerCase()}`}
+          message={ordersQuery.error.message}
+          onRetry={() => {
+            void ordersQuery.refetch();
+          }}
+        />
+      ) : null}
 
-        {ordersQuery.isError ? (
-          <ErrorMessage
-            title={`Could not load ${title.toLowerCase()}`}
-            message={ordersQuery.error.message}
-            onRetry={() => {
-              void ordersQuery.refetch();
-            }}
-          />
-        ) : null}
+      {completeOrder.isError ? (
+        <p role="alert" className="text-m text-content-negative">
+          {completeOrder.error.message}
+        </p>
+      ) : null}
 
-        {completeOrder.isError ? (
-          <p role="alert" className="text-m text-content-negative">
-            {completeOrder.error.message}
-          </p>
-        ) : null}
+      {!ordersQuery.isPending && !ordersQuery.isError && orders.length === 0 ? (
+        <p className="px-2 py-6 text-center text-m text-content-tertiary">
+          {mode === 'customer'
+            ? 'Orders you place will appear here.'
+            : 'Orders placed at your restaurant will appear here.'}
+        </p>
+      ) : null}
 
-        {!ordersQuery.isPending && !ordersQuery.isError && orders.length === 0 ? (
-          <p className="px-2 py-6 text-center text-m text-content-tertiary">
-            {mode === 'customer'
-              ? 'Orders you place will appear here.'
-              : 'Orders placed at your restaurant will appear here.'}
-          </p>
-        ) : null}
-
-        {orders.length > 0 ? (
-          <ul className="flex flex-col gap-2">
-            {orders.map((order) => (
-              <OrderRow
-                key={order.id}
-                order={order}
-                mode={mode}
-                isCompleting={completeOrder.isPending && completeOrder.variables === order.id}
-                onComplete={(orderId) => {
-                  completeOrder.mutate(orderId);
-                }}
-              />
-            ))}
-          </ul>
-        ) : null}
-      </div>
+      {orders.length > 0 ? (
+        <ul className="flex flex-col gap-2">
+          {orders.map((order) => (
+            <OrderRow
+              key={order.id}
+              order={order}
+              mode={mode}
+              isCompleting={completeOrder.isPending && completeOrder.variables === order.id}
+              onComplete={(orderId) => {
+                completeOrder.mutate(orderId);
+              }}
+            />
+          ))}
+        </ul>
+      ) : null}
     </section>
   );
 };
