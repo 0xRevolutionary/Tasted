@@ -2,3 +2,4 @@ export { PostCard } from './components/PostCard';
 export type { PostCardProps } from './components/PostCard';
 export { useCreatePost } from './hooks/useCreatePost';
 export { postKeys, usePost } from './hooks/usePost';
+export { FeedPostItem } from './components/FeedPostItem';
