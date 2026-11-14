@@ -73,6 +73,14 @@ export const postsApi = {
     return unwrapPostsList(response.data);
   },
 
+  async getPostsPage(query?: PostsQuery): Promise<DrfPaginatedList<Post>> {
+    const response = await apiClient.get<ApiEnvelope<readonly Post[]> | DrfPaginatedList<Post>>(
+      '/api/social/posts/',
+      { params: query }
+    );
+    return response.data as DrfPaginatedList<Post>;
+  },
+
   async getUserPosts(userId: UserId, query?: PageQuery): Promise<readonly Post[]> {
     return this.getPosts({ ...query, user_id: userId });
   },
