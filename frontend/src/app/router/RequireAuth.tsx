@@ -36,20 +36,7 @@ export const RequireAuth = ({ children }: { children: ReactNode }) => {
   }
 
   if (status !== 'authenticated') {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Sign in to continue</CardTitle>
-          <CardDescription>
-            This page needs an account. Sign-in is not wired up yet, so the guard is showing a
-            placeholder instead of the page.
-          </CardDescription>
-        </CardHeader>
-        <CardBody>
-          <ButtonLink to={paths.login}>Go to sign in</ButtonLink>
-        </CardBody>
-      </Card>
-    );
+    return <Navigate to={paths.home} replace />
   }
 
   return <>{children}</>;
