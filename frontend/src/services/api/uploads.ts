@@ -5,9 +5,7 @@ export type UploadedPostImage = {
   readonly image_url: string;
 };
 
-const requestBare = async <T>(
-  request: Promise<import('axios').AxiosResponse<T>>,
-): Promise<T> => {
+const requestBare = async <T>(request: Promise<import('axios').AxiosResponse<T>>): Promise<T> => {
   const response = await request;
   return response.data;
 };

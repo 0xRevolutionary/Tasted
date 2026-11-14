@@ -170,10 +170,7 @@ export const usersApi = {
 
   async getIdByUsername(username: string): Promise<UserId> {
     const data = await requestBare(
-      apiClient.get<{readonly id: UserId}>(
-      '/api/user/getIdByUsername',
-      {params: {username}},
-      ),
+      apiClient.get<{ readonly id: UserId }>('/api/user/getIdByUsername', { params: { username } }),
     );
     return data.id;
   },
