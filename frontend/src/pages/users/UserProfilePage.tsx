@@ -2,6 +2,7 @@ import { useAuth } from '@/app/providers/AuthProvider';
 import { paths } from '@/app/router/paths';
 import { ErrorMessage } from '@/components/feedback';
 import { Button, ButtonLink } from '@/components/ui';
+import { OrdersSection } from '@/features/orders';
 import {
   EditProfileForm,
   UserProfile,
@@ -168,19 +169,30 @@ export const UserProfilePage = () => {
           onSaved={() => setIsEditing(false)}
         />
       ) : (
-        <UserProfile
-          user={resolvedUser}
-          posts={resolvedPosts}
-          editableAvatar={isOwnProfile}
-          friendsHref={paths.friends(isOwnProfile ? 'me' : effectiveUserId)}
-          onAvatarChange={handleAvatarChange}
-          isLoading={
-            (isUserPending || isPostsPending) &&
-            fetchedUser === undefined &&
-            authUser === null &&
-            !isOwnProfile
-          }
-        />
+        <>
+          <UserProfile
+            user={resolvedUser}
+            posts={resolvedPosts}
+            editableAvatar={isOwnProfile}
+            friendsHref={paths.friends(isOwnProfile ? 'me' : effectiveUserId)}
+            onAvatarChange={handleAvatarChange}
+            isLoading={
+              (isUserPending || isPostsPending) &&
+              fetchedUser === undefined &&
+              authUser === null &&
+              !isOwnProfile
+            }
+          />
+
+          {isOwnProfile && isAuthenticated ? (
+            <OrdersSection
+              mode={
+                (authUser?.role ?? fetchedUser?.role) === 'food_business' ? 'business' : 'customer'
+              }
+              className="mt-8"
+            />
+          ) : null}
+        </>
       )}
     </>
   );
