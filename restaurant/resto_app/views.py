@@ -231,20 +231,57 @@ class createOrder(APIView):
         
         serializer = serialize_order(data=request.data)
         serializer.is_valid(raise_exception=True)
-        order_instance=serializer.save(user_id=request.user.id, menu_item_id=request.data.get("item_id"),resto_id=resto_id)
+        order_instance=serializer.save(user_id=request.user.id, menu_item_id=request.data.get("item_id"),resto_id=resto_id,status='pending')
         return Response({'order-created-id':order_instance.id}, status=200)
 
 class getOrders(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
     def get(self, request):
+        orders=OrderRequest.objects.filter(user_id=request.user.id)
+        order_id = request.query_params.get("order_id")
+        if order_id:
+            try:
+                order_id = uuid.UUID(order_id)
+            except (ValueError, TypeError, AttributeError):
+                return Response({'error':'invalid order_id'}, status=400)
+            orders = orders.filter(id=order_id)
+            if not orders.first():
+                return Response({'error':'no orders for now'}, status=400)
+        serializer= serialize_order_detail(orders.order_by('-created_at'),many=True)
+        return Response(serializer.data, status=200)
+
+class restaurantOrders(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get_restaurant_ids(self, request):
+        return Restaurant.objects.filter(
+            business_user_id=request.user.id
+        ).values_list('id', flat=True)
+
+    def get(self, request):
+        if request.user.role != "food_business":
+            return Response({'error':'unauthorized to view restaurant orders'}, status=403)
+        orders = OrderRequest.objects.filter(
+            resto_id__in=self.get_restaurant_ids(request)
+        ).order_by('-created_at')
+        serializer = serialize_order_detail(orders, many=True)
+        return Response(serializer.data, status=200)
+
+    def delete(self, request):
+        if request.user.role != "food_business":
+            return Response({'error':'unauthorized to manage restaurant orders'}, status=403)
         order_id = request.query_params.get("order_id")
         try:
             order_id = uuid.UUID(order_id)
         except (ValueError, TypeError, AttributeError):
             return Response({'error':'invalid order_id'}, status=400)
-        orders=OrderRequest.objects.filter(user_id=request.user.id, id=order_id)
-        if not orders.first():
-            return Response({'error':'no orders for now'}, status=400)
-        serializer= serialize_orders(orders,many=True)
-        return Response({'order-data':serializer.data}, status=200)
+        order = OrderRequest.objects.filter(
+            id=order_id,
+            resto_id__in=self.get_restaurant_ids(request),
+        ).first()
+        if not order:
+            return Response({'error':'order not found'}, status=404)
+        order.delete()
+        return Response({'status':'order marked as done'}, status=200)
