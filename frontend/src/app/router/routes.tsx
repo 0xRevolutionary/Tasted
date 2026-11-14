@@ -28,7 +28,11 @@ import type { RouteObject } from 'react-router-dom';
  */
 export const routes: RouteObject[] = [
   {
-    element: <PublicLayout />,
+    element: (
+      <RedirectIfAuthenticated>
+        <PublicLayout />
+      </RedirectIfAuthenticated>
+    ),
     errorElement: <RouteErrorElement />,
     children: [{ index: true, element: <HomePage /> }],
   },
@@ -41,7 +45,11 @@ export const routes: RouteObject[] = [
     ],
   },
   {
-    element: <AppLayout />,
+    element: (
+      <RequireAuth>
+        <AppLayout />
+      </RequireAuth>
+    ),
     errorElement: <RouteErrorElement />,
     children: [
       { path: 'home', element: <FeedPage /> },
