@@ -5,10 +5,68 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from 'axios';
 import { env } from '@/config/env';
-import { getAccessToken } from '@/lib/auth-token';
+import { clearAuthTokens, getAccessToken, getRefreshToken, setAuthTokens } from '@/lib/auth-token';
 import type { ApiEnvelope, ApiErrorBody, ApiErrorDetail } from '@/types';
 
 const REQUEST_TIMEOUT_MS = 15_000;
+
+/** Endpoints that must never trigger the refresh-and-retry flow. */
+const AUTH_ENDPOINTS = ['/api/user/login', '/api/user/register', '/api/user/token_refresh'];
+
+type RetryableRequestConfig = InternalAxiosRequestConfig & {
+  /** Set once a request has already been replayed after a token refresh. */
+  _retried?: boolean;
+};
+
+type RefreshResponse = {
+  readonly access?: string;
+  readonly refresh?: string;
+};
+
+/**
+ * In-flight refresh promise shared by every request that receives a 401 while a
+ * refresh is running, so a burst of expired-token requests performs one refresh.
+ */
+let refreshPromise: Promise<string> | null = null;
+
+const isAuthEndpoint = (url: string | undefined): boolean =>
+  url !== undefined && AUTH_ENDPOINTS.some((endpoint) => url.includes(endpoint));
+
+const requestNewAccessToken = async (): Promise<string> => {
+  const refreshToken = getRefreshToken();
+  if (refreshToken === null) {
+    throw new Error('No refresh token available');
+  }
+
+  // Use a bare axios call: the interceptor must not recurse into itself when
+  // the refresh token is itself rejected with a 401.
+  const { data } = await axios.post<RefreshResponse>(
+    `${env.apiBaseUrl}/api/user/token_refresh`,
+    { refresh: refreshToken },
+    {
+      timeout: REQUEST_TIMEOUT_MS,
+      withCredentials: true,
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    },
+  );
+
+  if (typeof data.access !== 'string' || data.access.length === 0) {
+    throw new Error('Token refresh did not return an access token');
+  }
+
+  setAuthTokens(data.access, data.refresh);
+  return data.access;
+};
+
+/** Refreshes the access token, deduplicating concurrent refresh attempts. */
+const refreshAccessToken = (): Promise<string> => {
+  if (refreshPromise === null) {
+    refreshPromise = requestNewAccessToken().finally(() => {
+      refreshPromise = null;
+    });
+  }
+  return refreshPromise;
+};
 
 export class ApiError extends Error {
   readonly status: number;
@@ -92,10 +150,26 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 
 apiClient.interceptors.response.use(
   (response) => response,
-  (error: AxiosError) => {
+  async (error: AxiosError) => {
     const status = error.response?.status ?? 0;
+    const config = error.config as RetryableRequestConfig | undefined;
 
-    if (status === 401) {
+    if (status === 401 && !isAuthEndpoint(config?.url)) {
+      const canRefresh =
+        config !== undefined && config._retried !== true && getRefreshToken() !== null;
+
+      if (canRefresh) {
+        try {
+          const access = await refreshAccessToken();
+          config._retried = true;
+          config.headers.set('Authorization', `Bearer ${access}`);
+          return apiClient(config);
+        } catch {
+          // The refresh token is expired or rejected: the session is over.
+          clearAuthTokens();
+        }
+      }
+
       onUnauthorized?.();
     }
 
