@@ -1,34 +1,77 @@
 import { ArrowLeft } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import { useAuth } from '@/app/providers/AuthProvider';
 import { paths } from '@/app/router/paths';
 import { ErrorMessage } from '@/components/feedback';
+import { useCreateOrder } from '@/features/orders';
 import { PostCard, usePost } from '@/features/posts';
 import { useUserProfile } from '@/features/users';
-import type { Post } from '@/types';
+import type { MenuItemId, Post, RestaurantId } from '@/types';
 
 const PostDetailContent = ({ post }: { post: Post }) => {
   const { customAvatarUrl, user } = useAuth();
   const { data: author } = useUserProfile(post.user_id);
+  const createOrder = useCreateOrder();
+  const [orderMessage, setOrderMessage] = useState<{
+    readonly kind: 'success' | 'error';
+    readonly text: string;
+  } | null>(null);
 
   const isCurrentUsersPost = Boolean(user && post.user_id && post.user_id === user.id);
 
+  const handleOrder = (_postId: string, restaurantId: RestaurantId, menuItemId: MenuItemId) => {
+    setOrderMessage(null);
+    createOrder.mutate(
+      { restaurantId, menuItemId },
+      {
+        onSuccess: () => {
+          setOrderMessage({
+            kind: 'success',
+            text: 'Order placed. You can track it in the My orders section of your profile.',
+          });
+        },
+        onError: (error) => {
+          setOrderMessage({ kind: 'error', text: error.message });
+        },
+      },
+    );
+  };
+
   return (
-    <PostCard
-      id={post.id}
-      authorId={post.user_id}
-      authorName={author?.username ?? 'Unknown user'}
-      authorAvatarUrl={
-        author?.avatarUrl || (isCurrentUsersPost ? customAvatarUrl || user?.avatarUrl : undefined)
-      }
-      photoUrl={post.photo_url ?? post.imageUrl ?? ''}
-      caption={post.caption}
-      rating={post.rating ?? undefined}
-      restaurantId={post.restaurant_id}
-      menuItemId={post.menu_item_id ?? undefined}
-      isFollowing={author?.isFollowing ?? false}
-    />
+    <>
+      <PostCard
+        id={post.id}
+        authorId={post.user_id}
+        authorName={author?.username ?? 'Unknown user'}
+        authorAvatarUrl={
+          author?.avatarUrl || (isCurrentUsersPost ? customAvatarUrl || user?.avatarUrl : undefined)
+        }
+        photoUrl={post.photo_url ?? post.imageUrl ?? ''}
+        caption={post.caption}
+        rating={post.rating ?? undefined}
+        restaurantId={post.restaurant_id}
+        menuItemId={post.menu_item_id ?? undefined}
+        isFollowing={author?.isFollowing ?? false}
+        onOrderClick={handleOrder}
+        orderPending={createOrder.isPending}
+        orderPlaced={createOrder.isSuccess}
+      />
+
+      {orderMessage !== null ? (
+        <p
+          role={orderMessage.kind === 'error' ? 'alert' : 'status'}
+          className={
+            orderMessage.kind === 'error'
+              ? 'w-full max-w-[470px] text-center text-sm text-content-negative'
+              : 'w-full max-w-[470px] text-center text-sm text-content-positive'
+          }
+        >
+          {orderMessage.text}
+        </p>
+      ) : null}
+    </>
   );
 };
 
@@ -70,7 +113,7 @@ export const PostDetailPage = () => {
 
       {post ? (
         <div className="flex w-full flex-col items-center gap-8">
-          <PostDetailContent post={post} />
+          <PostDetailContent key={post.id} post={post} />
         </div>
       ) : null}
 
