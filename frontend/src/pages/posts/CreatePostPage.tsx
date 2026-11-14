@@ -210,8 +210,6 @@ export const CreatePostPage = () => {
     matchedRestaurant &&
     !isLoadingRestaurants &&
     !isLoadingMenu &&
-    availableMenuItems.length > 0 &&
-    selectedMenuItem &&
     isRatingValid &&
     !isSubmitting,
   );
@@ -233,16 +231,6 @@ export const CreatePostPage = () => {
       return;
     }
 
-    if (availableMenuItems.length === 0) {
-      setError('This restaurant has no available menu items. You cannot post without a menu.');
-      return;
-    }
-
-    if (!selectedMenuItem) {
-      setError('Please select a menu item before posting.');
-      return;
-    }
-
     if (!isRestaurantUser && (rating < 1 || rating > 5)) {
       setError('Please select a star rating (1 to 5 stars).');
       return;
@@ -255,7 +243,6 @@ export const CreatePostPage = () => {
 
     const file = photoFile;
     const restaurant = matchedRestaurant;
-    const menuItem = selectedMenuItem;
 
     setIsSubmitting(true);
     setError(null);
@@ -264,7 +251,7 @@ export const CreatePostPage = () => {
       const upload = await uploadsApi.uploadPostImage(file);
       const payload: CreatePostRequest = {
         restaurant_id: restaurant.id,
-        menu_item_id: menuItem.id,
+        ...(selectedMenuItem ? { menu_item_id: selectedMenuItem.id } : {}),
         caption: caption.trim(),
         photo_url: toPublicMediaUrl(upload.image_url),
         ...(isRestaurantUser ? {} : { rating }),
@@ -452,7 +439,7 @@ export const CreatePostPage = () => {
             {matchedRestaurant ? (
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="post-menu-item" className="text-xs font-semibold text-[#8e8e8e]">
-                  Select menu item *
+                  Select menu item (optional)
                 </label>
                 <select
                   id="post-menu-item"
@@ -462,7 +449,6 @@ export const CreatePostPage = () => {
                     setError(null);
                   }}
                   disabled={isLoadingMenu || availableMenuItems.length === 0}
-                  required
                   className="w-full rounded-lg border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-sm text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none disabled:opacity-50"
                 >
                   {isLoadingMenu ? (
@@ -471,7 +457,7 @@ export const CreatePostPage = () => {
                     <option value="">No menu items available</option>
                   ) : (
                     <>
-                      <option value="">-- Select a menu item --</option>
+                      <option value="">-- No menu item --</option>
                       {availableMenuItems
                         .filter((item) => item.available !== false)
                         .map((item) => (
@@ -488,8 +474,7 @@ export const CreatePostPage = () => {
                   <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#ed4956]">
                     <XCircle className="h-4 w-4 shrink-0" />
                     <span>
-                      This restaurant has no menu items. You can only post if you select a menu
-                      item.
+                      This restaurant has no menu items yet. You can still post without one.
                     </span>
                   </p>
                 ) : null}

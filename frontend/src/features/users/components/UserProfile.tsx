@@ -34,7 +34,7 @@ export interface ProfilePost {
   readonly photo_url?: string;
   readonly imageUrl?: string;
   readonly caption?: string;
-  readonly rating?: number;
+  readonly rating?: number | null;
   readonly created_at?: string;
   readonly user_id?: UserId;
   readonly author_id?: UserId;
