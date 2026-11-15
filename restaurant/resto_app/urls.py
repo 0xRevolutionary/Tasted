@@ -20,4 +20,5 @@ urlpatterns = [
         #order routing
         path('add-order/', createOrder.as_view(), name='createOrder'),
         path('get-order/', getOrders.as_view(), name='get-order'),
+        path('restaurant-orders/', restaurantOrders.as_view(), name='restaurant-orders'),
 ]

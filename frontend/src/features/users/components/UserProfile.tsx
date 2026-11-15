@@ -2,7 +2,7 @@ import { paths } from '@/app/router/paths';
 import { Skeleton } from '@/components/ui';
 import { cn, type ClassValue } from '@/lib/cn';
 import type { PostId, UserId } from '@/types';
-import { Camera, Grid3X3, ImageOff, Star, UtensilsCrossed } from 'lucide-react';
+import { Camera, ClipboardList, Grid3X3, ImageOff, Star, UtensilsCrossed } from 'lucide-react';
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -34,7 +34,7 @@ export interface ProfilePost {
   readonly photo_url?: string;
   readonly imageUrl?: string;
   readonly caption?: string;
-  readonly rating?: number;
+  readonly rating?: number | null;
   readonly created_at?: string;
   readonly user_id?: UserId;
   readonly author_id?: UserId;
@@ -64,6 +64,9 @@ export interface UserProfileProps {
   readonly friendsHref?: string;
   readonly onAvatarChange?: (file: File, previewUrl: string) => void;
   readonly onPostClick?: (post: ProfilePost) => void;
+  /** Optional second profile tab rendered next to "Posts". */
+  readonly ordersLabel?: string;
+  readonly ordersContent?: ReactNode;
   /** When provided, the profile shows Posts and Menu tabs and renders this on the Menu tab. */
   readonly menu?: ReactNode;
   readonly className?: ClassValue;
@@ -157,7 +160,8 @@ const PostGridTile = ({ post, onPostClick }: PostGridTileProps) => {
  *
  * Layout:
  * 1. Header section: User avatar (with Edit Avatar upload picker), username, email, and follower/friend counts.
- * 2. Content section: Responsive 3-column grid rendering the user's posts.
+ * 2. Content section: Responsive 3-column grid rendering the user's posts, with
+ *    optional Menu and Orders tabs supplied by the parent.
  */
 export const UserProfile = ({
   user,
@@ -167,6 +171,8 @@ export const UserProfile = ({
   friendsHref,
   onAvatarChange,
   onPostClick,
+  ordersLabel = 'Orders',
+  ordersContent,
   menu,
   className,
 }: UserProfileProps) => {
@@ -174,13 +180,22 @@ export const UserProfile = ({
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const [previewAvatarUrl, setPreviewAvatarUrl] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'posts' | 'menu'>('posts');
+  const [activeTab, setActiveTab] = useState<'posts' | 'menu' | 'orders'>('posts');
 
   useEffect(() => {
     setActiveTab('posts');
   }, [user.id]);
 
   const propAvatarUrl = user.avatarUrl || user.avatar_url || '';
+  const hasMenuTab = menu !== undefined;
+  const hasOrdersTab = ordersContent !== undefined;
+  const hasTabs = hasMenuTab || hasOrdersTab;
+
+  useEffect(() => {
+    if ((activeTab === 'menu' && !hasMenuTab) || (activeTab === 'orders' && !hasOrdersTab)) {
+      setActiveTab('posts');
+    }
+  }, [activeTab, hasMenuTab, hasOrdersTab]);
 
   useEffect(() => {
     setAvatarFailed(false);
@@ -385,12 +400,18 @@ export const UserProfile = ({
         </div>
       </header>
 
-      {/* 2. Content section: Posts, plus a Menu tab for food businesses */}
+      {/* 2. Content section: Posts, plus Menu and Orders tabs when supplied */}
       <section
-        aria-label={menu !== undefined ? 'Profile content' : 'User posts'}
+        aria-label={
+          activeTab === 'menu' && hasMenuTab
+            ? 'Menu'
+            : activeTab === 'orders' && hasOrdersTab
+              ? ordersLabel
+              : 'User posts'
+        }
         className="w-full border-t border-[#dbdbdb]"
       >
-        {menu !== undefined ? (
+        {hasTabs ? (
           <div
             role="tablist"
             aria-label="Profile sections"
@@ -400,11 +421,12 @@ export const UserProfile = ({
               type="button"
               role="tab"
               id="profile-posts-tab"
-              aria-selected={activeTab === 'posts'}
               aria-controls="profile-posts-panel"
+              aria-selected={activeTab === 'posts'}
               onClick={() => setActiveTab('posts')}
               className={cn(
                 '-mt-px flex cursor-pointer items-center gap-1.5 border-t py-3 text-xs font-semibold tracking-widest uppercase transition-colors',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus',
                 activeTab === 'posts'
                   ? 'border-[#262626] text-[#262626]'
                   : 'border-transparent text-[#8e8e8e] hover:text-[#262626]',
@@ -414,23 +436,47 @@ export const UserProfile = ({
               <span>Posts</span>
             </button>
 
-            <button
-              type="button"
-              role="tab"
-              id="profile-menu-tab"
-              aria-selected={activeTab === 'menu'}
-              aria-controls="profile-menu-panel"
-              onClick={() => setActiveTab('menu')}
-              className={cn(
-                '-mt-px flex cursor-pointer items-center gap-1.5 border-t py-3 text-xs font-semibold tracking-widest uppercase transition-colors',
-                activeTab === 'menu'
-                  ? 'border-[#262626] text-[#262626]'
-                  : 'border-transparent text-[#8e8e8e] hover:text-[#262626]',
-              )}
-            >
-              <UtensilsCrossed size={14} aria-hidden="true" />
-              <span>Menu</span>
-            </button>
+            {hasMenuTab ? (
+              <button
+                type="button"
+                role="tab"
+                id="profile-menu-tab"
+                aria-controls="profile-menu-panel"
+                aria-selected={activeTab === 'menu'}
+                onClick={() => setActiveTab('menu')}
+                className={cn(
+                  '-mt-px flex cursor-pointer items-center gap-1.5 border-t py-3 text-xs font-semibold tracking-widest uppercase transition-colors',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus',
+                  activeTab === 'menu'
+                    ? 'border-[#262626] text-[#262626]'
+                    : 'border-transparent text-[#8e8e8e] hover:text-[#262626]',
+                )}
+              >
+                <UtensilsCrossed size={14} aria-hidden="true" />
+                <span>Menu</span>
+              </button>
+            ) : null}
+
+            {hasOrdersTab ? (
+              <button
+                type="button"
+                role="tab"
+                id="profile-orders-tab"
+                aria-controls="profile-orders-panel"
+                aria-selected={activeTab === 'orders'}
+                onClick={() => setActiveTab('orders')}
+                className={cn(
+                  '-mt-px flex cursor-pointer items-center gap-1.5 border-t py-3 text-xs font-semibold tracking-widest uppercase transition-colors',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus',
+                  activeTab === 'orders'
+                    ? 'border-[#262626] text-[#262626]'
+                    : 'border-transparent text-[#8e8e8e] hover:text-[#262626]',
+                )}
+              >
+                <ClipboardList size={14} aria-hidden="true" />
+                <span>{ordersLabel}</span>
+              </button>
+            ) : null}
           </div>
         ) : (
           <div className="flex w-full justify-center">
@@ -441,15 +487,24 @@ export const UserProfile = ({
           </div>
         )}
 
-        {menu !== undefined && activeTab === 'menu' ? (
-          <div id="profile-menu-panel" role="tabpanel" aria-labelledby="profile-menu-tab">
+        {activeTab === 'menu' && hasMenuTab ? (
+          <div role="tabpanel" id="profile-menu-panel" aria-labelledby="profile-menu-tab">
             {menu}
+          </div>
+        ) : activeTab === 'orders' && hasOrdersTab ? (
+          <div
+            role="tabpanel"
+            id="profile-orders-panel"
+            aria-labelledby="profile-orders-tab"
+            className="px-2 pb-8 tablet:px-6"
+          >
+            {ordersContent}
           </div>
         ) : (
           <div
-            id={menu !== undefined ? 'profile-posts-panel' : undefined}
-            role={menu !== undefined ? 'tabpanel' : undefined}
-            aria-labelledby={menu !== undefined ? 'profile-posts-tab' : undefined}
+            role={hasTabs ? 'tabpanel' : undefined}
+            id={hasTabs ? 'profile-posts-panel' : undefined}
+            aria-labelledby={hasTabs ? 'profile-posts-tab' : undefined}
           >
             {posts.length === 0 ? (
               <div className="flex w-full flex-col items-center justify-center gap-3 px-4 py-12 text-center">

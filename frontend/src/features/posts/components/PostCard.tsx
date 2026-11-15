@@ -26,12 +26,15 @@ export interface PostCardProps {
   readonly onLikeToggle?: (postId: PostId, nextLiked: boolean) => void;
   readonly onCommentClick?: (postId: PostId) => void;
   readonly onFollowToggle?: (authorId: UserId | undefined, nextFollowing: boolean) => void;
-  /** Reserved for the future order page; navigation is not wired yet. */
   readonly onOrderClick?: (
     postId: PostId,
     restaurantId: RestaurantId,
     menuItemId: MenuItemId,
   ) => void;
+  /** Disables the order action while the request is in flight. */
+  readonly orderPending?: boolean;
+  /** Keeps the order action disabled after a successful request. */
+  readonly orderPlaced?: boolean;
   readonly className?: string;
 }
 
@@ -108,6 +111,8 @@ export const PostCard = ({
   onCommentClick,
   onFollowToggle,
   onOrderClick,
+  orderPending = false,
+  orderPlaced = false,
   className = '',
 }: PostCardProps) => {
   const { user } = useAuth();
@@ -304,10 +309,19 @@ export const PostCard = ({
               <button
                 type="button"
                 onClick={handleOrderClick}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#8bbbc9] px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 active:scale-[0.98]"
+                disabled={orderPending || orderPlaced}
+                aria-busy={orderPending || undefined}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#8bbbc9] px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <PizzaIcon />
-                <span>Order It</span>
+                {orderPending ? (
+                  <span
+                    aria-hidden="true"
+                    className="size-4 animate-spin rounded-circle border-2 border-current border-t-transparent"
+                  />
+                ) : (
+                  <PizzaIcon />
+                )}
+                <span>{orderPlaced ? 'Ordered' : orderPending ? 'Ordering…' : 'Order It'}</span>
               </button>
             ) : null}
           </div>

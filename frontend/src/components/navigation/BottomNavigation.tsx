@@ -16,11 +16,13 @@ const NAV_ITEMS = [
 export const BottomNavigation = () => {
   const { user, customAvatarUrl } = useAuth();
   const location = useLocation();
+  const ownProfilePath = user?.id !== undefined ? paths.user(user.id) : null;
 
   const isProfileRoute =
     location.pathname === paths.profile ||
     location.pathname.startsWith(`${paths.profile}/`) ||
-    location.pathname.startsWith('/user/');
+    (ownProfilePath !== null &&
+      (location.pathname == ownProfilePath || location.pathname === paths.friends(user?.id)));
 
   const avatarSrc = customAvatarUrl || user?.avatarUrl || '/no-profile.svg';
 

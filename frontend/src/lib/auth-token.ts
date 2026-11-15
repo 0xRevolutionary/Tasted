@@ -28,8 +28,7 @@ const writeCookie = (name: string, value: string, maxAgeSeconds: number): void =
   if (typeof document === 'undefined') {
     return;
   }
-  const isSecure =
-    typeof window !== 'undefined' && window.location.protocol === 'https:';
+  const isSecure = typeof window !== 'undefined' && window.location.protocol === 'https:';
   const secureFlag = isSecure ? '; Secure' : '';
   document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(
     value,
@@ -40,12 +39,9 @@ const deleteCookie = (name: string): void => {
   if (typeof document === 'undefined') {
     return;
   }
-  const isSecure =
-    typeof window !== 'undefined' && window.location.protocol === 'https:';
+  const isSecure = typeof window !== 'undefined' && window.location.protocol === 'https:';
   const secureFlag = isSecure ? '; Secure' : '';
-  document.cookie = `${encodeURIComponent(
-    name,
-  )}=; path=/; max-age=0; SameSite=Lax${secureFlag}`;
+  document.cookie = `${encodeURIComponent(name)}=; path=/; max-age=0; SameSite=Lax${secureFlag}`;
 };
 
 export const getAccessToken = (): string | null => readCookie(ACCESS_TOKEN_COOKIE);

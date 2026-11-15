@@ -1,8 +1,4 @@
-import {
-  useMutation,
-  useQueryClient,
-  type UseMutationResult,
-} from '@tanstack/react-query';
+import { useMutation, useQueryClient, type UseMutationResult } from '@tanstack/react-query';
 
 import { userKeys } from '@/features/users/hooks/useUserProfile';
 import { postsApi, type ApiError, type CreatePostRequest } from '@/services/api';
@@ -20,10 +16,10 @@ export const useCreatePost = (
         return;
       }
 
-      queryClient.setQueryData<readonly Post[]>(
-        userKeys.posts(userId),
-        (previous) => [post, ...(previous ?? [])],
-      );
+      queryClient.setQueryData<readonly Post[]>(userKeys.posts(userId), (previous) => [
+        post,
+        ...(previous ?? []),
+      ]);
       void queryClient.invalidateQueries({
         queryKey: userKeys.posts(userId),
       });

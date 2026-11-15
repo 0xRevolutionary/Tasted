@@ -1,9 +1,5 @@
 export const Brand = ({ className }: { className?: string }) => (
-  <div
-    className={
-      className ?? 'flex h-12 items-center overflow-y-hidden select-none'
-    }
-  >
+  <div className={className ?? 'flex h-12 items-center overflow-y-hidden select-none'}>
     <img
       src="/tasted.svg"
       alt="Tasted"

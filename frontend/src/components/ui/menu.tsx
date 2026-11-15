@@ -74,15 +74,13 @@ export const UserProfileSidebar = ({
           <ul className="space-y-1 px-4">
             {navItems.map((item, index) => (
               <li key={item.href}>
-                {item.isSeparator && index > 0 && (
-                  <hr className="my-3 border-gray-100" />
-                )}
+                {item.isSeparator && index > 0 && <hr className="my-3 border-gray-100" />}
                 <a
                   href={item.href}
                   className={cn(
                     'flex items-center gap-3 px-3 py-3 rounded-lg',
                     'text-gray-700 hover:bg-gray-50 hover:text-gray-900',
-                    'transition-colors duration-150'
+                    'transition-colors duration-150',
                   )}
                   onClick={onClose}
                 >
@@ -106,12 +104,10 @@ export const UserProfileSidebar = ({
             className={cn(
               'flex items-center gap-3 w-full px-3 py-3 rounded-lg',
               'text-red-600 hover:bg-red-50',
-              'transition-colors duration-150'
+              'transition-colors duration-150',
             )}
           >
-            <span className="flex h-5 w-5 items-center justify-center">
-              {logoutItem.icon}
-            </span>
+            <span className="flex h-5 w-5 items-center justify-center">{logoutItem.icon}</span>
             <span className="font-medium">{logoutItem.label}</span>
           </button>
         </div>
