@@ -127,6 +127,11 @@ export const PostCard = ({
   useEffect(() => {
     setFollowing(initialFollowing);
   }, [authorId, initialFollowing]);
+  
+  useEffect(() => {
+    setLiked(initialLiked);
+    setLikeDelta(0);
+  }, [initialLiked, likesCount]);
 
   const isOwnPost = Boolean(
     user &&
