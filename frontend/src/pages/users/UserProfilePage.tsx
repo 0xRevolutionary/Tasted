@@ -3,6 +3,7 @@ import { paths } from '@/app/router/paths';
 import { ErrorMessage } from '@/components/feedback';
 import { Button, ButtonLink } from '@/components/ui';
 import { OrdersSection } from '@/features/orders';
+import { BusinessMenuSection } from '@/features/restaurants';
 import {
   EditProfileForm,
   UserProfile,
@@ -60,6 +61,8 @@ export const UserProfilePage = () => {
 
   const editableUser = fetchedUser ?? (isOwnProfile ? authUser : null);
   const canEditProfile = isOwnProfile && isAuthenticated && editableUser !== null;
+  const isFoodBusiness =
+    (fetchedUser ?? (isOwnProfile ? authUser : null))?.role === 'food_business';
 
   const resolvedUser: ProfileUser = {
     id: baseUser?.id ?? FALLBACK_USER.id,
@@ -187,6 +190,15 @@ export const UserProfilePage = () => {
             fetchedUser === undefined &&
             authUser === null &&
             !isOwnProfile
+          }
+          menu={
+            isFoodBusiness && resolvedUser.id !== 'me' ? (
+              <BusinessMenuSection
+                businessUserId={resolvedUser.id}
+                businessName={resolvedUser.username}
+                businessAvatarUrl={resolvedUser.avatarUrl}
+              />
+            ) : undefined
           }
         />
       )}

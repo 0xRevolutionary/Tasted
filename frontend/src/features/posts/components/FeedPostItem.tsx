@@ -51,6 +51,7 @@ export const FeedPostItem = ({ post }: { post: Post }) => {
             rating={post.rating ?? undefined}
             restaurantId={post.restaurant_id}
             menuItemId={post.menu_item_id ?? undefined}
+            isFollowing={author?.isFollowing ?? false}
             onOrderClick={handleOrder}
             orderPending={createOrder.isPending}
             orderPlaced={createOrder.isSuccess}

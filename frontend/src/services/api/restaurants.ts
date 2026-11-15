@@ -52,7 +52,7 @@ export const restaurantsApi = {
     return requestBare(apiClient.get<BackendRestaurant[]>('/api/restaurant/user/'));
   },
 
-  /** GET /api/restaurant/menu/items/?resto_id=<id> -> available menu items of a restaurant */
+  /** GET /api/restaurant/menu/items/?resto_id=<id> -> every menu item of a restaurant */
   async getRestaurantMenuItems(restoId: RestaurantId): Promise<BackendMenuItem[]> {
     try {
       const items = await requestBare(
@@ -60,7 +60,7 @@ export const restaurantsApi = {
           params: { resto_id: restoId },
         }),
       );
-      return Array.isArray(items) ? items.filter((item) => item.available !== false) : [];
+      return Array.isArray(items) ? items : [];
     } catch {
       // Backend returns 400 when a restaurant has no menu items yet
       return [];
