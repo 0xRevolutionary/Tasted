@@ -23,4 +23,7 @@ export type Post = {
   readonly imageUrl?: string;
   readonly created_at?: string;
   readonly updated_at?: string;
+  readonly likes_count?: number;
+  readonly comments_count?: number;
+  readonly is_liked?: boolean;
 };

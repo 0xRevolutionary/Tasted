@@ -22,7 +22,12 @@ export type CreatePostRequest = {
   readonly photo_url: string;
 };
 
-type DrfPaginatedList<T> = {
+export type LikeState = {
+  readonly is_liked: boolean;
+  readonly likes_count: number;
+};
+
+export type DrfPaginatedList<T> = {
   readonly count?: number;
   readonly next?: string | null;
   readonly previous?: string | null;
@@ -77,6 +82,16 @@ export const postsApi = {
 
   async createPost(payload: CreatePostRequest): Promise<Post> {
     const response = await apiClient.post<Post>('/api/social/posts/', payload);
+    return response.data;
+  },
+  
+  async likePost(postId: PostId): Promise<LikeState> {
+    const response = await apiClient.post<LikeState>(`/api/social/posts/${postId}/like/`);
+    return response.data;
+  },
+
+  async unlikePost(postId: PostId): Promise<LikeState> {
+    const response = await apiClient.delete<LikeState>(`/api/social/posts/${postId}/like/`);
     return response.data;
   },
 };

@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { postsApi } from '@/services/api/posts';
-import { FeedPostItem } from '@/features/posts';
+import { feedKeys, FeedPostItem } from '@/features/posts';
 import { useRef, useEffect } from 'react';
 import { EmptyState, ErrorMessage } from '@/components/feedback';
 import { Utensils } from 'lucide-react';
@@ -17,7 +17,7 @@ export const FeedPage = () => {
     isFetchingNextPage,
     refetch,
   } = useInfiniteQuery({
-    queryKey: ['feed'],
+    queryKey: feedKeys.all,
     queryFn: ({ pageParam }) => {
       return postsApi.getPostsPage({ page: pageParam });
     },
