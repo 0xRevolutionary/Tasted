@@ -29,7 +29,7 @@ DEBUG = True
 
 SIMPLE_JWT = {
     "SIGNING_KEY": os.environ.get("JWT_SECRET_KEY"),
-    "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
 }
 
 #ALLOWED_HOSTS = [

@@ -30,10 +30,7 @@ type DrfPaginatedList<T> = {
 };
 
 const unwrapPostsList = (
-  payload:
-    | ApiEnvelope<readonly Post[]>
-    | DrfPaginatedList<Post>
-    | readonly Post[],
+  payload: ApiEnvelope<readonly Post[]> | DrfPaginatedList<Post> | readonly Post[],
 ): readonly Post[] => {
   if (Array.isArray(payload)) {
     return payload;
@@ -51,16 +48,9 @@ const unwrapPostsList = (
 
 export const postsApi = {
   async getPost(postId: PostId): Promise<Post> {
-    const response = await apiClient.get<ApiEnvelope<Post> | Post>(
-      `/api/social/posts/${postId}/`,
-    );
+    const response = await apiClient.get<ApiEnvelope<Post> | Post>(`/api/social/posts/${postId}/`);
     const body = response.data;
-    if (
-      typeof body === 'object' &&
-      body !== null &&
-      'data' in body &&
-      body.data !== undefined
-    ) {
+    if (typeof body === 'object' && body !== null && 'data' in body && body.data !== undefined) {
       return body.data;
     }
     return body as Post;
@@ -71,6 +61,14 @@ export const postsApi = {
       ApiEnvelope<readonly Post[]> | DrfPaginatedList<Post> | readonly Post[]
     >('/api/social/posts/', { params: query });
     return unwrapPostsList(response.data);
+  },
+
+  async getPostsPage(query?: PostsQuery): Promise<DrfPaginatedList<Post>> {
+    const response = await apiClient.get<ApiEnvelope<readonly Post[]> | DrfPaginatedList<Post>>(
+      '/api/social/posts/',
+      { params: query },
+    );
+    return response.data as DrfPaginatedList<Post>;
   },
 
   async getUserPosts(userId: UserId, query?: PageQuery): Promise<readonly Post[]> {
