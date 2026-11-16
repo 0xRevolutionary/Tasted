@@ -2,6 +2,7 @@ import {type Post, type PostId} from '@/types';
 import {useMutation, useQueryClient, type InfiniteData} from '@tanstack/react-query';
 import { postsApi, type DrfPaginatedList } from '@/services/api';
 import { feedKeys } from './feedKeys';
+import { postKeys } from './usePost';
 
 type FeedCache = InfiniteData<DrfPaginatedList<Post>> // type to represent the cached data for the feed (an infinite list of posts)
 
@@ -24,23 +25,6 @@ export const useToggleLike = () => {
     return useMutation({
         mutationFn: ({postId, isLiked}: ToggleLikeInput) =>
             isLiked ? postsApi.likePost(postId) : postsApi.unlikePost(postId),
-        onMutate: async ({postId, isLiked}: ToggleLikeInput) => {
-            await queryClient.cancelQueries({queryKey: feedKeys.all});
-            const previous = queryClient.getQueryData<FeedCache>(feedKeys.all);
-            queryClient.setQueryData<FeedCache>(feedKeys.all, (old) =>
-                old === undefined ? old : updatePost(old, postId, (post) => ({
-                    ...post,
-                    is_liked: isLiked,
-                    likes_count: Math.max(0, (post.likes_count ?? 0) + (isLiked ? 1 : -1)),
-                })),
-            );
-            return { previous };
-        },
-        onError: (_error, _input, context) => {
-          if (context?.previous !== undefined) {
-            queryClient.setQueryData(feedKeys.all, context.previous);
-          }
-        },
         onSuccess: (result, { postId }) => {
           queryClient.setQueryData<FeedCache>(feedKeys.all, (old) =>
             old === undefined ? old : updatePost(old, postId, (post) => ({
@@ -49,6 +33,7 @@ export const useToggleLike = () => {
                 likes_count: result.likes_count
             })),
           );
+          queryClient.invalidateQueries({ queryKey: postKeys.detail(postId) }); // flag the casche data as outdated so that it will be refetched next time it's needed
         },
     });
 }

@@ -57,6 +57,9 @@ const PostDetailContent = ({ post }: { post: Post }) => {
         onOrderClick={handleOrder}
         orderPending={createOrder.isPending}
         orderPlaced={createOrder.isSuccess}
+        likesCount={post.likes_count}
+        commentsCount={post.comments_count}
+        isLiked={post.is_liked}
       />
 
       {orderMessage !== null ? (

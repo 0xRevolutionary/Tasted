@@ -3,16 +3,10 @@ import { useUserProfile } from '@/features/users';
 import { PostCard } from '@/features/posts';
 import { useState } from 'react';
 import { useCreateOrder } from '@/features/orders';
-import {useToggleLike} from '@/features/posts/hooks/useToggleLike';
 
 export const FeedPostItem = ({ post }: { post: Post }) => {
     const { data: author } = useUserProfile(post.user_id);
     const createOrder = useCreateOrder();
-    const toggleLike = useToggleLike();
-    
-    const handleLikeToggle = () => {
-        toggleLike.mutate({ postId: post.id, isLiked: !post.is_liked });
-    };
     const [orderMessage, setOrderMessage] = useState<{
         kind: 'success' | 'error';
         text: string;
@@ -55,11 +49,9 @@ export const FeedPostItem = ({ post }: { post: Post }) => {
             onOrderClick={handleOrder}
             orderPending={createOrder.isPending}
             orderPlaced={createOrder.isSuccess}
-            isFollowing={author?.isFollowing ?? false}
             likesCount={post.likes_count}
             commentsCount={post.comments_count}
             isLiked={post.is_liked}
-            onLikeToggle={handleLikeToggle}
         />
         {orderMessage !== null ? (
             <p
