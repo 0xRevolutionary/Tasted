@@ -5,6 +5,8 @@ import { Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useFollowUser } from '@/features/users';
+import {useToggleLike} from '@/features/posts/hooks/useToggleLike';
+
 
 export interface PostCardProps {
   readonly id: PostId;
@@ -23,7 +25,6 @@ export interface PostCardProps {
   readonly commentsCount?: number;
   readonly isLiked?: boolean;
   readonly isFollowing?: boolean;
-  readonly onLikeToggle?: (postId: PostId, nextLiked: boolean) => void;
   readonly onCommentClick?: (postId: PostId) => void;
   readonly onFollowToggle?: (authorId: UserId | undefined, nextFollowing: boolean) => void;
   readonly onOrderClick?: (
@@ -107,7 +108,6 @@ export const PostCard = ({
   commentsCount = 0,
   isLiked: initialLiked = false,
   isFollowing: initialFollowing = false,
-  onLikeToggle,
   onCommentClick,
   onFollowToggle,
   onOrderClick,
@@ -117,6 +117,7 @@ export const PostCard = ({
 }: PostCardProps) => {
   const { user } = useAuth();
   const followAuthor = useFollowUser();
+  const toggleLike = useToggleLike();
 
   const [liked, setLiked] = useState(initialLiked);
   const [likeDelta, setLikeDelta] = useState(0);
@@ -151,7 +152,15 @@ export const PostCard = ({
     const nextLiked = !liked;
     setLiked(nextLiked);
     setLikeDelta((prev) => (nextLiked ? prev + 1 : prev - 1));
-    onLikeToggle?.(id, nextLiked);
+    toggleLike.mutate(
+      { postId: id, isLiked: nextLiked },
+      {
+        onError: () => {
+          setLiked(!nextLiked);
+          setLikeDelta((prev) => (nextLiked ? prev - 1 : prev + 1));
+        },
+      },
+    );
   };
 
   const handleFollowToggle = () => {
