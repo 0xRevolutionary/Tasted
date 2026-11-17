@@ -17,4 +17,6 @@ export const paths = {
   restaurant: (restaurantId: string) => `/restaurant/${restaurantId}`,
   login: '/auth/login',
   register: '/auth/register',
+  privacy: '/privacy',
+  terms: '/terms',
 } as const;
