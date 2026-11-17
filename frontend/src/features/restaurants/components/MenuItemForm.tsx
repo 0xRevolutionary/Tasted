@@ -1,7 +1,8 @@
 import { useId, useState, type ChangeEvent, type FormEvent } from 'react';
-import { ImagePlus, X } from 'lucide-react';
+import { ImagePlus, X, XCircle } from 'lucide-react';
 
 import { useCreateMenuItem } from '@/features/restaurants/hooks/useCreateMenuItem';
+import { MAX_POST_IMAGE_SIZE_BYTES, validateImageSize } from '@/lib/image-upload';
 import type { BackendRestaurant } from '@/services/api';
 
 const PRICE_PATTERN = /^\d{1,6}(\.\d{1,4})?$/;
@@ -33,6 +34,7 @@ export const MenuItemForm = ({ restaurant, onCreated }: MenuItemFormProps) => {
 
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState('');
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('');
@@ -50,6 +52,16 @@ export const MenuItemForm = ({ restaurant, onCreated }: MenuItemFormProps) => {
       return;
     }
 
+    const validationError = validateImageSize(file, MAX_POST_IMAGE_SIZE_BYTES);
+    if (validationError !== null) {
+      setPhotoError(validationError);
+      setPhotoFile(null);
+      setPhotoPreview('');
+      event.target.value = '';
+      return;
+    }
+
+    setPhotoError(null);
     setPhotoFile(file);
     const reader = new FileReader();
     reader.onload = () => {
@@ -64,6 +76,7 @@ export const MenuItemForm = ({ restaurant, onCreated }: MenuItemFormProps) => {
   const clearPhoto = () => {
     setPhotoFile(null);
     setPhotoPreview('');
+    setPhotoError(null);
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -105,7 +118,7 @@ export const MenuItemForm = ({ restaurant, onCreated }: MenuItemFormProps) => {
         <label className="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#dbdbdb] bg-[#fafafa] text-[#8e8e8e] transition-colors hover:border-[#8bbbc9] hover:text-[#1a1a1a]">
           <ImagePlus className="h-10 w-10 text-[#8bbbc9]" />
           <span className="text-sm font-medium">Click to upload a menu photo</span>
-          <span className="text-xs">Optional</span>
+          <span className="text-xs">Optional · up to 5 MB</span>
           <input type="file" accept="image/*" onChange={handlePhotoChange} className="hidden" />
         </label>
       ) : (
@@ -121,6 +134,16 @@ export const MenuItemForm = ({ restaurant, onCreated }: MenuItemFormProps) => {
           </button>
         </div>
       )}
+
+      {photoError !== null ? (
+        <p
+          role="alert"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#ed4956]"
+        >
+          <XCircle className="h-4 w-4 shrink-0" />
+          <span>{photoError}</span>
+        </p>
+      ) : null}
 
       <div className="flex flex-col gap-1">
         <label htmlFor="menu-item-name" className="text-xs font-semibold text-[#8e8e8e]">
