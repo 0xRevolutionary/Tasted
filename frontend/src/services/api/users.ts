@@ -7,6 +7,7 @@
  */
 
 import { getAccessToken } from '@/lib/auth-token';
+import { MAX_AVATAR_SIZE_BYTES, validateImageSize } from '@/lib/image-upload';
 import type { ApiEnvelope, Friend, PageQuery, User, UserId, UserProfileUpdate } from '@/types';
 import { apiClient, requestData } from './client';
 
@@ -181,7 +182,12 @@ export const usersApi = {
     );
   },
 
-  uploadAvatar(userId: UserId, file: File) {
+  async uploadAvatar(userId: UserId, file: File) {
+    const validationError = validateImageSize(file, MAX_AVATAR_SIZE_BYTES);
+    if (validationError !== null) {
+      throw new Error(validationError);
+    }
+
     const formData = new FormData();
     formData.append('user_id', userId);
     formData.append('avatar_pic', file);

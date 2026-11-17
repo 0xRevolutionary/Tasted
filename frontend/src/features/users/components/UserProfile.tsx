@@ -1,6 +1,7 @@
 import { paths } from '@/app/router/paths';
 import { Skeleton } from '@/components/ui';
 import { cn, type ClassValue } from '@/lib/cn';
+import { MAX_AVATAR_SIZE_BYTES, validateImageSize } from '@/lib/image-upload';
 import type { PostId, UserId } from '@/types';
 import { Camera, ClipboardList, Grid3X3, ImageOff, Star, UtensilsCrossed } from 'lucide-react';
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
@@ -40,7 +41,6 @@ export interface ProfilePost {
   readonly author_id?: UserId;
 }
 
-const MAX_AVATAR_SIZE_BYTES = 2 * 1024 * 1024;
 const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 const AVATAR_ACCEPT = ALLOWED_AVATAR_TYPES.join(',');
 
@@ -49,11 +49,7 @@ const validateAvatarFile = (file: File): string | null => {
     return 'Please choose a JPEG, PNG, or WebP image.';
   }
 
-  if (file.size > MAX_AVATAR_SIZE_BYTES) {
-    return 'Avatar size must be 2 MB or smaller.';
-  }
-
-  return null;
+  return validateImageSize(file, MAX_AVATAR_SIZE_BYTES);
 };
 
 export interface UserProfileProps {

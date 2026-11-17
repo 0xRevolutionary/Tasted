@@ -1,3 +1,4 @@
+import { MAX_POST_IMAGE_SIZE_BYTES, validateImageSize } from '@/lib/image-upload';
 import { apiClient } from './client';
 
 export type UploadedPostImage = {
@@ -28,7 +29,12 @@ export const toPublicMediaUrl = (url: string): string => {
 };
 
 export const uploadsApi = {
-  uploadPostImage(file: File): Promise<UploadedPostImage> {
+  async uploadPostImage(file: File): Promise<UploadedPostImage> {
+    const validationError = validateImageSize(file, MAX_POST_IMAGE_SIZE_BYTES);
+    if (validationError !== null) {
+      throw new Error(validationError);
+    }
+
     const formData = new FormData();
     formData.append('image', file);
 
