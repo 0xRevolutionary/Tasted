@@ -5,6 +5,7 @@ import { useAuth } from '@/app/providers/AuthProvider';
 import { paths } from '@/app/router/paths';
 import { useCreatePost } from '@/features/posts';
 import { MenuItemForm } from '@/features/restaurants';
+import { MAX_POST_IMAGE_SIZE_BYTES, validateImageSize } from '@/lib/image-upload';
 import {
   restaurantsApi,
   toPublicMediaUrl,
@@ -30,6 +31,7 @@ export const CreatePostPage = () => {
 
   const [photoUrl, setPhotoUrl] = useState('');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [caption, setCaption] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -190,6 +192,16 @@ export const CreatePostPage = () => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    const validationError = validateImageSize(file, MAX_POST_IMAGE_SIZE_BYTES);
+    if (validationError !== null) {
+      setPhotoError(validationError);
+      setPhotoFile(null);
+      setPhotoUrl('');
+      e.target.value = '';
+      return;
+    }
+
+    setPhotoError(null);
     setPhotoFile(file);
     const reader = new FileReader();
     reader.onload = () => {
@@ -330,6 +342,7 @@ export const CreatePostPage = () => {
               <label className="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#dbdbdb] bg-[#fafafa] text-[#8e8e8e] transition-colors hover:border-[#8bbbc9] hover:text-[#1a1a1a]">
                 <ImagePlus className="h-10 w-10 text-[#8bbbc9]" />
                 <span className="text-sm font-medium">Click to upload a dish photo</span>
+                <span className="text-xs">Up to 5 MB</span>
                 <input
                   type="file"
                   accept="image/*"
@@ -345,6 +358,7 @@ export const CreatePostPage = () => {
                   onClick={() => {
                     setPhotoUrl('');
                     setPhotoFile(null);
+                    setPhotoError(null);
                   }}
                   aria-label="Remove photo"
                   className="absolute top-3 right-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
@@ -353,6 +367,16 @@ export const CreatePostPage = () => {
                 </button>
               </div>
             )}
+
+            {photoError !== null ? (
+              <p
+                role="alert"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#ed4956]"
+              >
+                <XCircle className="h-4 w-4 shrink-0" />
+                <span>{photoError}</span>
+              </p>
+            ) : null}
 
             {/* 2. Restaurant Name Input & Validation (Normal User ONLY) */}
             {!isRestaurantUser ? (
