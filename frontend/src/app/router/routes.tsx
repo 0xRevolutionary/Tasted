@@ -1,4 +1,4 @@
-import { AppLayout, AuthLayout, PublicLayout } from '@/app/layouts';
+import { AppLayout, AuthLayout, LegalLayout, PublicLayout } from '@/app/layouts';
 import { RequireAuth } from '@/app/router/RequireAuth';
 import { RedirectIfAuthenticated } from '@/app/router/RedirectIfAuthenticated';
 import { RouteErrorElement } from '@/app/router/RouteErrorElement';
@@ -7,6 +7,8 @@ import { NotFoundPage } from '@/pages/NotFoundPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
 import { FeedPage } from '@/pages/feed/FeedPage';
+import { PrivacyPolicyPage } from '@/pages/legal/PrivacyPolicyPage';
+import { TermsOfServicePage } from '@/pages/legal/TermsOfServicePage';
 import { SearchPage } from '@/pages/discovery/SearchPage';
 import { MessagesPage } from '@/pages/messaging/MessagesPage';
 import { ChatPage } from '@/pages/messaging/ChatPage';
@@ -36,6 +38,19 @@ export const routes: RouteObject[] = [
     ),
     errorElement: <RouteErrorElement />,
     children: [{ index: true, element: <HomePage /> }],
+  },
+  {
+    element: <PublicLayout />,
+    errorElement: <RouteErrorElement />,
+    children: [
+      {
+        element: <LegalLayout />,
+        children: [
+          { path: 'privacy', element: <PrivacyPolicyPage /> },
+          { path: 'terms', element: <TermsOfServicePage /> },
+        ],
+      },
+    ],
   },
   {
     element: (

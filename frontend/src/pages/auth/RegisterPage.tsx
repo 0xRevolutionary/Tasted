@@ -455,6 +455,24 @@ export const RegisterPage = () => {
         </button>
       </form>
 
+      <p className="mt-4 text-center text-[0.75rem] leading-5 text-[#8e8e8e]">
+        By creating an account, you agree to our{' '}
+        <Link
+          to={paths.terms}
+          className="font-medium whitespace-nowrap text-[#262626] underline decoration-[#8bbbc9] decoration-2 underline-offset-2 hover:text-[#1a1a1a]"
+        >
+          Terms of Service
+        </Link>{' '}
+        and{' '}
+        <Link
+          to={paths.privacy}
+          className="font-medium whitespace-nowrap text-[#262626] underline decoration-[#8bbbc9] decoration-2 underline-offset-2 hover:text-[#1a1a1a]"
+        >
+          Privacy Policy
+        </Link>
+        .
+      </p>
+
       {/* Bottom Switch Link */}
       <div className="mt-6 py-4 border-t border-[#dbdbdb] text-center text-sm text-[#262626]">
         Have an account?{' '}

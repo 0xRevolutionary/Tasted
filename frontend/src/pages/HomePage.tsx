@@ -87,5 +87,29 @@ export const HomePage = () => (
         />
       </div>
     </section>
+
+    <footer className="border-t border-[#e5e5e5] px-6 py-8 sm:px-12 tablet:px-16">
+      <div className="mx-auto flex w-full max-w-[1140px] flex-col items-center justify-between gap-4 text-sm text-[#666666] sm:flex-row">
+        <p>© {new Date().getFullYear()} Tasted</p>
+
+        <nav
+          aria-label="Legal"
+          className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2"
+        >
+          <Link
+            to={paths.privacy}
+            className="font-medium text-[#4d4d4d] underline decoration-[#8bbbc9] decoration-2 underline-offset-2 transition-colors hover:text-[#1a1a1a]"
+          >
+            Privacy Policy
+          </Link>
+          <Link
+            to={paths.terms}
+            className="font-medium text-[#4d4d4d] underline decoration-[#8bbbc9] decoration-2 underline-offset-2 transition-colors hover:text-[#1a1a1a]"
+          >
+            Terms of Service
+          </Link>
+        </nav>
+      </div>
+    </footer>
   </div>
 );
