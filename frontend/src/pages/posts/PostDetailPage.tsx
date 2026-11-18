@@ -9,6 +9,7 @@ import { useCreateOrder } from '@/features/orders';
 import { PostCard, usePost } from '@/features/posts';
 import { useUserProfile } from '@/features/users';
 import type { MenuItemId, Post, RestaurantId } from '@/types';
+import { CommentsSection } from '@/features/posts/components/CommentsSection';
 
 const PostDetailContent = ({ post }: { post: Post }) => {
   const { customAvatarUrl, user } = useAuth();
@@ -74,6 +75,7 @@ const PostDetailContent = ({ post }: { post: Post }) => {
           {orderMessage.text}
         </p>
       ) : null}
+      <CommentsSection postId={post.id} />
     </>
   );
 };
