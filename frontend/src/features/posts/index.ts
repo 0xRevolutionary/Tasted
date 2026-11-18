@@ -9,3 +9,4 @@ export {useComments} from './hooks/useComments';
 export {commentKeys} from './hooks/useComments';
 export {useAddComment} from './hooks/useAddComment';
 export {useDeleteComment} from './hooks/useDeleteComment';
+export {CommentsSection} from './components/CommentsSection';
