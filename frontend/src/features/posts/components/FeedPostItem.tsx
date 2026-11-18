@@ -3,10 +3,12 @@ import { useUserProfile } from '@/features/users';
 import { PostCard } from '@/features/posts';
 import { useState } from 'react';
 import { useCreateOrder } from '@/features/orders';
+import { CommentsSection } from './CommentsSection';
 
 export const FeedPostItem = ({ post }: { post: Post }) => {
     const { data: author } = useUserProfile(post.user_id);
     const createOrder = useCreateOrder();
+    const [commentsOpen, setCommentsOpen] = useState(false);
     const [orderMessage, setOrderMessage] = useState<{
         kind: 'success' | 'error';
         text: string;
@@ -52,7 +54,9 @@ export const FeedPostItem = ({ post }: { post: Post }) => {
             likesCount={post.likes_count}
             commentsCount={post.comments_count}
             isLiked={post.is_liked}
+            onCommentClick={() => setCommentsOpen((open) => !open)}
         />
+        {commentsOpen ? <CommentsSection postId={post.id} /> : null}
         {orderMessage !== null ? (
             <p
               role={orderMessage.kind === 'error' ? 'alert' : 'status'}
