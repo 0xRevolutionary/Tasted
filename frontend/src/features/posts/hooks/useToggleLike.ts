@@ -1,23 +1,15 @@
-import {type Post, type PostId} from '@/types';
-import {useMutation, useQueryClient, type InfiniteData} from '@tanstack/react-query';
-import { postsApi, type DrfPaginatedList } from '@/services/api';
+import {type PostId} from '@/types';
+import {useMutation, useQueryClient} from '@tanstack/react-query';
+import { postsApi } from '@/services/api';
 import { feedKeys } from './feedKeys';
 import { postKeys } from './usePost';
+import { updatePost, type FeedCache } from './feedCache';
 
-type FeedCache = InfiniteData<DrfPaginatedList<Post>> // type to represent the cached data for the feed (an infinite list of posts)
 
 type ToggleLikeInput = {
-    readonly postId: PostId;
-    readonly isLiked: boolean;
+  readonly postId: PostId;
+  readonly isLiked: boolean;
 }
-
-const updatePost = (cache: FeedCache, postId: PostId, update: (post: Post) => Post): FeedCache => ({
-  ...cache,
-  pages: cache.pages.map((page) => ({
-    ...page,
-    results: page.results.map((post) => (post.id === postId ? update(post) : post)),
-  })),
-});
 
 export const useToggleLike = () => {
     const queryClient = useQueryClient();

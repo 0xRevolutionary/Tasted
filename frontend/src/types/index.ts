@@ -18,3 +18,4 @@ export type {
   SearchUser,
 } from './search';
 export type { Friend, User, UserAccountType, UserId, UserProfileUpdate } from './user';
+export type { CommentId, PostComment } from './comment';
