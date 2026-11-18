@@ -5,3 +5,7 @@ export { postKeys, usePost } from './hooks/usePost';
 export { FeedPostItem } from './components/FeedPostItem';
 export { FeedPostSkeleton } from './components/FeedPostSkeleton';
 export {feedKeys} from './hooks/feedKeys';
+export {useComments} from './hooks/useComments';
+export {commentKeys} from './hooks/useComments';
+export {useAddComment} from './hooks/useAddComment';
+export {useDeleteComment} from './hooks/useDeleteComment';
