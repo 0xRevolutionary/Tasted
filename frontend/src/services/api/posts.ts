@@ -6,6 +6,8 @@ import type {
   PostId,
   RestaurantId,
   UserId,
+  CommentId,
+  PostComment,
 } from '@/types';
 import { apiClient } from './client';
 
@@ -93,5 +95,18 @@ export const postsApi = {
   async unlikePost(postId: PostId): Promise<LikeState> {
     const response = await apiClient.delete<LikeState>(`/api/social/posts/${postId}/like/`);
     return response.data;
+  },
+
+  async getCommentsPage(postId: PostId, page: number): Promise<DrfPaginatedList<PostComment>> {
+    const response = await apiClient.get<DrfPaginatedList<PostComment>>('/api/social/comments/', { params: { post: postId, page } });
+    return response.data;
+  },
+
+  async createComment(postId: PostId, text: string): Promise<PostComment> {
+    const response = await apiClient.post<PostComment>('/api/social/comments/', { post: postId, text });
+    return response.data;
+  },
+  async deleteComment(commentId: CommentId): Promise<void> {
+    await apiClient.delete<void>(`/api/social/comments/${commentId}/`);
   },
 };
