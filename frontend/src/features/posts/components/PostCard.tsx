@@ -5,8 +5,7 @@ import { Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useFollowUser } from '@/features/users';
-import {useToggleLike} from '@/features/posts/hooks/useToggleLike';
-
+import { useToggleLike } from '@/features/posts/hooks/useToggleLike';
 
 export interface PostCardProps {
   readonly id: PostId;
@@ -128,7 +127,7 @@ export const PostCard = ({
   useEffect(() => {
     setFollowing(initialFollowing);
   }, [authorId, initialFollowing]);
-  
+
   useEffect(() => {
     setLiked(initialLiked);
     setLikeDelta(0);
@@ -244,10 +243,10 @@ export const PostCard = ({
             onClick={handleFollowToggle}
             disabled={followAuthor.isPending}
             aria-busy={followAuthor.isPending || undefined}
-            className={`shrink-0 cursor-pointer rounded-xl px-5 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+            className={`inline-flex min-h-11 min-w-24 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border-tertiary px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
               following
-                ? 'bg-[#f0f2f5] text-[#1a1a1a] hover:bg-[#e4e6eb]'
-                : 'bg-[#8bbbc9] text-white'
+                ? 'bg-bg-primary text-content-tertiary hover:bg-bg-hover'
+                : 'bg-white text-content-primary hover:bg-bg-primary'
             }`}
           >
             {following ? 'Following' : 'Follow'}
@@ -266,20 +265,14 @@ export const PostCard = ({
       </div>
 
       {/* 3. Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3">
-        <div
-          className={`flex items-center ${
-            showOrderButton || showRatingBadge
-              ? 'flex-1 justify-evenly'
-              : 'w-full justify-center gap-16'
-          }`}
-        >
+      <div className="flex items-center justify-between gap-3 px-4 py-2">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={handleLike}
             aria-label={liked ? 'Unlike post' : 'Like post'}
             aria-pressed={liked}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[#1a1a1a] transition-transform active:scale-95"
+            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-1.5 rounded-lg text-sm font-medium text-content-primary transition-transform active:scale-95"
           >
             <HeartIcon liked={liked} />
             <span>{totalLikes}</span>
@@ -289,58 +282,50 @@ export const PostCard = ({
             type="button"
             onClick={() => onCommentClick?.(id)}
             aria-label="Comment on post"
-            className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[#1a1a1a] transition-transform active:scale-95"
+            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-1.5 rounded-lg text-sm font-medium text-content-primary transition-transform active:scale-95"
           >
             <CommentIcon />
             <span>{commentsCount}</span>
           </button>
         </div>
 
-        {/* Right: Rating Stars & Order It button */}
-        {showOrderButton || showRatingBadge ? (
-          <div className="flex items-center gap-2">
-            {showRatingBadge ? (
-              <div
-                role="img"
-                aria-label={`Author rating: ${rating} out of 5 stars`}
-                className="inline-flex items-center gap-0.5 rounded-lg bg-[#8bbbc9] px-2.5 py-1.5"
-              >
-                {[1, 2, 3, 4, 5].map((starValue) => (
-                  <Star
-                    key={starValue}
-                    aria-hidden="true"
-                    className={`h-4 w-4 shrink-0 ${
-                      starValue <= rating
-                        ? 'fill-[#facc15] text-[#facc15]'
-                        : 'fill-white text-white'
-                    }`}
-                  />
-                ))}
-              </div>
-            ) : null}
-
-            {showOrderButton ? (
-              <button
-                type="button"
-                onClick={handleOrderClick}
-                disabled={orderPending || orderPlaced}
-                aria-busy={orderPending || undefined}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#8bbbc9] px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {orderPending ? (
-                  <span
-                    aria-hidden="true"
-                    className="size-4 animate-spin rounded-circle border-2 border-current border-t-transparent"
-                  />
-                ) : (
-                  <PizzaIcon />
-                )}
-                <span>{orderPlaced ? 'Ordered' : orderPending ? 'Ordering…' : 'Order It'}</span>
-              </button>
-            ) : null}
-          </div>
+        {showOrderButton ? (
+          <button
+            type="button"
+            onClick={handleOrderClick}
+            disabled={orderPending || orderPlaced}
+            aria-busy={orderPending || undefined}
+            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#406f7c] px-3.5 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#355d68] active:bg-[#2b4b54] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {orderPending ? (
+              <span
+                aria-hidden="true"
+                className="size-4 animate-spin rounded-circle border-2 border-current border-t-transparent"
+              />
+            ) : (
+              <PizzaIcon />
+            )}
+            <span>{orderPlaced ? 'Ordered' : orderPending ? 'Ordering…' : 'Order It'}</span>
+          </button>
         ) : null}
       </div>
+
+      {showRatingBadge ? (
+        <div className="flex items-center gap-2 px-4 pb-3">
+          <span
+            role="img"
+            aria-label={`Author rating: ${rating} out of 5 stars`}
+            className="inline-flex items-center gap-1 text-sm font-semibold text-content-primary"
+          >
+            <Star aria-hidden="true" className="size-4 fill-current text-content-notice-bold" />
+            <span aria-hidden="true">
+              {rating}
+              <span className="font-normal text-content-tertiary">/5</span>
+            </span>
+          </span>
+          <span className="text-sm text-content-tertiary">Author's rating</span>
+        </div>
+      ) : null}
 
       {/* 4. Caption */}
       {caption ? (
