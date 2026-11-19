@@ -24,12 +24,15 @@ class SetAvatar(APIView):
             
             if serializer.is_valid():
                 instance.refresh_from_db()
+                old_pic = instance.avatar_pic
                 serializer.save()
                 response = requests.put('http://user-management:8000/api/user/internal/updateAvatar',
                                           json={'id': user_id, 'avatar_url': instance.avatar_pic.url},
                 headers={'X-Internal-Api-Key': os.environ.get('INTERNAL_API_KEY')})
                 if response.status_code != 200:
                     return Response({'err': 'failed to update user service'}, status=502)
+                if old_pic and old_pic.name != instance.avatar_pic.name:
+                    old_pic.delete(save=False)
                 return Response({'status': 'avatar updated successfully'})
             return Response(serializer.errors, status=400)
 
