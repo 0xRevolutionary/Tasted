@@ -2,7 +2,6 @@
 export const paths = {
   home: '/',
   homeAuthed: '/home',
-  discover: '/discover',
   search: '/search',
   create: '/create',
   messages: '/messages',
@@ -14,7 +13,10 @@ export const paths = {
   settings: '/settings',
   post: (postId: string) => `/post/${postId}`,
   user: (userId: string) => `/user/${userId}`,
+  restaurants: '/restaurants',
   restaurant: (restaurantId: string) => `/restaurant/${restaurantId}`,
   login: '/auth/login',
   register: '/auth/register',
+  privacy: '/privacy',
+  terms: '/terms',
 } as const;

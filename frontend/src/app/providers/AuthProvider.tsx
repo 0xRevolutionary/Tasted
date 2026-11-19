@@ -4,6 +4,8 @@ import { usersApi } from '@/services/api/users';
 import type { User, UserProfileUpdate } from '@/types';
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useHeartbeat } from '@/features/users/hooks/useHeartbeat';
+
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 
@@ -37,10 +39,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const queryClient = useQueryClient();
 
   const [status, setStatus] = useState<AuthStatus>(() =>
-    authTokenStore.getAccess() === null ? 'unauthenticated' : 'loading',
+    authTokenStore.getAccess() === null && authTokenStore.getRefresh() === null
+      ? 'unauthenticated'
+      : 'loading',
   );
   const [user, setUser] = useState<User | null>(null);
   const [customAvatarUrl, setCustomAvatarUrl] = useState<string | null>(null);
+
+  useHeartbeat(user?.id);
 
   useEffect(() => {
     if (status !== 'loading') {

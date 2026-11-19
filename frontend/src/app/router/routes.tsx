@@ -1,15 +1,18 @@
-import { AppLayout, AuthLayout, PublicLayout } from '@/app/layouts';
-import { RequireAuthLayout } from '@/app/router/RequireAuth';
+import { AppLayout, AuthLayout, LegalLayout, PublicLayout } from '@/app/layouts';
+import { RequireAuth } from '@/app/router/RequireAuth';
+import { RedirectIfAuthenticated } from '@/app/router/RedirectIfAuthenticated';
 import { RouteErrorElement } from '@/app/router/RouteErrorElement';
 import { HomePage } from '@/pages/HomePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
 import { FeedPage } from '@/pages/feed/FeedPage';
+import { PrivacyPolicyPage } from '@/pages/legal/PrivacyPolicyPage';
+import { TermsOfServicePage } from '@/pages/legal/TermsOfServicePage';
 import { SearchPage } from '@/pages/discovery/SearchPage';
 import { MessagesPage } from '@/pages/messaging/MessagesPage';
 import { ChatPage } from '@/pages/messaging/ChatPage';
-import { NotificationsPage } from '@/pages/notifications/NotificationsPage';
+import { RestaurantsPage } from '@/pages/restaurants/RestaurantsPage';
 import { CreatePostPage } from '@/pages/posts/CreatePostPage';
 import { PostDetailPage } from '@/pages/posts/PostDetailPage';
 import { RestaurantDetailPage } from '@/pages/restaurants/RestaurantDetailPage';
@@ -28,12 +31,33 @@ import type { RouteObject } from 'react-router-dom';
  */
 export const routes: RouteObject[] = [
   {
-    element: <PublicLayout />,
+    element: (
+      <RedirectIfAuthenticated>
+        <PublicLayout />
+      </RedirectIfAuthenticated>
+    ),
     errorElement: <RouteErrorElement />,
     children: [{ index: true, element: <HomePage /> }],
   },
   {
-    element: <AuthLayout />,
+    element: <PublicLayout />,
+    errorElement: <RouteErrorElement />,
+    children: [
+      {
+        element: <LegalLayout />,
+        children: [
+          { path: 'privacy', element: <PrivacyPolicyPage /> },
+          { path: 'terms', element: <TermsOfServicePage /> },
+        ],
+      },
+    ],
+  },
+  {
+    element: (
+      <RedirectIfAuthenticated>
+        <AuthLayout />
+      </RedirectIfAuthenticated>
+    ),
     errorElement: <RouteErrorElement />,
     children: [
       { path: 'auth/login', element: <LoginPage /> },
@@ -41,11 +65,14 @@ export const routes: RouteObject[] = [
     ],
   },
   {
-    element: <AppLayout />,
+    element: (
+      <RequireAuth>
+        <AppLayout />
+      </RequireAuth>
+    ),
     errorElement: <RouteErrorElement />,
     children: [
-      { path: 'home', element: <HomePage /> },
-      { path: 'discover', element: <FeedPage /> },
+      { path: 'home', element: <FeedPage /> },
       { path: 'search', element: <SearchPage /> },
       { path: 'profile', element: <UserProfilePage /> },
       { path: 'profile/friends', element: <UserFriendsPage /> },
@@ -53,16 +80,11 @@ export const routes: RouteObject[] = [
       { path: 'user/:userId', element: <UserProfilePage /> },
       { path: 'user/:userId/friends', element: <UserFriendsPage /> },
       { path: 'restaurant/:restaurantId', element: <RestaurantDetailPage /> },
-      {
-        element: <RequireAuthLayout />,
-        children: [
-          { path: 'create', element: <CreatePostPage /> },
-          { path: 'messages', element: <MessagesPage /> },
-          { path: 'messages/:conversationId', element: <ChatPage /> },
-          { path: 'notifications', element: <NotificationsPage /> },
-          { path: 'settings', element: <SettingsPage /> },
-        ],
-      },
+      { path: 'create', element: <CreatePostPage /> },
+      { path: 'messages', element: <MessagesPage /> },
+      { path: 'messages/:conversationId', element: <ChatPage /> },
+      { path: 'restaurants', element: <RestaurantsPage /> },
+      { path: 'settings', element: <SettingsPage /> },
     ],
   },
   { path: '*', element: <NotFoundPage /> },

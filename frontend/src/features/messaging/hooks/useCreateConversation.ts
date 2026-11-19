@@ -11,8 +11,7 @@ export const useCreateConversation = () => {
     mutationFn: async (recipientUsername: string) => {
       const username = recipientUsername.trim().toLowerCase();
 
-      if (!username)
-        throw new Error('Enter a username.');
+      if (!username) throw new Error('Enter a username.');
       const recipientId = await usersApi.getIdByUsername(username);
       return messagingApi.createConversation(recipientId);
     },

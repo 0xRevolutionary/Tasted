@@ -1,7 +1,6 @@
 import { AuthProvider } from '@/app/providers/AuthProvider';
 import { QueryProvider } from '@/app/providers/QueryProvider';
 import { type ReactNode } from 'react';
-
 /**
  * Composition of every global provider, in the order the application requires:
  *
@@ -9,6 +8,7 @@ import { type ReactNode } from 'react';
  *
  * RouterProvider renders the router, which is why it sits innermost.
  */
+
 export const AppProviders = ({ children }: { children: ReactNode }) => (
   <QueryProvider>
     <AuthProvider>{children}</AuthProvider>

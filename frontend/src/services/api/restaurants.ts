@@ -23,9 +23,20 @@ export interface BackendMenuItem {
   readonly available?: boolean | null;
 }
 
-const requestBare = async <T>(
-  request: Promise<import('axios').AxiosResponse<T>>,
-): Promise<T> => {
+export type CreateMenuItemRequest = {
+  readonly name: string;
+  readonly description?: string | null;
+  readonly price?: string | null;
+  readonly category?: string | null;
+  readonly photo_url?: string | null;
+  readonly available?: boolean;
+};
+
+export type CreateMenuItemResponse = {
+  readonly 'created-menuItem-id': MenuItemId;
+};
+
+const requestBare = async <T>(request: Promise<import('axios').AxiosResponse<T>>): Promise<T> => {
   const response = await request;
   return response.data;
 };
@@ -41,7 +52,7 @@ export const restaurantsApi = {
     return requestBare(apiClient.get<BackendRestaurant[]>('/api/restaurant/user/'));
   },
 
-  /** GET /api/restaurant/menu/items/?resto_id=<id> -> available menu items of a restaurant */
+  /** GET /api/restaurant/menu/items/?resto_id=<id> -> every menu item of a restaurant */
   async getRestaurantMenuItems(restoId: RestaurantId): Promise<BackendMenuItem[]> {
     try {
       const items = await requestBare(
@@ -49,9 +60,7 @@ export const restaurantsApi = {
           params: { resto_id: restoId },
         }),
       );
-      return Array.isArray(items)
-        ? items.filter((item) => item.available !== false)
-        : [];
+      return Array.isArray(items) ? items : [];
     } catch {
       // Backend returns 400 when a restaurant has no menu items yet
       return [];
@@ -66,5 +75,10 @@ export const restaurantsApi = {
         item_id: itemId,
       }),
     );
+  },
+
+  /** POST /api/restaurant/add-menu -> add an item to the current business user's menu */
+  createMenuItem(payload: CreateMenuItemRequest): Promise<CreateMenuItemResponse> {
+    return requestBare(apiClient.post<CreateMenuItemResponse>('/api/restaurant/add-menu', payload));
   },
 };

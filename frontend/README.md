@@ -63,26 +63,26 @@ docker build --build-arg VITE_API_BASE_URL=https://api.example.com -f Dockerfile
 
 ## Environment
 
-| Variable              | Purpose                                                                |
-| --------------------- | ---------------------------------------------------------------------- |
-| `VITE_API_BASE_URL`   | Base URL for API requests. Empty means the current origin (correct when the platform edge serves the SPA and proxies `/api/*`). |
-| `USE_POLLING`         | Dev-only. Polls for file changes instead of relying on native events.   |
+| Variable            | Purpose                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_API_BASE_URL` | Base URL for API requests. Empty means the current origin (correct when the platform edge serves the SPA and proxies `/api/*`). |
+| `USE_POLLING`       | Dev-only. Polls for file changes instead of relying on native events.                                                           |
 
 Never put secrets in `VITE_*` variables: they are compiled into the browser bundle. There are no
 private keys or backend credentials in this package.
 
 ## Scripts
 
-| Script                  | Purpose                                |
-| ----------------------- | -------------------------------------- |
-| `npm run dev`           | Vite dev server with HMR               |
-| `npm run build`         | Typecheck, then build to `dist/`       |
-| `npm run preview`       | Serve the production build locally     |
-| `npm run typecheck`     | `tsc --noEmit`                         |
-| `npm run lint`          | ESLint                                 |
-| `npm run lint:fix`      | ESLint with autofix                    |
-| `npm run format`        | Prettier write                         |
-| `npm run format:check`  | Prettier check                         |
+| Script                 | Purpose                            |
+| ---------------------- | ---------------------------------- |
+| `npm run dev`          | Vite dev server with HMR           |
+| `npm run build`        | Typecheck, then build to `dist/`   |
+| `npm run preview`      | Serve the production build locally |
+| `npm run typecheck`    | `tsc --noEmit`                     |
+| `npm run lint`         | ESLint                             |
+| `npm run lint:fix`     | ESLint with autofix                |
+| `npm run format`       | Prettier write                     |
+| `npm run format:check` | Prettier check                     |
 
 ## Architecture
 

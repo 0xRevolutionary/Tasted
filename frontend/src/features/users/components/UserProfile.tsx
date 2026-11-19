@@ -1,9 +1,10 @@
 import { paths } from '@/app/router/paths';
 import { Skeleton } from '@/components/ui';
 import { cn, type ClassValue } from '@/lib/cn';
+import { MAX_AVATAR_SIZE_BYTES, validateImageSize } from '@/lib/image-upload';
 import type { PostId, UserId } from '@/types';
-import { Camera, Grid3X3, ImageOff, Star } from 'lucide-react';
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { Camera, ClipboardList, Grid3X3, ImageOff, Star, UtensilsCrossed } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
 /**
@@ -34,13 +35,12 @@ export interface ProfilePost {
   readonly photo_url?: string;
   readonly imageUrl?: string;
   readonly caption?: string;
-  readonly rating?: number;
+  readonly rating?: number | null;
   readonly created_at?: string;
   readonly user_id?: UserId;
   readonly author_id?: UserId;
 }
 
-const MAX_AVATAR_SIZE_BYTES = 2 * 1024 * 1024;
 const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 const AVATAR_ACCEPT = ALLOWED_AVATAR_TYPES.join(',');
 
@@ -49,11 +49,7 @@ const validateAvatarFile = (file: File): string | null => {
     return 'Please choose a JPEG, PNG, or WebP image.';
   }
 
-  if (file.size > MAX_AVATAR_SIZE_BYTES) {
-    return 'Avatar size must be 2 MB or smaller.';
-  }
-
-  return null;
+  return validateImageSize(file, MAX_AVATAR_SIZE_BYTES);
 };
 
 export interface UserProfileProps {
@@ -64,6 +60,11 @@ export interface UserProfileProps {
   readonly friendsHref?: string;
   readonly onAvatarChange?: (file: File, previewUrl: string) => void;
   readonly onPostClick?: (post: ProfilePost) => void;
+  /** Optional second profile tab rendered next to "Posts". */
+  readonly ordersLabel?: string;
+  readonly ordersContent?: ReactNode;
+  /** When provided, the profile shows Posts and Menu tabs and renders this on the Menu tab. */
+  readonly menu?: ReactNode;
   readonly className?: ClassValue;
 }
 
@@ -102,7 +103,7 @@ const PostGridTile = ({ post, onPostClick }: PostGridTileProps) => {
       {/* Instagram-style hover overlay */}
       <div
         className={cn(
-          'absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/45 p-2 text-white',
+          'absolute inset-0 flex flex-col items-center justify-center gap-1 bg-bg-inverse/45 p-2 text-white',
           'opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100',
         )}
       >
@@ -155,7 +156,8 @@ const PostGridTile = ({ post, onPostClick }: PostGridTileProps) => {
  *
  * Layout:
  * 1. Header section: User avatar (with Edit Avatar upload picker), username, email, and follower/friend counts.
- * 2. Content section: Responsive 3-column grid rendering the user's posts.
+ * 2. Content section: Responsive 3-column grid rendering the user's posts, with
+ *    optional Menu and Orders tabs supplied by the parent.
  */
 export const UserProfile = ({
   user,
@@ -165,14 +167,31 @@ export const UserProfile = ({
   friendsHref,
   onAvatarChange,
   onPostClick,
+  ordersLabel = 'Orders',
+  ordersContent,
+  menu,
   className,
 }: UserProfileProps) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const [previewAvatarUrl, setPreviewAvatarUrl] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'posts' | 'menu' | 'orders'>('posts');
+
+  useEffect(() => {
+    setActiveTab('posts');
+  }, [user.id]);
 
   const propAvatarUrl = user.avatarUrl || user.avatar_url || '';
+  const hasMenuTab = menu !== undefined;
+  const hasOrdersTab = ordersContent !== undefined;
+  const hasTabs = hasMenuTab || hasOrdersTab;
+
+  useEffect(() => {
+    if ((activeTab === 'menu' && !hasMenuTab) || (activeTab === 'orders' && !hasOrdersTab)) {
+      setActiveTab('posts');
+    }
+  }, [activeTab, hasMenuTab, hasOrdersTab]);
 
   useEffect(() => {
     setAvatarFailed(false);
@@ -302,7 +321,7 @@ export const UserProfile = ({
 
             {editableAvatar ? (
               <>
-                <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/35 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                <span className="absolute inset-0 flex items-center justify-center rounded-full bg-bg-inverse/35 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                   <Camera size={22} aria-hidden="true" />
                 </span>
                 <span
@@ -377,34 +396,135 @@ export const UserProfile = ({
         </div>
       </header>
 
-      {/* 2. Content section: Responsive 3-column posts grid */}
-      <section aria-label="User posts" className="w-full border-t border-[#dbdbdb]">
-        <div className="flex w-full justify-center">
-          <div className="-mt-px flex items-center gap-1.5 border-t border-[#262626] py-3 text-xs font-semibold tracking-widest text-[#262626] uppercase">
-            <Grid3X3 size={14} aria-hidden="true" />
-            <span>Posts</span>
-          </div>
-        </div>
+      {/* 2. Content section: Posts, plus Menu and Orders tabs when supplied */}
+      <section
+        aria-label={
+          activeTab === 'menu' && hasMenuTab
+            ? 'Menu'
+            : activeTab === 'orders' && hasOrdersTab
+              ? ordersLabel
+              : 'User posts'
+        }
+        className="w-full border-t border-[#dbdbdb]"
+      >
+        {hasTabs ? (
+          <div
+            role="tablist"
+            aria-label="Profile sections"
+            className="flex w-full justify-center gap-8"
+          >
+            <button
+              type="button"
+              role="tab"
+              id="profile-posts-tab"
+              aria-controls="profile-posts-panel"
+              aria-selected={activeTab === 'posts'}
+              onClick={() => setActiveTab('posts')}
+              className={cn(
+                '-mt-px flex cursor-pointer items-center gap-1.5 border-t py-3 text-xs font-semibold tracking-widest uppercase transition-colors',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus',
+                activeTab === 'posts'
+                  ? 'border-[#262626] text-[#262626]'
+                  : 'border-transparent text-[#8e8e8e] hover:text-[#262626]',
+              )}
+            >
+              <Grid3X3 size={14} aria-hidden="true" />
+              <span>Posts</span>
+            </button>
 
-        {posts.length === 0 ? (
-          <div className="flex w-full flex-col items-center justify-center gap-3 px-4 py-12 text-center">
-            <span className="flex size-12 items-center justify-center rounded-circle bg-bg-hover text-content-tertiary">
-              <Grid3X3 size={22} aria-hidden="true" />
-            </span>
+            {hasMenuTab ? (
+              <button
+                type="button"
+                role="tab"
+                id="profile-menu-tab"
+                aria-controls="profile-menu-panel"
+                aria-selected={activeTab === 'menu'}
+                onClick={() => setActiveTab('menu')}
+                className={cn(
+                  '-mt-px flex cursor-pointer items-center gap-1.5 border-t py-3 text-xs font-semibold tracking-widest uppercase transition-colors',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus',
+                  activeTab === 'menu'
+                    ? 'border-[#262626] text-[#262626]'
+                    : 'border-transparent text-[#8e8e8e] hover:text-[#262626]',
+                )}
+              >
+                <UtensilsCrossed size={14} aria-hidden="true" />
+                <span>Menu</span>
+              </button>
+            ) : null}
 
-            <div className="flex w-full max-w-[22rem] flex-col gap-1">
-              <h3 className="text-heading-s font-semibold text-content-primary">No posts yet</h3>
-              <p className="text-m text-content-tertiary">
-                When {displayUsername} shares food moments, they will appear here in a 3-column
-                grid.
-              </p>
-            </div>
+            {hasOrdersTab ? (
+              <button
+                type="button"
+                role="tab"
+                id="profile-orders-tab"
+                aria-controls="profile-orders-panel"
+                aria-selected={activeTab === 'orders'}
+                onClick={() => setActiveTab('orders')}
+                className={cn(
+                  '-mt-px flex cursor-pointer items-center gap-1.5 border-t py-3 text-xs font-semibold tracking-widest uppercase transition-colors',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus',
+                  activeTab === 'orders'
+                    ? 'border-[#262626] text-[#262626]'
+                    : 'border-transparent text-[#8e8e8e] hover:text-[#262626]',
+                )}
+              >
+                <ClipboardList size={14} aria-hidden="true" />
+                <span>{ordersLabel}</span>
+              </button>
+            ) : null}
           </div>
         ) : (
-          <div className="grid w-full grid-cols-3 gap-1 sm:gap-2 tablet:gap-3">
-            {posts.map((post) => (
-              <PostGridTile key={post.id} post={post} onPostClick={onPostClick} />
-            ))}
+          <div className="flex w-full justify-center">
+            <div className="-mt-px flex items-center gap-1.5 border-t border-[#262626] py-3 text-xs font-semibold tracking-widest text-[#262626] uppercase">
+              <Grid3X3 size={14} aria-hidden="true" />
+              <span>Posts</span>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'menu' && hasMenuTab ? (
+          <div role="tabpanel" id="profile-menu-panel" aria-labelledby="profile-menu-tab">
+            {menu}
+          </div>
+        ) : activeTab === 'orders' && hasOrdersTab ? (
+          <div
+            role="tabpanel"
+            id="profile-orders-panel"
+            aria-labelledby="profile-orders-tab"
+            className="px-2 pb-8 tablet:px-6"
+          >
+            {ordersContent}
+          </div>
+        ) : (
+          <div
+            role={hasTabs ? 'tabpanel' : undefined}
+            id={hasTabs ? 'profile-posts-panel' : undefined}
+            aria-labelledby={hasTabs ? 'profile-posts-tab' : undefined}
+          >
+            {posts.length === 0 ? (
+              <div className="flex w-full flex-col items-center justify-center gap-3 px-4 py-12 text-center">
+                <span className="flex size-12 items-center justify-center rounded-circle bg-bg-hover text-content-tertiary">
+                  <Grid3X3 size={22} aria-hidden="true" />
+                </span>
+
+                <div className="flex w-full max-w-[22rem] flex-col gap-1">
+                  <h3 className="text-heading-s font-semibold text-content-primary">
+                    No posts yet
+                  </h3>
+                  <p className="text-m text-content-tertiary">
+                    When {displayUsername} shares food moments, they will appear here in a 3-column
+                    grid.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="grid w-full grid-cols-3 gap-1 sm:gap-2 tablet:gap-3">
+                {posts.map((post) => (
+                  <PostGridTile key={post.id} post={post} onPostClick={onPostClick} />
+                ))}
+              </div>
+            )}
           </div>
         )}
       </section>

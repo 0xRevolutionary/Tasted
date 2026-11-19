@@ -50,14 +50,9 @@ export const LoginPage = () => {
 
   return (
     <div className="flex-1 flex flex-col justify-center w-full px-6 py-4 bg-[#fafafa]">
-
       {/* Logo */}
       <div className="flex justify-center mb-6 overflow-hidden">
-        <img
-          src="/tasted.svg"
-          alt="Tasted"
-          className="h-14 w-auto object-contain scale-[5]"
-        />
+        <img src="/tasted.svg" alt="Tasted" className="h-14 w-auto object-contain scale-[5]" />
       </div>
 
       {/* Login Form */}
@@ -73,10 +68,10 @@ export const LoginPage = () => {
             onChange={handleEmailChange}
             placeholder=" "
             className={cn(
-              'peer w-full bg-[#fafafa] border border-[#dbdbdb] rounded-[3px] px-4 pt-5 pb-1.5 text-sm text-black',
+              'peer w-full bg-[#fafafa] border border-[#dbdbdb] rounded-[3px] px-4 pt-5 pb-1.5 text-m text-content-primary',
               'placeholder-transparent',
               'focus:outline-none focus:border-[#8e8e8e]',
-              'disabled:opacity-50 disabled:cursor-not-allowed'
+              'disabled:opacity-50 disabled:cursor-not-allowed',
             )}
             disabled={isLoading}
             required
@@ -84,10 +79,10 @@ export const LoginPage = () => {
           <label
             htmlFor="email"
             className={cn(
-              'absolute left-4 top-3 text-sm text-[#8e8e8e] pointer-events-none transition-all duration-200',
-              'peer-placeholder-shown:top-3 peer-placeholder-shown:text-sm',
+              'absolute left-4 top-3 text-m text-[#8e8e8e] pointer-events-none transition-all duration-200',
+              'peer-placeholder-shown:top-3 peer-placeholder-shown:text-m',
               'peer-focus:top-1.5 peer-focus:text-[10px] peer-focus:text-[#8e8e8e]',
-              'peer-[&:not(:placeholder-shown)]:top-1.5 peer-[&:not(:placeholder-shown)]:text-[10px] peer-[&:not(:placeholder-shown)]:text-[#8e8e8e]'
+              'peer-[&:not(:placeholder-shown)]:top-1.5 peer-[&:not(:placeholder-shown)]:text-[10px] peer-[&:not(:placeholder-shown)]:text-[#8e8e8e]',
             )}
           >
             Email
@@ -105,10 +100,10 @@ export const LoginPage = () => {
             onChange={handlePasswordChange}
             placeholder=" "
             className={cn(
-              'peer w-full bg-[#fafafa] border border-[#dbdbdb] rounded-[3px] px-4 pt-5 pb-1.5 pr-20 text-sm text-black',
+              'peer w-full bg-[#fafafa] border border-[#dbdbdb] rounded-[3px] px-4 pt-5 pb-1.5 pr-20 text-m text-content-primary',
               'placeholder-transparent',
               'focus:outline-none focus:border-[#8e8e8e]',
-              'disabled:opacity-50 disabled:cursor-not-allowed'
+              'disabled:opacity-50 disabled:cursor-not-allowed',
             )}
             disabled={isLoading}
             required
@@ -116,10 +111,10 @@ export const LoginPage = () => {
           <label
             htmlFor="password"
             className={cn(
-              'absolute left-4 top-3 text-sm text-[#8e8e8e] pointer-events-none transition-all duration-200',
-              'peer-placeholder-shown:top-3 peer-placeholder-shown:text-sm',
+              'absolute left-4 top-3 text-m text-[#8e8e8e] pointer-events-none transition-all duration-200',
+              'peer-placeholder-shown:top-3 peer-placeholder-shown:text-m',
               'peer-focus:top-1.5 peer-focus:text-[10px] peer-focus:text-[#8e8e8e]',
-              'peer-[&:not(:placeholder-shown)]:top-1.5 peer-[&:not(:placeholder-shown)]:text-[10px] peer-[&:not(:placeholder-shown)]:text-[#8e8e8e]'
+              'peer-[&:not(:placeholder-shown)]:top-1.5 peer-[&:not(:placeholder-shown)]:text-[10px] peer-[&:not(:placeholder-shown)]:text-[#8e8e8e]',
             )}
           >
             Password
@@ -139,9 +134,7 @@ export const LoginPage = () => {
 
         {/* Error Message */}
         {error && (
-          <div className="text-center text-sm font-medium text-[#ed4956] min-h-[22px]">
-            {error}
-          </div>
+          <div className="text-center text-m font-medium text-[#ed4956] min-h-[22px]">{error}</div>
         )}
 
         {/* Submit Button */}
@@ -149,11 +142,11 @@ export const LoginPage = () => {
           type="submit"
           disabled={!isFormValid || isLoading}
           className={cn(
-            'w-full py-[9px] rounded-[8px] text-sm font-bold text-white transition-all duration-200',
+            'w-full py-[9px] rounded-[8px] text-m font-bold text-white transition-all duration-200',
             'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8bbbc9] focus-visible:ring-offset-2',
             isFormValid && !isLoading
               ? 'bg-[#8bbbc9] hover:bg-[#78aab8] active:bg-[#6b9ba9] cursor-pointer'
-              : 'bg-[#8bbbc9] opacity-40 cursor-not-allowed pointer-events-none'
+              : 'bg-[#8bbbc9] opacity-40 cursor-not-allowed pointer-events-none',
           )}
         >
           {isLoading ? (
@@ -168,7 +161,7 @@ export const LoginPage = () => {
       </form>
 
       {/* Bottom Switch Link */}
-      <div className="mt-6 py-4 border-t border-[#dbdbdb] text-center text-sm text-[#262626]">
+      <div className="mt-6 py-4 border-t border-[#dbdbdb] text-center text-m text-[#262626]">
         Don&apos;t have an account?{' '}
         <Link
           to={paths.register}

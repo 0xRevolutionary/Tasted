@@ -6,7 +6,7 @@ import uuid
 class Restaurant(models.Model):
     id=models.UUIDField(primary_key=True,default=uuid.uuid4, editable=False)
     business_user_id = models.UUIDField(unique=True, editable=False, null=True) # to add a check in views about multiple resto of the same user
-    name = models.CharField(max_length=200)
+    name = models.CharField(max_length=200, null=False)
     slug = models.CharField(max_length=200, null=True)
     description=models.TextField(null=True)
     address=models.CharField(max_length=200,null=True)
@@ -31,9 +31,9 @@ class Restaurant(models.Model):
 class MenuItems(models.Model):
     id=models.UUIDField(primary_key=True,default=uuid.uuid4, editable=False)
     restaurant_id=models.UUIDField(editable=False,null=True)
-    name=models.CharField(max_length=200,null=True)
+    name=models.CharField(max_length=200,null=False)
     description=models.CharField(max_length=200,null=True)
-    price=models.DecimalField(max_digits=10, decimal_places=4,null=True)
+    price=models.DecimalField(max_digits=10, decimal_places=4,null=False)
     category=models.CharField(max_length=300,null=True)
     photo_url=models.CharField(max_length=200,null=True)
     available=models.BooleanField(null=True)
