@@ -115,20 +115,20 @@ export const MenuItemForm = ({ restaurant, onCreated }: MenuItemFormProps) => {
       </p>
 
       {!photoPreview ? (
-        <label className="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#dbdbdb] bg-[#fafafa] text-[#8e8e8e] transition-colors hover:border-[#8bbbc9] hover:text-[#1a1a1a]">
+        <label className="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-m border-2 border-dashed border-[#dbdbdb] bg-[#fafafa] text-[#8e8e8e] transition-colors hover:border-[#8bbbc9] hover:text-[#1a1a1a]">
           <ImagePlus className="h-10 w-10 text-[#8bbbc9]" />
-          <span className="text-sm font-medium">Click to upload a menu photo</span>
+          <span className="text-m font-medium">Click to upload a menu photo</span>
           <span className="text-xs">Optional · up to 5 MB</span>
           <input type="file" accept="image/*" onChange={handlePhotoChange} className="hidden" />
         </label>
       ) : (
-        <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#f2f2f2]">
+        <div className="relative aspect-square w-full overflow-hidden rounded-m bg-[#f2f2f2]">
           <img src={photoPreview} alt="Menu item preview" className="h-full w-full object-cover" />
           <button
             type="button"
             onClick={clearPhoto}
             aria-label="Remove photo"
-            className="absolute top-3 right-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
+            className="absolute top-3 right-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-bg-inverse/60 text-white hover:bg-bg-inverse/80"
           >
             <X className="h-4 w-4" />
           </button>
@@ -160,7 +160,7 @@ export const MenuItemForm = ({ restaurant, onCreated }: MenuItemFormProps) => {
           placeholder="e.g. Spicy Miso Ramen"
           maxLength={200}
           required
-          className="w-full rounded-lg border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-sm text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none"
+          className="w-full rounded-s border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-m text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none"
         />
       </div>
 
@@ -178,7 +178,7 @@ export const MenuItemForm = ({ restaurant, onCreated }: MenuItemFormProps) => {
           }}
           placeholder="Describe the dish, ingredients, or what makes it special..."
           maxLength={200}
-          className="w-full resize-none rounded-lg border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-sm text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none"
+          className="w-full resize-none rounded-s border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-m text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none"
         />
         <span className="text-[11px] text-[#8e8e8e]">{description.length}/200</span>
       </div>
@@ -198,7 +198,7 @@ export const MenuItemForm = ({ restaurant, onCreated }: MenuItemFormProps) => {
           }}
           placeholder="e.g. ramen, desserts, drinks"
           maxLength={300}
-          className="w-full rounded-lg border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-sm text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none"
+          className="w-full rounded-s border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-m text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none"
         />
         <datalist id={categoryListId}>
           {CATEGORY_SUGGESTIONS.map((suggestion) => (
@@ -221,7 +221,7 @@ export const MenuItemForm = ({ restaurant, onCreated }: MenuItemFormProps) => {
             setError(null);
           }}
           placeholder="e.g. 14.50"
-          className="w-full rounded-lg border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-sm text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none"
+          className="w-full rounded-s border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-m text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none"
           aria-invalid={!isPriceValid}
         />
         {!isPriceValid ? (
@@ -233,7 +233,7 @@ export const MenuItemForm = ({ restaurant, onCreated }: MenuItemFormProps) => {
         )}
       </div>
 
-      <label className="flex items-center gap-2 text-sm text-[#1a1a1a]">
+      <label className="flex items-center gap-2 text-m text-[#1a1a1a]">
         <input
           type="checkbox"
           checked={available}
@@ -250,7 +250,7 @@ export const MenuItemForm = ({ restaurant, onCreated }: MenuItemFormProps) => {
       <button
         type="submit"
         disabled={!canSubmit}
-        className="w-full cursor-pointer rounded-xl bg-[#8bbbc9] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#78aab8] disabled:cursor-not-allowed disabled:opacity-40"
+        className="w-full cursor-pointer rounded-m bg-[#8bbbc9] py-2.5 text-m font-semibold text-white transition-colors hover:bg-[#78aab8] disabled:cursor-not-allowed disabled:opacity-40"
       >
         {createMenuItem.isPending ? 'Adding...' : 'Add menu item'}
       </button>

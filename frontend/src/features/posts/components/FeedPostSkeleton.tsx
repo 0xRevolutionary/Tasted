@@ -1,7 +1,7 @@
 import { Skeleton, SkeletonText } from '@/components/ui';
 
 export const FeedPostSkeleton = () => (
-  <div className="w-full max-w-[470px] overflow-hidden rounded-2xl border border-[#dbdbdb] bg-white">
+  <div className="w-full max-w-[470px] overflow-hidden rounded-l border border-[#dbdbdb] bg-white">
     <div className="flex items-center gap-3 px-4 py-3">
       <Skeleton className="h-10 w-10 shrink-0" rounded="circle" />
       <Skeleton className="h-4 w-28" rounded="pill" />

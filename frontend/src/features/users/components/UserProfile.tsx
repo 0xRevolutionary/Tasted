@@ -103,7 +103,7 @@ const PostGridTile = ({ post, onPostClick }: PostGridTileProps) => {
       {/* Instagram-style hover overlay */}
       <div
         className={cn(
-          'absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/45 p-2 text-white',
+          'absolute inset-0 flex flex-col items-center justify-center gap-1 bg-bg-inverse/45 p-2 text-white',
           'opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100',
         )}
       >
@@ -321,7 +321,7 @@ export const UserProfile = ({
 
             {editableAvatar ? (
               <>
-                <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/35 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                <span className="absolute inset-0 flex items-center justify-center rounded-full bg-bg-inverse/35 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                   <Camera size={22} aria-hidden="true" />
                 </span>
                 <span

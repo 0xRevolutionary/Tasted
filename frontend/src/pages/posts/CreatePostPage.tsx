@@ -287,8 +287,8 @@ export const CreatePostPage = () => {
 
   return (
     <div className="mx-auto w-full max-w-[470px] py-6 px-4">
-      <div className="overflow-hidden rounded-2xl border border-[#dbdbdb] bg-white p-6 shadow-l1">
-        <h1 className="mb-3 text-lg font-bold text-[#1a1a1a]">
+      <div className="overflow-hidden rounded-l border border-[#dbdbdb] bg-white p-6 shadow-l1">
+        <h1 className="mb-3 text-xl font-bold text-[#1a1a1a]">
           {activeCreationMode === 'menu_item' ? 'Add a menu item' : 'Create new post'}
         </h1>
 
@@ -300,7 +300,7 @@ export const CreatePostPage = () => {
               setCreationMode('post');
               setError(null);
             }}
-            className={`flex-1 cursor-pointer rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+            className={`flex-1 cursor-pointer rounded-m px-3 py-2 text-m font-semibold transition-colors ${
               activeCreationMode === 'post'
                 ? 'bg-[#8bbbc9] text-white'
                 : 'bg-[#f0f2f5] text-[#1a1a1a] hover:bg-[#e4e6eb]'
@@ -317,7 +317,7 @@ export const CreatePostPage = () => {
                 setCreationMode('menu_item');
                 setError(null);
               }}
-              className={`flex-1 cursor-pointer rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+              className={`flex-1 cursor-pointer rounded-m px-3 py-2 text-m font-semibold transition-colors ${
                 activeCreationMode === 'menu_item'
                   ? 'bg-[#8bbbc9] text-white'
                   : 'bg-[#f0f2f5] text-[#1a1a1a] hover:bg-[#e4e6eb]'
@@ -339,9 +339,9 @@ export const CreatePostPage = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* 1. Photo Picker / Preview */}
             {!photoUrl ? (
-              <label className="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#dbdbdb] bg-[#fafafa] text-[#8e8e8e] transition-colors hover:border-[#8bbbc9] hover:text-[#1a1a1a]">
+              <label className="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-m border-2 border-dashed border-[#dbdbdb] bg-[#fafafa] text-[#8e8e8e] transition-colors hover:border-[#8bbbc9] hover:text-[#1a1a1a]">
                 <ImagePlus className="h-10 w-10 text-[#8bbbc9]" />
-                <span className="text-sm font-medium">Click to upload a dish photo</span>
+                <span className="text-m font-medium">Click to upload a dish photo</span>
                 <span className="text-xs">Up to 5 MB</span>
                 <input
                   type="file"
@@ -351,7 +351,7 @@ export const CreatePostPage = () => {
                 />
               </label>
             ) : (
-              <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#f2f2f2]">
+              <div className="relative aspect-square w-full overflow-hidden rounded-m bg-[#f2f2f2]">
                 <img src={photoUrl} alt="Post preview" className="h-full w-full object-cover" />
                 <button
                   type="button"
@@ -361,7 +361,7 @@ export const CreatePostPage = () => {
                     setPhotoError(null);
                   }}
                   aria-label="Remove photo"
-                  className="absolute top-3 right-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
+                  className="absolute top-3 right-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-bg-inverse/60 text-white hover:bg-bg-inverse/80"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -408,13 +408,13 @@ export const CreatePostPage = () => {
                     autoComplete="off"
                     aria-expanded={showRestaurantSuggestions}
                     aria-controls="restaurant-suggestions"
-                    className="w-full rounded-lg border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-sm text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none disabled:opacity-50"
+                    className="w-full rounded-s border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-m text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none disabled:opacity-50"
                   />
 
                   {showRestaurantSuggestions ? (
                     <ul
                       id="restaurant-suggestions"
-                      className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-[#dbdbdb] bg-white py-1 shadow-lg"
+                      className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-s border border-[#dbdbdb] bg-white py-1 shadow-l3"
                     >
                       {matchingSuggestions.map((restaurant) => (
                         <li key={restaurant.id}>
@@ -423,7 +423,7 @@ export const CreatePostPage = () => {
                             onClick={() => {
                               handleRestaurantSelect(restaurant);
                             }}
-                            className="flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2 text-left text-sm text-[#1a1a1a] hover:bg-[#f0f2f5]"
+                            className="flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2 text-left text-m text-[#1a1a1a] hover:bg-[#f0f2f5]"
                           >
                             <span className="truncate">{restaurant.name}</span>
                             {restaurant.city ? (
@@ -473,7 +473,7 @@ export const CreatePostPage = () => {
                     setError(null);
                   }}
                   disabled={isLoadingMenu || availableMenuItems.length === 0}
-                  className="w-full rounded-lg border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-sm text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none disabled:opacity-50"
+                  className="w-full rounded-s border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-m text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none disabled:opacity-50"
                 >
                   {isLoadingMenu ? (
                     <option value="">Loading menu items...</option>
@@ -518,7 +518,7 @@ export const CreatePostPage = () => {
                   role="group"
                   aria-label="Set dish rating"
                   onMouseLeave={() => setHoveredStar(null)}
-                  className="inline-flex w-fit items-center gap-1 rounded-xl bg-[#8bbbc9] px-3 py-2"
+                  className="inline-flex w-fit items-center gap-1 rounded-m bg-[#8bbbc9] px-3 py-2"
                 >
                   {[1, 2, 3, 4, 5].map((starValue) => {
                     const isFilled = starValue <= activeStarDisplay;
@@ -558,7 +558,7 @@ export const CreatePostPage = () => {
                 onChange={(e) => setCaption(e.target.value)}
                 placeholder="Write something about this dish..."
                 maxLength={500}
-                className="w-full resize-none rounded-lg border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-sm text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none"
+                className="w-full resize-none rounded-s border border-[#dbdbdb] bg-[#fafafa] px-3 py-2 text-m text-[#1a1a1a] focus:border-[#8e8e8e] focus:outline-none"
               />
             </div>
 
@@ -568,7 +568,7 @@ export const CreatePostPage = () => {
             <button
               type="submit"
               disabled={!canSubmit}
-              className="w-full cursor-pointer rounded-xl bg-[#8bbbc9] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#78aab8] disabled:cursor-not-allowed disabled:opacity-40"
+              className="w-full cursor-pointer rounded-m bg-[#8bbbc9] py-2.5 text-m font-semibold text-white transition-colors hover:bg-[#78aab8] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isSubmitting ? 'Publishing...' : 'Post'}
             </button>

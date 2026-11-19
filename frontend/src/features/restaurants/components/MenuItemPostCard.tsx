@@ -86,7 +86,7 @@ export const MenuItemPostCard = ({
     ) : (
       <span
         aria-hidden="true"
-        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#8bbbc9] text-sm font-bold text-white"
+        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#8bbbc9] text-m font-bold text-white"
       >
         {displayName.charAt(0).toUpperCase()}
       </span>
@@ -94,7 +94,7 @@ export const MenuItemPostCard = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-bg-inverse/60 p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -106,14 +106,14 @@ export const MenuItemPostCard = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="menu-item-dialog-title"
-        className="relative max-h-[90vh] w-full max-w-[470px] overflow-y-auto rounded-2xl border border-[#dbdbdb] bg-white text-[#1a1a1a] shadow-l2"
+        className="relative max-h-[90vh] w-full max-w-[470px] overflow-y-auto rounded-l border border-[#dbdbdb] bg-white text-[#1a1a1a] shadow-l2"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close menu item"
           autoFocus
-          className="absolute top-3 right-3 z-10 flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="absolute top-3 right-3 z-10 flex size-8 cursor-pointer items-center justify-center rounded-full bg-bg-inverse/60 text-white transition-colors hover:bg-bg-inverse/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <X size={16} aria-hidden="true" />
         </button>
@@ -123,7 +123,7 @@ export const MenuItemPostCard = ({
           {avatarContent}
 
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-base leading-tight font-bold">{displayName}</span>
+            <span className="truncate text-l leading-tight font-bold">{displayName}</span>
             <span className="truncate text-xs leading-tight text-[#4d4d4d]">{restaurant.name}</span>
           </div>
         </header>
@@ -153,14 +153,14 @@ export const MenuItemPostCard = ({
         {/* 3. Item details */}
         <div className="flex items-start justify-between gap-3 px-4 pt-3">
           <div className="min-w-0">
-            <h2 id="menu-item-dialog-title" className="text-base leading-tight font-bold">
+            <h2 id="menu-item-dialog-title" className="text-l leading-tight font-bold">
               {item.name}
             </h2>
 
             {item.description !== null &&
             item.description !== undefined &&
             item.description.trim().length > 0 ? (
-              <p className="mt-1 text-sm leading-snug text-[#4d4d4d]">{item.description}</p>
+              <p className="mt-1 text-m leading-snug text-[#4d4d4d]">{item.description}</p>
             ) : null}
 
             {item.category !== null &&
@@ -173,7 +173,7 @@ export const MenuItemPostCard = ({
           </div>
 
           {price !== null ? (
-            <span className="shrink-0 text-base font-semibold">{price}</span>
+            <span className="shrink-0 text-l font-semibold">{price}</span>
           ) : null}
         </div>
 
@@ -195,7 +195,7 @@ export const MenuItemPostCard = ({
               }}
               disabled={createOrder.isPending || ordered}
               aria-busy={createOrder.isPending || undefined}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#8bbbc9] px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-m bg-[#8bbbc9] px-3.5 py-2 text-m font-semibold text-white transition-opacity hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Pizza size={16} aria-hidden="true" />
               <span>
@@ -206,13 +206,13 @@ export const MenuItemPostCard = ({
         </div>
 
         {ordered ? (
-          <p role="status" className="px-4 pb-4 text-sm text-content-positive">
+          <p role="status" className="px-4 pb-4 text-m text-content-positive">
             Your order request has been sent to {restaurant.name}.
           </p>
         ) : null}
 
         {createOrder.isError && createOrder.error !== null ? (
-          <p role="alert" className="px-4 pb-4 text-sm text-content-negative">
+          <p role="alert" className="px-4 pb-4 text-m text-content-negative">
             {createOrder.error.message}
           </p>
         ) : null}
