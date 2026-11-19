@@ -1,3 +1,4 @@
+import { MAX_POST_IMAGE_SIZE_BYTES, validateImageSize } from '@/lib/image-upload';
 import { apiClient } from './client';
 
 export type UploadedPostImage = {
@@ -5,9 +6,7 @@ export type UploadedPostImage = {
   readonly image_url: string;
 };
 
-const requestBare = async <T>(
-  request: Promise<import('axios').AxiosResponse<T>>,
-): Promise<T> => {
+const requestBare = async <T>(request: Promise<import('axios').AxiosResponse<T>>): Promise<T> => {
   const response = await request;
   return response.data;
 };
@@ -30,7 +29,12 @@ export const toPublicMediaUrl = (url: string): string => {
 };
 
 export const uploadsApi = {
-  uploadPostImage(file: File): Promise<UploadedPostImage> {
+  async uploadPostImage(file: File): Promise<UploadedPostImage> {
+    const validationError = validateImageSize(file, MAX_POST_IMAGE_SIZE_BYTES);
+    if (validationError !== null) {
+      throw new Error(validationError);
+    }
+
     const formData = new FormData();
     formData.append('image', file);
 

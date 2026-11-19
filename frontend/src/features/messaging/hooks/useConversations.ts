@@ -6,10 +6,10 @@ export const useConversations = () => {
   const { user } = useAuth();
 
   return useQuery({
-    queryKey: ['conversations', user?.id], // identifies cached data for this query
+    queryKey: ['conversations', user?.id],
     queryFn: () => messagingApi.listConversations(),
     enabled: user !== null,
     refetchOnWindowFocus: true,
-    refetchInterval: 10_000,
+    refetchInterval: 3_000,
   });
 };

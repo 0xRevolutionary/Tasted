@@ -7,6 +7,7 @@
  */
 
 import { getAccessToken } from '@/lib/auth-token';
+import { MAX_AVATAR_SIZE_BYTES, validateImageSize } from '@/lib/image-upload';
 import type { ApiEnvelope, Friend, PageQuery, User, UserId, UserProfileUpdate } from '@/types';
 import { apiClient, requestData } from './client';
 
@@ -170,10 +171,7 @@ export const usersApi = {
 
   async getIdByUsername(username: string): Promise<UserId> {
     const data = await requestBare(
-      apiClient.get<{readonly id: UserId}>(
-      '/api/user/getIdByUsername',
-      {params: {username}},
-      ),
+      apiClient.get<{ readonly id: UserId }>('/api/user/getIdByUsername', { params: { username } }),
     );
     return data.id;
   },
@@ -184,7 +182,12 @@ export const usersApi = {
     );
   },
 
-  uploadAvatar(userId: UserId, file: File) {
+  async uploadAvatar(userId: UserId, file: File) {
+    const validationError = validateImageSize(file, MAX_AVATAR_SIZE_BYTES);
+    if (validationError !== null) {
+      throw new Error(validationError);
+    }
+
     const formData = new FormData();
     formData.append('user_id', userId);
     formData.append('avatar_pic', file);
@@ -192,6 +195,18 @@ export const usersApi = {
       apiClient.post<{ readonly status?: string }>('/upload/avatar', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       }),
+    );
+  },
+
+  sendHeartbeat() {
+    return requestBare(
+      apiClient.post<{ readonly status: 'updated' }>('/api/user/heartbeat'),
+    );
+  },
+
+  getPresence(username: string) {
+    return requestBare(
+      apiClient.get<{ readonly status: 'online' | 'offline' }>('/api/user/heartbeat', {params: { username }})
     );
   },
 };

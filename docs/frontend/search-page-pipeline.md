@@ -2,7 +2,7 @@
 
 > **Status:** Implemented
 >
-> **Branch:** `feature/frontend/searchPage`
+> **Branch:** `feature/frontend/search-controls`
 >
 > **Owner:** Discovery frontend
 
@@ -14,15 +14,17 @@ component structure, the runtime configuration, and the verification performed.
 
 ## 1. Scope
 
-The Search page provides a single search bar. After a query is entered, results
-are fetched from the Discovery service and rendered in three sections:
+The Search page provides a single search bar with content-type filtering,
+type-specific sorting, and pagination. Results are fetched from the Discovery
+service and rendered in three sections:
 
 1. **Users**
 2. **Posts**
 3. **Menu items**
 
-There are no tabs, filters, or sorting controls in this version. The page is
-mobile-first and uses the existing design-system primitives.
+The default “All” view shows all three sections. Selecting a type filters the
+results to that section and enables type-specific sorting and pagination. The
+page is mobile-first and uses the existing design-system primitives.
 
 The discovery feed is **not** part of this pipeline. Feed ownership has moved out
 of the Discovery service, so the old feed page, hook and API module were removed.
@@ -36,7 +38,7 @@ The frontend follows the existing API boundary:
 ```text
 SearchPage
     ↓
-useSearchQuery / useSearch
+useSearchState / useSearch
     ↓
 searchApi
     ↓
@@ -55,13 +57,15 @@ presentational and receive already-fetched result objects.
 ```text
 User types in SearchBar
         ↓
-useSearchQuery debounces input by 300 ms
+useSearchState debounces input by 300 ms
         ↓
 ?q=<query> is written to the URL (replace, not push)
         ↓
-useSearch derives a React Query key from the URL query
+Type, ordering and page are read from the same URL
         ↓
-searchApi.search({ q, type: 'all', page: 1, page_size: 20 })
+useSearch derives a React Query key from q, type, ordering and page
+        ↓
+searchApi.search({ q, type, ordering, page, page_size: type === 'all' ? 5 : 15 })
         ↓
 Axios client adds base URL, auth token and error normalisation
         ↓
@@ -70,8 +74,11 @@ Discovery returns grouped results
 SearchResults renders Users → Posts → Menu items
 ```
 
-The URL is the committed query source. This keeps `/search?q=ramen` shareable,
+The URL is the committed query source. This keeps
+`/search?q=ramen&type=posts&ordering=highest_rated&page=2` shareable,
 refresh-safe, and usable with browser navigation.
+
+Changing the query, type or ordering resets the page to 1.
 
 ---
 
@@ -80,8 +87,15 @@ refresh-safe, and usable with browser navigation.
 ### Endpoint
 
 ```text
-GET /api/search/?q=<query>&type=all&page_size=20
+GET /api/search/?q=<query>&type=all&page_size=5
 ```
+
+Optional parameters:
+
+- `type` — `all`, `posts`, `users`, `menu_items`
+- `ordering` — type-specific ordering (see below)
+- `page` — positive integer, defaults to 1
+- `page_size` — positive integer; 5 for the All preview, 15 for a filtered view
 
 ### Supported types
 
@@ -107,7 +121,7 @@ envelope:
       "items": [],
       "pagination": {
         "page": 1,
-        "page_size": 20,
+        "page_size": 5,
         "total_items": 0,
         "total_pages": 1,
         "has_next": false,
@@ -120,8 +134,23 @@ envelope:
 }
 ```
 
-Every result section has its own pagination object. The current UI displays the
-first page of each section.
+Every result section has its own pagination object. The All view displays up to 5
+items per section; a filtered view displays up to 15 items per page and uses the
+selected section's pagination controls. Section headers show
+`Showing X of Y results`, where `X` is the number of cards currently rendered and
+`Y` is the backend's total matching count.
+
+### Supported orderings
+
+| Type         | Orderings                                                       |
+| ------------ | --------------------------------------------------------------- |
+| `posts`      | `newest` (default), `oldest`, `highest_rated`, `lowest_rated`   |
+| `users`      | `username` (default), `newest`, `oldest`                        |
+| `menu_items` | `name` (default), `price_low`, `price_high`, `newest`, `oldest` |
+
+The backend also accepts the per-type parameters `posts_ordering`,
+`users_ordering` and `menu_items_ordering`. The frontend uses the generic
+`ordering` parameter because it only orders one type at a time.
 
 ### Nullable fields
 
@@ -177,7 +206,8 @@ values, and optional result sections.
 Added `frontend/src/services/api/search.ts`.
 
 - Calls `/api/search/`.
-- Defaults to `type=all`, `page=1`, `page_size=20`.
+- Accepts `type`, `ordering`, `page` and `page_size`.
+- Uses `page_size=5` for the All preview and `page_size=15` for filtered views.
 - Trims the query before sending.
 - Returns `response.data` directly because the endpoint is bare.
 - Forwards an optional `AbortSignal` so React Query can cancel stale requests.
@@ -190,18 +220,19 @@ Exported `searchApi` and `SearchParams` from
 Added:
 
 - `frontend/src/hooks/useDebouncedValue.ts` — generic 300 ms debounce.
-- `frontend/src/features/search/hooks/useSearchQuery.ts` — synchronises input,
-  debounced input and `?q=`.
+- `frontend/src/features/search/hooks/useSearchState.ts` — synchronises input,
+  `?q=`, `?type=`, `?ordering=` and `?page=`.
 - `frontend/src/features/search/hooks/useSearch.ts` — React Query hook with
   `enabled: query.trim().length > 0`.
 
 The query key is:
 
 ```ts
-['search', 'query', normalizedQuery];
+['search', 'query', { q, type, ordering, page }];
 ```
 
-Whitespace-only queries never reach the API.
+Whitespace-only queries never reach the API. Changing the type or ordering
+removes the page parameter; changing the query also resets to page 1.
 
 ### Step 4 — Result components
 
@@ -210,12 +241,15 @@ Added under `frontend/src/features/search/components/`:
 | Component               | Purpose                                                                                                    |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `SearchBar`             | Presentational search input with icon and clear button                                                     |
-| `SearchSection`         | Titled result group with optional total count                                                              |
+| `SearchTypeFilter`      | All / Users / Posts / Menu items filter chips                                                              |
+| `SearchSortSelect`      | Type-specific ordering select                                                                              |
+| `SearchPagination`      | Previous / next controls and page indicator                                                                |
+| `SearchSection`         | Titled result group with optional total count and action slot                                              |
 | `UserSearchCard`        | Avatar, username, role, bio, followers and cuisine chips; links to the profile                             |
 | `PostSearchCard`        | Compact post result with media, author, caption, restaurant/menu names, date and rating; links to the post |
 | `MenuItemSearchCard`    | Media, name, description, category, price and availability; links to the restaurant when available         |
-| `SearchResults`         | Renders the three sections in Users → Posts → Menu items order                                             |
-| `SearchResultsSkeleton` | Loading placeholders matching the three-section layout                                                     |
+| `SearchResults`         | Renders the selected sections, with “See all” actions in the All view                                      |
+| `SearchResultsSkeleton` | Loading placeholders matching the visible section count                                                    |
 
 A compact `PostSearchCard` was added instead of reusing the social `PostCard`.
 The social card includes like, comment, follow and order interactions that the
@@ -229,14 +263,17 @@ Rewrote `frontend/src/pages/discovery/SearchPage.tsx`.
 The page renders:
 
 - Header and search input
+- Content-type filter chips
+- Type-specific sort select when a single type is selected
 - Idle prompt when there is no query
 - Skeleton while the first page is loading
 - Error message with retry
-- Global empty state when all three sections are empty
-- Grouped result cards when data exists
+- Global empty state when the requested results are empty
+- Result cards for the selected type, or all three sections in the All view
+- Previous / next pagination for a filtered type
 
-Empty sections are omitted. If all three sections are empty, the page shows one
-empty state with the current query.
+In the All view, each section exposes a “See all” action that switches to that
+type and resets ordering and pagination. Empty sections are omitted.
 
 ### Step 6 — Development proxy
 
@@ -268,16 +305,19 @@ fixed so the complete frontend project could be typechecked and built:
 ```text
 SearchPage
 ├── SearchBar
+├── SearchTypeFilter
+├── SearchSortSelect            (filtered views only)
 ├── EmptyState                  (idle / no results)
 ├── SearchResultsSkeleton       (loading)
 ├── ErrorMessage                (error + retry)
-└── SearchResults
-    ├── SearchSection "Users"
-    │   └── UserSearchCard
-    ├── SearchSection "Posts"
-    │   └── PostSearchCard
-    └── SearchSection "Menu items"
-        └── MenuItemSearchCard
+├── SearchResults
+│   ├── SearchSection "Users"
+│   │   └── UserSearchCard
+│   ├── SearchSection "Posts"
+│   │   └── PostSearchCard
+│   └── SearchSection "Menu items"
+│       └── MenuItemSearchCard
+└── SearchPagination            (filtered views with more than one page)
 ```
 
 ---
@@ -291,10 +331,14 @@ frontend/src/types/search.ts
 frontend/src/services/api/search.ts
 frontend/src/hooks/useDebouncedValue.ts
 frontend/src/features/search/index.ts
+frontend/src/features/search/constants.ts
 frontend/src/features/search/hooks/useSearch.ts
-frontend/src/features/search/hooks/useSearchQuery.ts
+frontend/src/features/search/hooks/useSearchState.ts
 frontend/src/features/search/utils/format.ts
 frontend/src/features/search/components/SearchBar.tsx
+frontend/src/features/search/components/SearchTypeFilter.tsx
+frontend/src/features/search/components/SearchSortSelect.tsx
+frontend/src/features/search/components/SearchPagination.tsx
 frontend/src/features/search/components/SearchSection.tsx
 frontend/src/features/search/components/UserSearchCard.tsx
 frontend/src/features/search/components/PostSearchCard.tsx
@@ -327,6 +371,7 @@ docs/engineering/architecture/nginx-reverse-proxy.md
 ```text
 frontend/src/services/api/discovery.ts
 frontend/src/features/discovery/hooks/useDiscoveryFeed.ts
+frontend/src/features/search/hooks/useSearchQuery.ts
 frontend/src/pages/discovery/DiscoveryPage.tsx
 ```
 
@@ -334,14 +379,15 @@ frontend/src/pages/discovery/DiscoveryPage.tsx
 
 ## 7. UI states
 
-| State                        | Behaviour                                              |
-| ---------------------------- | ------------------------------------------------------ |
-| Idle                         | Search bar plus “Start searching” prompt; no request   |
-| Loading                      | Three-section skeleton                                 |
-| Success with results         | Users, posts and menu items sections                   |
-| Success with partial results | Empty sections are hidden                              |
-| Success with no results      | Single empty state including the query                 |
-| Error                        | `ErrorMessage` with the API message and a retry action |
+| State                       | Behaviour                                                         |
+| --------------------------- | ----------------------------------------------------------------- |
+| Idle                        | Search bar, type filters and “Start searching” prompt; no request |
+| Loading                     | Skeleton matching the visible section count                       |
+| All view with results       | Users, posts and menu items sections with “See all” actions       |
+| Filtered view with results  | One section with type-specific sorting and pagination             |
+| Filtered view, partial page | Page controls show current page and enable previous/next          |
+| Success with no results     | Single empty state including the query                            |
+| Error                       | `ErrorMessage` with the API message and a retry action            |
 
 ---
 
@@ -364,7 +410,7 @@ application shell:
 
 Follow-up checks also fixed two card details found during browser verification:
 
-- Result counters now use `1 result` / `N results` instead of always plural.
+- Result counters now use `Showing X of Y results` instead of only the total.
 - Post and menu-item images now fall back to a placeholder icon when the image
   URL fails to load.
 - Follower counts now use `1 follower` / `N followers`.
@@ -376,6 +422,7 @@ The page was re-checked at desktop (`1366 × 2200`) and mobile (`390 × 1200`) s
 ## 9. Routing and runtime
 
 - Route: `/search`
+- Supported URL parameters: `q`, `type`, `ordering`, `page`
 - Layout: `AppLayout`
 - Public access: yes, the route is not behind `RequireAuth`, matching the product
   rule that guests can search public content.
@@ -404,8 +451,8 @@ npm run build
 Production build completed successfully:
 
 ```text
-✓ 2200 modules transformed.
-✓ built in 431ms
+✓ 2204 modules transformed.
+✓ built in 427ms
 ```
 
 Targeted Prettier check passed for all changed and new frontend files:
@@ -421,12 +468,12 @@ All matched files use Prettier code style!
 Discovery was seeded and synced, then queried through nginx:
 
 ```text
-GET https://localhost:8443/api/search/?q=s&type=all&page_size=20
+GET https://localhost:8443/api/search/?q=s&type=all&page_size=5
 → posts: 2, users: 1, menu_items: 1
 ```
 
 ```text
-GET https://localhost:8443/api/search/?q=w&type=all&page_size=20
+GET https://localhost:8443/api/search/?q=w&type=all&page_size=5
 → posts: 1, users: 2, menu_items: 0
 ```
 
@@ -436,8 +483,18 @@ The search route itself responded successfully:
 GET https://localhost:8443/search?q=ramen → 200
 ```
 
-Headless Firefox checks confirmed the grouped sections and cards render at both
-desktop (`1366 × 2200`) and mobile (`390 × 1200`) viewport sizes.
+Headless Firefox checks confirmed:
+
+- All view renders the three result sections and “See all” actions.
+- All view limits each section to 5 cards; with the demo dataset it shows
+  `Showing 5 of 6 results` for users and `Showing 5 of 60 results` for posts.
+- Users filter shows only users and the Username sort select.
+- Posts filter shows up to 15 cards per page and reports
+  `Showing 15 of 60 results` with `Page 1 of 4`.
+- Posts filter with `ordering=highest_rated` orders posts by rating.
+- Posts filter with `page=2` shows `Page 2 of 4` with Previous and Next enabled.
+- Page 4 shows `Page 4 of 4` with Next disabled.
+- Desktop (`1366 × 2200`) and mobile (`390 × 1200`) layouts render correctly.
 
 ### Not runnable
 
@@ -445,15 +502,20 @@ desktop (`1366 × 2200`) and mobile (`390 × 1200`) viewport sizes.
 This is a pre-existing project configuration gap, not a search implementation
 failure.
 
+### Demo data
+
+The deterministic test dataset used for sorting, filtering and pagination checks
+is documented in
+[docs/engineering/testing/search-demo-data.md](../engineering/testing/search-demo-data.md).
+
 ---
 
 ## 11. Known limitations and follow-ups
 
-1. **No pagination UI.** Each section shows the first 20 matches. The API already
-   returns `has_next` and `total_items`, so per-section “Show more” can be added
-   later.
-2. **No filters or sorting.** The backend supports orderings, but the product
-   request for this version was a simple search bar with grouped results.
+1. **No pagination in the All view.** It shows up to 5 items per section and
+   relies on “See all” to reach the filtered, paginated view.
+2. **No global sort in the All view.** Sorting is type-specific because only
+   `newest` and `oldest` are valid for every entity type.
 3. **No Restaurants section.** Discovery does not index restaurants yet.
 4. **No menu-item detail route.** Menu-item cards link to their restaurant when
    `restaurant_id` is available.

@@ -13,6 +13,16 @@ export type SearchEntityType = 'posts' | 'users' | 'menu_items';
 
 export type SearchType = 'all' | SearchEntityType;
 
+export type SearchOrdering =
+  | 'newest'
+  | 'oldest'
+  | 'highest_rated'
+  | 'lowest_rated'
+  | 'username'
+  | 'name'
+  | 'price_low'
+  | 'price_high';
+
 export type SearchPagination = {
   readonly page: number;
   readonly page_size: number;

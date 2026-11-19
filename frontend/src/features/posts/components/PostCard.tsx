@@ -1,14 +1,11 @@
 import { useAuth } from '@/app/providers/AuthProvider';
-import { restaurantsApi } from '@/services/api/restaurants';
-import type {
-  MenuItemId,
-  PostId,
-  RestaurantId,
-  UserAccountType,
-  UserId,
-} from '@/types';
-import { Loader2 } from 'lucide-react';
-import { useState } from 'react';
+import { paths } from '@/app/router/paths';
+import type { MenuItemId, PostId, RestaurantId, UserAccountType, UserId } from '@/types';
+import { Star } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useFollowUser } from '@/features/users';
+import { useToggleLike } from '@/features/posts/hooks/useToggleLike';
 
 export interface PostCardProps {
   readonly id: PostId;
@@ -21,51 +18,25 @@ export interface PostCardProps {
   readonly menuItemId?: MenuItemId;
   readonly photoUrl: string;
   readonly caption?: string;
-  /** Rating from 0 to 5. */
+  /** Author's rating from creation; display-only. */
   readonly rating?: number;
-  /** Whether the current user has already ordered from this post. */
-  readonly hasOrdered?: boolean;
   readonly likesCount?: number;
   readonly commentsCount?: number;
   readonly isLiked?: boolean;
   readonly isFollowing?: boolean;
-  readonly onLikeToggle?: (postId: PostId, nextLiked: boolean) => void;
   readonly onCommentClick?: (postId: PostId) => void;
   readonly onFollowToggle?: (authorId: UserId | undefined, nextFollowing: boolean) => void;
-  readonly onRatingChange?: (postId: PostId, newRating: number) => void;
+  readonly onOrderClick?: (
+    postId: PostId,
+    restaurantId: RestaurantId,
+    menuItemId: MenuItemId,
+  ) => void;
+  /** Disables the order action while the request is in flight. */
+  readonly orderPending?: boolean;
+  /** Keeps the order action disabled after a successful request. */
+  readonly orderPlaced?: boolean;
   readonly className?: string;
 }
-
-const extractOrderErrorMessage = (err: unknown): string => {
-  if (typeof err === 'object' && err !== null) {
-    const details = (err as { details?: unknown }).details;
-    if (typeof details === 'object' && details !== null) {
-      const backendError =
-        (details as { error?: unknown; err?: unknown }).error ??
-        (details as { err?: unknown }).err;
-      if (typeof backendError === 'string' && backendError.trim().length > 0) {
-        return backendError;
-      }
-    }
-
-    const responseData = (err as { response?: { data?: unknown } }).response?.data;
-    if (typeof responseData === 'object' && responseData !== null) {
-      const dataError =
-        (responseData as { error?: unknown; err?: unknown; message?: unknown }).error ??
-        (responseData as { err?: unknown }).err ??
-        (responseData as { message?: unknown }).message;
-      if (typeof dataError === 'string' && dataError.trim().length > 0) {
-        return dataError;
-      }
-    }
-  }
-
-  if (err instanceof Error && err.message) {
-    return err.message;
-  }
-
-  return 'Could not place order.';
-};
 
 const HeartIcon = ({ liked }: { liked: boolean }) => (
   <svg
@@ -120,163 +91,144 @@ const PizzaIcon = () => (
   </svg>
 );
 
-const InteractiveStar = ({
-  starValue,
-  displayRating,
-  onSelect,
-  onHover,
-}: {
-  starValue: number;
-  displayRating: number;
-  onSelect: (value: number) => void;
-  onHover: (value: number | null) => void;
-}) => {
-  const fillAmount = Math.max(0, Math.min(1, displayRating - (starValue - 1)));
-  const clipId = `star-clip-${starValue}-${Math.round(fillAmount * 100)}`;
-
-  return (
-    <button
-      type="button"
-      onClick={() => onSelect(starValue)}
-      onMouseEnter={() => onHover(starValue)}
-      onFocus={() => onHover(starValue)}
-      onBlur={() => onHover(null)}
-      aria-label={`Rate ${starValue} out of 5 stars`}
-      className="cursor-pointer p-0.5 transition-transform hover:scale-115 active:scale-95"
-    >
-      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
-        <defs>
-          <clipPath id={clipId}>
-            <rect x="0" y="0" width={24 * fillAmount} height="24" />
-          </clipPath>
-        </defs>
-        <path
-          d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
-          fill="#ffffff"
-        />
-        {fillAmount > 0 ? (
-          <path
-            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
-            fill="#facc15"
-            clipPath={`url(#${clipId})`}
-          />
-        ) : null}
-      </svg>
-    </button>
-  );
-};
-
 export const PostCard = ({
   id,
   authorId,
   authorName,
   authorAvatarUrl,
   location,
+  authorRole,
   restaurantId,
   menuItemId,
   photoUrl,
   caption,
-  rating: initialRating = 0,
-  hasOrdered: initialHasOrdered = false,
+  rating = 0,
   likesCount = 0,
   commentsCount = 0,
   isLiked: initialLiked = false,
   isFollowing: initialFollowing = false,
-  onLikeToggle,
   onCommentClick,
   onFollowToggle,
-  onRatingChange,
+  onOrderClick,
+  orderPending = false,
+  orderPlaced = false,
   className = '',
 }: PostCardProps) => {
   const { user } = useAuth();
+  const followAuthor = useFollowUser();
+  const toggleLike = useToggleLike();
 
   const [liked, setLiked] = useState(initialLiked);
   const [likeDelta, setLikeDelta] = useState(0);
   const [following, setFollowing] = useState(initialFollowing);
   const [avatarFailed, setAvatarFailed] = useState(false);
 
-  const [ordered, setOrdered] = useState(initialHasOrdered);
-  const [isOrdering, setIsOrdering] = useState(false);
-  const [orderError, setOrderError] = useState<string | null>(null);
-  const [currentRating, setCurrentRating] = useState(initialRating);
-  const [hoveredRating, setHoveredRating] = useState<number | null>(null);
+  // Keep the button in sync when the author profile loads or changes.
+  useEffect(() => {
+    setFollowing(initialFollowing);
+  }, [authorId, initialFollowing]);
+
+  useEffect(() => {
+    setLiked(initialLiked);
+    setLikeDelta(0);
+  }, [initialLiked, likesCount]);
 
   const isOwnPost = Boolean(
     user &&
-      ((authorId && user.id === authorId) ||
-        user.username.toLowerCase() === authorName.toLowerCase()),
+    ((authorId && user.id === authorId) ||
+      user.username.toLowerCase() === authorName.toLowerCase()),
   );
 
-  // Only allow ordering when both restaurantId and menuItemId exist
+  // Only allow ordering when both restaurantId and menuItemId exist.
   const canOrder = Boolean(restaurantId && menuItemId);
-  const showRatingBadge = currentRating > 0 || ordered;
+  // A business author should never see the order action on their own post.
+  const isFoodBusinessAuthor =
+    isOwnPost && (authorRole === 'food_business' || user?.role === 'food_business');
+  const showOrderButton = canOrder && !isFoodBusinessAuthor;
+  const showRatingBadge = rating > 0;
 
   const handleLike = () => {
     const nextLiked = !liked;
     setLiked(nextLiked);
     setLikeDelta((prev) => (nextLiked ? prev + 1 : prev - 1));
-    onLikeToggle?.(id, nextLiked);
+    toggleLike.mutate(
+      { postId: id, isLiked: nextLiked },
+      {
+        onError: () => {
+          setLiked(!nextLiked);
+          setLikeDelta((prev) => (nextLiked ? prev - 1 : prev + 1));
+        },
+      },
+    );
   };
 
-  const handleFollow = () => {
-    const nextFollowing = !following;
-    setFollowing(nextFollowing);
-    onFollowToggle?.(authorId, nextFollowing);
-  };
-
-  const handleOrder = async () => {
-    if (!restaurantId || !menuItemId) {
-      setOrderError('Cannot place order: missing restaurant or menu item.');
+  const handleFollowToggle = () => {
+    if (authorId === undefined || followAuthor.isPending) {
       return;
     }
-    if (isOrdering || ordered) return;
 
-    setOrderError(null);
-    setIsOrdering(true);
-
-    try {
-      await restaurantsApi.createOrder(restaurantId, menuItemId);
-      setOrdered(true);
-    } catch (err: unknown) {
-      setOrderError(extractOrderErrorMessage(err));
-    } finally {
-      setIsOrdering(false);
-    }
+    const nextFollowing = !following;
+    followAuthor.mutate(
+      { userId: authorId, follow: nextFollowing },
+      {
+        onSuccess: () => {
+          setFollowing(nextFollowing);
+          onFollowToggle?.(authorId, nextFollowing);
+        },
+      },
+    );
   };
 
-  const handleSelectRating = (newRating: number) => {
-    setCurrentRating(newRating);
-    onRatingChange?.(id, newRating);
+  const handleOrderClick = () => {
+    if (restaurantId && menuItemId) {
+      onOrderClick?.(id, restaurantId, menuItemId);
+    }
   };
 
   const totalLikes = Math.max(0, likesCount + likeDelta);
-  const displayedRating = hoveredRating ?? currentRating;
+  const profileLabel = authorName.trim().length > 0 ? authorName : 'user';
+
+  const avatarContent =
+    authorAvatarUrl && !avatarFailed ? (
+      <img
+        src={authorAvatarUrl}
+        alt={authorName}
+        className="h-10 w-10 shrink-0 rounded-full object-cover"
+        onError={() => setAvatarFailed(true)}
+      />
+    ) : (
+      <div
+        aria-hidden="true"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e4e6eb] text-m font-bold text-[#4d4d4d]"
+      >
+        {authorName.charAt(0).toUpperCase()}
+      </div>
+    );
+
+  const authorAvatar =
+    authorId !== undefined ? (
+      <Link
+        to={paths.user(authorId)}
+        aria-label={`View ${profileLabel}'s profile`}
+        className="shrink-0 rounded-full transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
+      >
+        {avatarContent}
+      </Link>
+    ) : (
+      avatarContent
+    );
 
   return (
     <article
-      className={`w-full max-w-[470px] overflow-hidden rounded-2xl border border-[#dbdbdb] bg-white text-[#1a1a1a] shadow-l1 ${className}`}
+      className={`w-full max-w-[470px] overflow-hidden rounded-l border border-[#dbdbdb] bg-white text-[#1a1a1a] shadow-l1 ${className}`}
     >
       {/* 1. Header */}
       <header className="flex items-center justify-between gap-3 px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
-          {authorAvatarUrl && !avatarFailed ? (
-            <img
-              src={authorAvatarUrl}
-              alt={authorName}
-              className="h-10 w-10 shrink-0 rounded-full object-cover"
-              onError={() => setAvatarFailed(true)}
-            />
-          ) : (
-            <div
-              aria-hidden="true"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e4e6eb] text-sm font-bold text-[#4d4d4d]"
-            >
-              {authorName.charAt(0).toUpperCase()}
-            </div>
-          )}
+          {authorAvatar}
 
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-base leading-tight font-bold text-[#1a1a1a]">
+            <span className="truncate text-l leading-tight font-bold text-[#1a1a1a]">
               {authorName}
             </span>
             {location ? (
@@ -288,11 +240,13 @@ export const PostCard = ({
         {!isOwnPost ? (
           <button
             type="button"
-            onClick={handleFollow}
-            className={`shrink-0 cursor-pointer rounded-xl px-5 py-1.5 text-sm font-medium transition-colors ${
+            onClick={handleFollowToggle}
+            disabled={followAuthor.isPending}
+            aria-busy={followAuthor.isPending || undefined}
+            className={`inline-flex min-h-11 min-w-24 shrink-0 cursor-pointer items-center justify-center rounded-m border border-border-tertiary px-4 text-m font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
               following
-                ? 'bg-[#8bbbc9] text-white'
-                : 'bg-[#f0f2f5] text-[#1a1a1a] hover:bg-[#e4e6eb]'
+                ? 'bg-bg-primary text-content-tertiary hover:bg-bg-hover'
+                : 'bg-white text-content-primary hover:bg-bg-primary'
             }`}
           >
             {following ? 'Following' : 'Follow'}
@@ -311,20 +265,14 @@ export const PostCard = ({
       </div>
 
       {/* 3. Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3">
-        <div
-          className={`flex items-center ${
-            canOrder || showRatingBadge
-              ? 'flex-1 justify-evenly'
-              : 'w-full justify-center gap-16'
-          }`}
-        >
+      <div className="flex items-center justify-between gap-3 px-4 py-2">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={handleLike}
             aria-label={liked ? 'Unlike post' : 'Like post'}
             aria-pressed={liked}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[#1a1a1a] transition-transform active:scale-95"
+            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-1.5 rounded-s text-m font-medium text-content-primary transition-transform active:scale-95"
           >
             <HeartIcon liked={liked} />
             <span>{totalLikes}</span>
@@ -334,66 +282,55 @@ export const PostCard = ({
             type="button"
             onClick={() => onCommentClick?.(id)}
             aria-label="Comment on post"
-            className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[#1a1a1a] transition-transform active:scale-95"
+            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-1.5 rounded-s text-m font-medium text-content-primary transition-transform active:scale-95"
           >
             <CommentIcon />
             <span>{commentsCount}</span>
           </button>
         </div>
 
-        {/* Right: Rating Stars & Order It button */}
-        {canOrder || showRatingBadge ? (
-          <div className="flex items-center gap-2">
-            {showRatingBadge ? (
-              <div
-                role="group"
-                aria-label={`Rating: ${currentRating} out of 5 stars`}
-                onMouseLeave={() => setHoveredRating(null)}
-                className="inline-flex items-center gap-0.5 rounded-lg bg-[#8bbbc9] px-2.5 py-1.5"
-              >
-                {[1, 2, 3, 4, 5].map((starValue) => (
-                  <InteractiveStar
-                    key={starValue}
-                    starValue={starValue}
-                    displayRating={displayedRating}
-                    onSelect={handleSelectRating}
-                    onHover={setHoveredRating}
-                  />
-                ))}
-              </div>
-            ) : null}
-
-            {canOrder && !ordered ? (
-              <button
-                type="button"
-                onClick={() => {
-                  void handleOrder();
-                }}
-                disabled={isOrdering}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#8bbbc9] px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isOrdering ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <PizzaIcon />
-                )}
-                <span>Order It</span>
-              </button>
-            ) : null}
-          </div>
+        {showOrderButton ? (
+          <button
+            type="button"
+            onClick={handleOrderClick}
+            disabled={orderPending || orderPlaced}
+            aria-busy={orderPending || undefined}
+            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-m bg-[#406f7c] px-3.5 text-m font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#355d68] active:bg-[#2b4b54] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {orderPending ? (
+              <span
+                aria-hidden="true"
+                className="size-4 animate-spin rounded-circle border-2 border-current border-t-transparent"
+              />
+            ) : (
+              <PizzaIcon />
+            )}
+            <span>{orderPlaced ? 'Ordered' : orderPending ? 'Ordering…' : 'Order It'}</span>
+          </button>
         ) : null}
       </div>
 
-      {orderError ? (
-        <div className="px-4 pb-2 text-right text-xs text-[#ed4956]">
-          {orderError}
+      {showRatingBadge ? (
+        <div className="flex items-center gap-2 px-4 pb-3">
+          <span
+            role="img"
+            aria-label={`Author rating: ${rating} out of 5 stars`}
+            className="inline-flex items-center gap-1 text-m font-semibold text-content-primary"
+          >
+            <Star aria-hidden="true" className="size-4 fill-current text-content-notice-bold" />
+            <span aria-hidden="true">
+              {rating}
+              <span className="font-normal text-content-tertiary">/5</span>
+            </span>
+          </span>
+          <span className="text-m text-content-tertiary">Author's rating</span>
         </div>
       ) : null}
 
       {/* 4. Caption */}
       {caption ? (
         <div className="px-4 pb-4">
-          <p className="text-sm leading-snug text-[#1a1a1a]">{caption}</p>
+          <p className="text-m leading-snug text-[#1a1a1a]">{caption}</p>
         </div>
       ) : null}
     </article>

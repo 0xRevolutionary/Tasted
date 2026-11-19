@@ -32,3 +32,20 @@ class serialize_orders(serializers.ModelSerializer):
     class Meta:
         model = OrderRequest
         fields='__all__'
+
+class serialize_order_detail(serializers.ModelSerializer):
+    menu_item_name = serializers.SerializerMethodField()
+    resto_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = OrderRequest
+        fields = ["id", "user_id", "menu_item_id", "resto_id", "status",
+                  "created_at", "updated_at", "menu_item_name", "resto_name"]
+
+    def get_menu_item_name(self, order):
+        item = MenuItems.objects.filter(id=order.menu_item_id).first()
+        return item.name if item else None
+
+    def get_resto_name(self, order):
+        resto = Restaurant.objects.filter(id=order.resto_id).first()
+        return resto.name if resto else None
