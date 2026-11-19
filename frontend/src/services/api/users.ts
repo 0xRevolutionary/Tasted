@@ -197,4 +197,16 @@ export const usersApi = {
       }),
     );
   },
+
+  sendHeartbeat() {
+    return requestBare(
+      apiClient.post<{ readonly status: 'updated' }>('/api/user/heartbeat'),
+    );
+  },
+
+  getPresence(username: string) {
+    return requestBare(
+      apiClient.get<{ readonly status: 'online' | 'offline' }>('/api/user/heartbeat', {params: { username }})
+    );
+  },
 };
