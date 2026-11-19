@@ -60,7 +60,7 @@ export const FeedPostItem = ({ post }: { post: Post }) => {
         {orderMessage !== null ? (
             <p
               role={orderMessage.kind === 'error' ? 'alert' : 'status'}
-              className={orderMessage.kind === 'error' ? 'text-center text-sm text-content-negative' : 'text-center text-sm text-content-positive'}
+              className={orderMessage.kind === 'error' ? 'text-center text-m text-content-negative' : 'text-center text-m text-content-positive'}
             >
               {orderMessage.text}
             </p>

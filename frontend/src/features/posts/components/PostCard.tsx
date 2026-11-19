@@ -199,7 +199,7 @@ export const PostCard = ({
     ) : (
       <div
         aria-hidden="true"
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e4e6eb] text-sm font-bold text-[#4d4d4d]"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e4e6eb] text-m font-bold text-[#4d4d4d]"
       >
         {authorName.charAt(0).toUpperCase()}
       </div>
@@ -220,7 +220,7 @@ export const PostCard = ({
 
   return (
     <article
-      className={`w-full max-w-[470px] overflow-hidden rounded-2xl border border-[#dbdbdb] bg-white text-[#1a1a1a] shadow-l1 ${className}`}
+      className={`w-full max-w-[470px] overflow-hidden rounded-l border border-[#dbdbdb] bg-white text-[#1a1a1a] shadow-l1 ${className}`}
     >
       {/* 1. Header */}
       <header className="flex items-center justify-between gap-3 px-4 py-3">
@@ -228,7 +228,7 @@ export const PostCard = ({
           {authorAvatar}
 
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-base leading-tight font-bold text-[#1a1a1a]">
+            <span className="truncate text-l leading-tight font-bold text-[#1a1a1a]">
               {authorName}
             </span>
             {location ? (
@@ -243,7 +243,7 @@ export const PostCard = ({
             onClick={handleFollowToggle}
             disabled={followAuthor.isPending}
             aria-busy={followAuthor.isPending || undefined}
-            className={`inline-flex min-h-11 min-w-24 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border-tertiary px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+            className={`inline-flex min-h-11 min-w-24 shrink-0 cursor-pointer items-center justify-center rounded-m border border-border-tertiary px-4 text-m font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
               following
                 ? 'bg-bg-primary text-content-tertiary hover:bg-bg-hover'
                 : 'bg-white text-content-primary hover:bg-bg-primary'
@@ -272,7 +272,7 @@ export const PostCard = ({
             onClick={handleLike}
             aria-label={liked ? 'Unlike post' : 'Like post'}
             aria-pressed={liked}
-            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-1.5 rounded-lg text-sm font-medium text-content-primary transition-transform active:scale-95"
+            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-1.5 rounded-s text-m font-medium text-content-primary transition-transform active:scale-95"
           >
             <HeartIcon liked={liked} />
             <span>{totalLikes}</span>
@@ -282,7 +282,7 @@ export const PostCard = ({
             type="button"
             onClick={() => onCommentClick?.(id)}
             aria-label="Comment on post"
-            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-1.5 rounded-lg text-sm font-medium text-content-primary transition-transform active:scale-95"
+            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-1.5 rounded-s text-m font-medium text-content-primary transition-transform active:scale-95"
           >
             <CommentIcon />
             <span>{commentsCount}</span>
@@ -295,7 +295,7 @@ export const PostCard = ({
             onClick={handleOrderClick}
             disabled={orderPending || orderPlaced}
             aria-busy={orderPending || undefined}
-            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#406f7c] px-3.5 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#355d68] active:bg-[#2b4b54] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-m bg-[#406f7c] px-3.5 text-m font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#355d68] active:bg-[#2b4b54] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {orderPending ? (
               <span
@@ -315,7 +315,7 @@ export const PostCard = ({
           <span
             role="img"
             aria-label={`Author rating: ${rating} out of 5 stars`}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-content-primary"
+            className="inline-flex items-center gap-1 text-m font-semibold text-content-primary"
           >
             <Star aria-hidden="true" className="size-4 fill-current text-content-notice-bold" />
             <span aria-hidden="true">
@@ -323,14 +323,14 @@ export const PostCard = ({
               <span className="font-normal text-content-tertiary">/5</span>
             </span>
           </span>
-          <span className="text-sm text-content-tertiary">Author's rating</span>
+          <span className="text-m text-content-tertiary">Author's rating</span>
         </div>
       ) : null}
 
       {/* 4. Caption */}
       {caption ? (
         <div className="px-4 pb-4">
-          <p className="text-sm leading-snug text-[#1a1a1a]">{caption}</p>
+          <p className="text-m leading-snug text-[#1a1a1a]">{caption}</p>
         </div>
       ) : null}
     </article>

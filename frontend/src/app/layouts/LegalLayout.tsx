@@ -22,7 +22,7 @@ export const LegalLayout = () => (
 
         <Link
           to={paths.home}
-          className="shrink-0 text-sm font-medium text-[#4d4d4d] hover:text-[#1a1a1a]"
+          className="shrink-0 text-m font-medium text-[#4d4d4d] hover:text-[#1a1a1a]"
         >
           Back to home
         </Link>
@@ -34,7 +34,7 @@ export const LegalLayout = () => (
     </main>
 
     <footer className="border-t border-[#dbdbdb]">
-      <div className="mx-auto flex w-full max-w-[56rem] flex-col items-center justify-between gap-3 px-4 py-6 text-[0.75rem] text-[#666666] sm:flex-row sm:px-6 sm:text-sm tablet:px-8">
+      <div className="mx-auto flex w-full max-w-[56rem] flex-col items-center justify-between gap-3 px-4 py-6 text-[0.75rem] text-[#666666] sm:flex-row sm:px-6 sm:text-m tablet:px-8">
         <p>© {new Date().getFullYear()} Tasted</p>
 
         <nav

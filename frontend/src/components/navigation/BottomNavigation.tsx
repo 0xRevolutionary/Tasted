@@ -24,7 +24,7 @@ export const BottomNavigation = () => {
 
   const navItemClassName = ({ isActive }: NavLinkRenderProps) =>
     [
-      'w-14 h-full flex flex-col items-center justify-center rounded-b-xl transition-colors duration-200 cursor-pointer',
+      'w-14 h-full flex flex-col items-center justify-center rounded-b-m transition-colors duration-200 cursor-pointer',
       isActive ? 'bg-[#8bbbc9] text-white' : 'bg-transparent text-[#1a1a1a] hover:bg-[#8bbbc9]/15',
     ].join(' ');
 

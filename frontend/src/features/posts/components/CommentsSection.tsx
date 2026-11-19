@@ -47,7 +47,7 @@ export const CommentsSection = ({ postId }: CommentsSectionProps) => {
             </>
     }
     return (
-        <div className="w-full max-w-[470px] overflow-hidden rounded-2xl border border-border-primary bg-white">
+        <div className="w-full max-w-[470px] overflow-hidden rounded-l border border-border-primary bg-white">
             <CommentForm postId={postId} />
             {list}
         </div>

@@ -68,8 +68,8 @@ const PostDetailContent = ({ post }: { post: Post }) => {
           role={orderMessage.kind === 'error' ? 'alert' : 'status'}
           className={
             orderMessage.kind === 'error'
-              ? 'w-full max-w-[470px] text-center text-sm text-content-negative'
-              : 'w-full max-w-[470px] text-center text-sm text-content-positive'
+              ? 'w-full max-w-[470px] text-center text-m text-content-negative'
+              : 'w-full max-w-[470px] text-center text-m text-content-positive'
           }
         >
           {orderMessage.text}
@@ -90,17 +90,17 @@ export const PostDetailPage = () => {
       <div className="flex w-full max-w-[470px] items-center justify-between">
         <Link
           to={paths.profile}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#1a1a1a] transition-opacity hover:opacity-70"
+          className="inline-flex items-center gap-2 text-m font-semibold text-[#1a1a1a] transition-opacity hover:opacity-70"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to profile</span>
         </Link>
 
-        <span className="text-sm font-bold text-[#1a1a1a]">Post</span>
+        <span className="text-m font-bold text-[#1a1a1a]">Post</span>
       </div>
 
       {isPending ? (
-        <div className="w-full max-w-[470px] rounded-2xl border border-[#dbdbdb] bg-white p-8 text-center text-sm text-[#8e8e8e]">
+        <div className="w-full max-w-[470px] rounded-l border border-[#dbdbdb] bg-white p-8 text-center text-m text-[#8e8e8e]">
           Loading post...
         </div>
       ) : null}
@@ -123,7 +123,7 @@ export const PostDetailPage = () => {
       ) : null}
 
       {!isPending && !isError && !post ? (
-        <div className="w-full max-w-[470px] rounded-2xl border border-[#dbdbdb] bg-white p-8 text-center text-sm text-[#8e8e8e]">
+        <div className="w-full max-w-[470px] rounded-l border border-[#dbdbdb] bg-white p-8 text-center text-m text-[#8e8e8e]">
           Post not found.
         </div>
       ) : null}
