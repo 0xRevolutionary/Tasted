@@ -32,7 +32,7 @@ export const ConversationChat = ({ conversationId }: ConversationChatProps) => {
           <ArrowLeft size={18} aria-hidden="true" />
         </ButtonLink>
         <h1 className="min-w-0 flex-1 text-heading-s">
-          {recipientId ? <ConversationName userId={recipientId} /> : 'Conversation'}
+          {recipientId ? <ConversationName userId={recipientId} showPresence /> : 'Conversation'}
         </h1>
       </header>
 
