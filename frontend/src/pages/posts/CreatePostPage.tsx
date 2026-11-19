@@ -21,7 +21,6 @@ const formatMenuPrice = (price: string | number | null | undefined): string => {
   return Number.isFinite(numeric) ? ` - $${numeric.toFixed(2)}` : '';
 };
 
-const MAX_POST_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_POST_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
 const validatePostImage = (file: File): string | null => {
@@ -29,11 +28,7 @@ const validatePostImage = (file: File): string | null => {
     return 'Please choose a JPEG, PNG, or WebP image.';
   }
 
-  if (file.size > MAX_POST_IMAGE_SIZE_BYTES) {
-    return 'Image size must be 5 MB or smaller.';
-  }
-
-  return null;
+  return validateImageSize(file, MAX_POST_IMAGE_SIZE_BYTES);
 };
 
 export const CreatePostPage = () => {
@@ -156,6 +151,7 @@ export const CreatePostPage = () => {
     if (!restoId) {
       setMenuItems([]);
       setSelectedMenuItemId('');
+      setIsLoadingMenu(false);
       return;
     }
 
@@ -164,13 +160,22 @@ export const CreatePostPage = () => {
     setSelectedMenuItemId('');
 
     void (async () => {
-      const items = await restaurantsApi.getRestaurantMenuItems(restoId);
-      if (active) {
-        const availableItems = Array.isArray(items)
-          ? items.filter((item) => item.available !== false)
-          : [];
-        setMenuItems(availableItems);
-        setIsLoadingMenu(false);
+      try {
+        const items = await restaurantsApi.getRestaurantMenuItems(restoId);
+        if (active) {
+          const availableItems = Array.isArray(items)
+            ? items.filter((item) => item.available !== false)
+            : [];
+          setMenuItems(availableItems);
+        }
+      } catch {
+        if (active) {
+          setMenuItems([]);
+        }
+      } finally {
+        if (active) {
+          setIsLoadingMenu(false);
+        }
       }
     })();
 
@@ -209,11 +214,14 @@ export const CreatePostPage = () => {
 
     const validationError = validatePostImage(file);
     if (validationError !== null) {
-      setError(validationError);
+      setPhotoError(validationError);
+      setPhotoFile(null);
+      setPhotoUrl('');
       e.target.value = '';
       return;
     }
 
+    setPhotoError(null);
     setError(null);
     setPhotoFile(file);
     const reader = new FileReader();
@@ -304,41 +312,6 @@ export const CreatePostPage = () => {
           {activeCreationMode === 'menu_item' ? 'Add a menu item' : 'Create new post'}
         </h1>
 
-<<<<<<< HEAD
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* 1. Photo Picker / Preview */}
-          {!photoUrl ? (
-            <label className="flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#dbdbdb] bg-[#fafafa] text-[#8e8e8e] transition-colors hover:border-[#8bbbc9] hover:text-[#1a1a1a]">
-              <ImagePlus className="h-10 w-10 text-[#8bbbc9]" />
-              <span className="text-sm font-medium">Click to upload a dish photo</span>
-              <input
-                type="file"
-                accept={ALLOWED_POST_IMAGE_TYPES.join(',')}
-                onChange={handleImageFileChange}
-                className="hidden"
-              />
-            </label>
-          ) : (
-            <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#f2f2f2]">
-              <img
-                src={photoUrl}
-                alt="Post preview"
-                className="h-full w-full object-cover"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  setPhotoUrl('');
-                  setPhotoFile(null);
-                }}
-                aria-label="Remove photo"
-                className="absolute top-3 right-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          )}
-=======
         <div role="group" aria-label="Choose what to create" className="mb-5 flex gap-2">
           <button
             type="button"
@@ -355,7 +328,6 @@ export const CreatePostPage = () => {
           >
             New post
           </button>
->>>>>>> main
 
           {canCreateMenuItem ? (
             <button
@@ -393,7 +365,7 @@ export const CreatePostPage = () => {
                 <span className="text-xs">Up to 5 MB</span>
                 <input
                   type="file"
-                  accept="image/*"
+                  accept={ALLOWED_POST_IMAGE_TYPES.join(',')}
                   onChange={handleImageFileChange}
                   className="hidden"
                 />
@@ -530,14 +502,12 @@ export const CreatePostPage = () => {
                   ) : (
                     <>
                       <option value="">-- No menu item --</option>
-                      {availableMenuItems
-                        .filter((item) => item.available !== false)
-                        .map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.name}
-                            {formatMenuPrice(item.price)}
-                          </option>
-                        ))}
+                      {availableMenuItems.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.name}
+                          {formatMenuPrice(item.price)}
+                        </option>
+                      ))}
                     </>
                   )}
                 </select>
