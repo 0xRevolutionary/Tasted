@@ -41,4 +41,14 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" <<-EOSQL
     \c discovery_db
 
     GRANT ALL ON SCHEMA public TO discovery_manager;
+
+    CREATE DATABASE healthcare_db;
+
+    CREATE USER healthcare_manager WITH PASSWORD '${HEALTHCARE_MANAGEMENT_PASSWORD}';
+
+    GRANT ALL PRIVILEGES ON DATABASE healthcare_db TO healthcare_manager;
+
+    \c healthcare_db
+
+    GRANT ALL ON SCHEMA public TO healthcare_manager;
 EOSQL
