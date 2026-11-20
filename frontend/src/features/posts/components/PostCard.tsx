@@ -139,8 +139,8 @@ export const PostCard = ({
       user.username.toLowerCase() === authorName.toLowerCase()),
   );
 
-  // Only allow ordering when both restaurantId and menuItemId exist.
-  const canOrder = Boolean(restaurantId && menuItemId);
+  // Only food lovers can place orders, and only when the post has both IDs.
+  const canOrder = Boolean(restaurantId && menuItemId) && user?.role === 'food_lover';
   // A business author should never see the order action on their own post.
   const isFoodBusinessAuthor =
     isOwnPost && (authorRole === 'food_business' || user?.role === 'food_business');
