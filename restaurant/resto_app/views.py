@@ -207,6 +207,8 @@ class createOrder(APIView):
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
     def post(self, request):
+        if request.user.role != "food_lover":
+            return Response({'error':'only food lovers can place orders'}, status=403)
         item_id = request.data.get("item_id")
         if not item_id:
             return Response({'error':'invalid item_id'})
