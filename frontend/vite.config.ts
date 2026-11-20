@@ -39,6 +39,10 @@ export default defineConfig(({ mode }) => {
           target: 'http://discovery-service:11000',
           changeOrigin: true,
         },
+        '/api/healthcare': {
+          target: 'http://healthcare-service:12000',
+          changeOrigin: true,
+        },
         '/upload': {
           target: 'http://upload:8888',
           changeOrigin: true,
