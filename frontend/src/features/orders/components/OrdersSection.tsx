@@ -1,5 +1,6 @@
 import { ErrorMessage } from '@/components/feedback';
 import { Button, Skeleton } from '@/components/ui';
+import { useUserProfile } from '@/features/users';
 import type { Order } from '@/types';
 import { Check } from 'lucide-react';
 import { useCompleteOrder, useMyOrders, useRestaurantOrders } from '../hooks/useOrders';
@@ -24,6 +25,26 @@ const formatStatus = (status?: string | null): string => {
   return status.charAt(0).toUpperCase() + status.slice(1);
 };
 
+type OrderRequesterProps = {
+  readonly userId?: Order['user_id'];
+};
+
+const OrderRequesterName = ({ userId }: { readonly userId: NonNullable<Order['user_id']> }) => {
+  const { data: requester, isPending } = useUserProfile(userId);
+
+  return <>{requester?.username ?? (isPending ? '…' : 'Unknown user')}</>;
+};
+
+/** Resolves the customer's username for an order shown to a business. */
+const OrderRequester = ({ userId }: OrderRequesterProps) => (
+  <p className="truncate text-s text-content-secondary">
+    Ordered by{' '}
+    <span className="font-medium text-content-primary">
+      {userId === undefined ? 'Unknown user' : <OrderRequesterName userId={userId} />}
+    </span>
+  </p>
+);
+
 type OrderRowProps = {
   readonly order: Order;
   readonly mode: OrdersSectionProps['mode'];
@@ -40,6 +61,7 @@ const OrderRow = ({ order, mode, onComplete, isCompleting }: OrderRowProps) => {
         <p className="truncate text-m font-semibold text-content-primary">
           {order.menu_item_name ?? 'Menu item'}
         </p>
+        {mode === 'business' ? <OrderRequester userId={order.user_id} /> : null}
         <p className="text-s text-content-tertiary">
           {mode === 'customer' ? `${order.resto_name ?? 'Restaurant'} · ` : null}
           {createdAt.length > 0 ? `${createdAt} · ` : null}
