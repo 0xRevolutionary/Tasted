@@ -33,45 +33,47 @@ export const BottomNavigation = () => {
       aria-label="Primary navigation"
       className="fixed inset-x-0 bottom-0 z-40 flex h-16 w-full items-center justify-around border-t border-[#dbdbdb] bg-white px-2 tablet:hidden"
     >
-      {navItems.map(({ to, icon, label, end }) => {
-        const isProfile = to === paths.profile;
+      {navItems
+        .filter((item) => item.desktopOnly !== true)
+        .map(({ to, icon, label, end }) => {
+          const isProfile = to === paths.profile;
 
-        return (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            className={({ isActive }) =>
-              navItemClassName({
-                isActive: isActive || (isProfile && isProfileRoute),
-                isPending: false,
-                isTransitioning: false,
-              })
-            }
-            aria-label={label}
-          >
-            {({ isActive }) => {
-              const active = isActive || (isProfile && isProfileRoute);
+          return (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) =>
+                navItemClassName({
+                  isActive: isActive || (isProfile && isProfileRoute),
+                  isPending: false,
+                  isTransitioning: false,
+                })
+              }
+              aria-label={label}
+            >
+              {({ isActive }) => {
+                const active = isActive || (isProfile && isProfileRoute);
 
-              return isProfile ? (
-                <img
-                  src={avatarSrc}
-                  alt=""
-                  className={[
-                    'h-7 w-7 rounded-full object-cover transition-all duration-200',
-                    active ? 'ring-2 ring-white' : '',
-                  ].join(' ')}
-                  onError={(e) => {
-                    e.currentTarget.src = '/no-profile.svg';
-                  }}
-                />
-              ) : (
-                <Icon icon={icon} size="lg" />
-              );
-            }}
-          </NavLink>
-        );
-      })}
+                return isProfile ? (
+                  <img
+                    src={avatarSrc}
+                    alt=""
+                    className={[
+                      'h-7 w-7 rounded-full object-cover transition-all duration-200',
+                      active ? 'ring-2 ring-white' : '',
+                    ].join(' ')}
+                    onError={(e) => {
+                      e.currentTarget.src = '/no-profile.svg';
+                    }}
+                  />
+                ) : (
+                  <Icon icon={icon} size="lg" />
+                );
+              }}
+            </NavLink>
+          );
+        })}
     </nav>
   );
 };
