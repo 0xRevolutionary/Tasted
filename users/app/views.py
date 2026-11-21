@@ -13,6 +13,7 @@ from django.core.validators import validate_email
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from datetime import timedelta
+import secrets
 
 def friend_ids_for(user_id):
     """IDs of users with whom `user_id` has a mutual follow relationship."""
@@ -222,4 +223,23 @@ class Heartbeat(APIView):
         if target.last_seen is None or timezone.now() - target.last_seen > timedelta(minutes=1):
             return Response({'status': 'offline'})
         return Response({'status': 'online'})
+
+
+class GenerateApiKey(APIView):
+
+    def post(self, request):
+        apiKey = secrets.token_urlsafe(32)   
+        request.user.apiKey = apiKey 
+        request.user.save()
+        return Response({'apiKey': apiKey})
+
+class GetUserByApiKey(APIView):
+    permission_classes = [IsInternalService]
+
+    def get(self, request):
+        apiKey = request.query_params.get('apiKey')
+        user = User.objects.filter(apiKey = apiKey).first()
+        if not user:
+            return Response({'err':"invalid apiKey"}, status=400)
+        return Response({'uuid':user.id})
 
