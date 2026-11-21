@@ -13,6 +13,9 @@ import { SearchPage } from '@/pages/discovery/SearchPage';
 import { MessagesPage } from '@/pages/messaging/MessagesPage';
 import { ChatPage } from '@/pages/messaging/ChatPage';
 import { RestaurantsPage } from '@/pages/restaurants/RestaurantsPage';
+import { HealthDashboardPage } from '@/pages/health/HealthDashboardPage';
+import { HealthProgressPage } from '@/pages/health/HealthProgressPage';
+import { HealthSettingsPage } from '@/pages/health/HealthSettingsPage';
 import { CreatePostPage } from '@/pages/posts/CreatePostPage';
 import { PostDetailPage } from '@/pages/posts/PostDetailPage';
 import { RestaurantDetailPage } from '@/pages/restaurants/RestaurantDetailPage';
@@ -84,6 +87,9 @@ export const routes: RouteObject[] = [
       { path: 'messages', element: <MessagesPage /> },
       { path: 'messages/:conversationId', element: <ChatPage /> },
       { path: 'restaurants', element: <RestaurantsPage /> },
+      { path: 'health', element: <HealthDashboardPage /> },
+      { path: 'health/progress', element: <HealthProgressPage /> },
+      { path: 'health/settings', element: <HealthSettingsPage /> },
       { path: 'settings', element: <SettingsPage /> },
     ],
   },

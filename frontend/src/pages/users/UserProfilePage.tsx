@@ -135,6 +135,9 @@ export const UserProfilePage = () => {
         <div className="mx-auto flex w-full max-w-[56rem] justify-end gap-2 px-2 pb-2 tablet:px-6">
           {isAuthenticated ? (
             <>
+              <ButtonLink to={paths.health} variant="secondary" size="sm">
+                Health
+              </ButtonLink>
               {canEditProfile && !isEditing ? (
                 <Button variant="secondary" size="sm" onClick={() => setIsEditing(true)}>
                   Edit profile

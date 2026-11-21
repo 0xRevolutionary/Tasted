@@ -1,5 +1,26 @@
 export type { ApiEnvelope, ApiErrorBody, ApiErrorDetail, PageQuery, PaginationMeta } from './api';
 export type { AuthTokens } from './auth';
+export type {
+  FoodLogEntry,
+  FoodLogInput,
+  HealthActivityLevel,
+  HealthDashboard,
+  HealthGoalStatus,
+  HealthMeal,
+  HealthProfile,
+  HealthProfileInput,
+  HealthProfileState,
+  HealthProgress,
+  HealthSex,
+  NutritionTarget,
+  NutritionTotals,
+  RecentFood,
+  WeeklyAverages,
+  WeightEntry,
+  WeightGoal,
+  WeightInput,
+  WeightSummary,
+} from './health';
 export type { Menu, MenuId, MenuItem, MenuItemId } from './menu';
 export type { ConversationId, Message, MessageId } from './message';
 export type { Notification, NotificationId } from './notification';
