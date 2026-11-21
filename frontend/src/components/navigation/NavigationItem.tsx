@@ -7,6 +7,8 @@ export type NavigationItemProps = {
   readonly icon: LucideIcon;
   readonly label: string;
   readonly end?: boolean;
+  /** Keep the item in the desktop sidebar without crowding mobile navigation. */
+  readonly desktopOnly?: boolean;
   readonly className?: string;
 };
 
