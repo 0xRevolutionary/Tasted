@@ -24,7 +24,7 @@ UPLOAD_DATA_DIR = Path(os.environ.get("UPLOAD_DATA_DIR", BASE_DIR))
 SECRET_KEY = 'django-insecure-#cmsgh!g52u@ck=^%d311wt-gf62#p(ecsh9@6*i72^b*+^)@g'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "upload",]
 
