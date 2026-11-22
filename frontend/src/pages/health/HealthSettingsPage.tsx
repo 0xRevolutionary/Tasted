@@ -3,7 +3,8 @@ import { ErrorMessage } from '@/components/feedback';
 import { ButtonLink, Skeleton } from '@/components/ui';
 import { HealthProfileForm, useDeleteHealthData, useHealthProfile } from '@/features/health';
 import * as authToken from '@/lib/auth-token';
-import { ArrowLeft, Check, Copy, Key, Trash2 } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Key, Trash2, BookOpen } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 
 function resolveAuthToken(): string | null {
@@ -137,12 +138,23 @@ export const HealthSettingsPage = () => {
       />
 
       <section className="flex flex-col gap-3 rounded-m border border-[#e5e7eb] bg-[#ffffff] p-4">
-        <h2 className="text-heading-xs font-semibold text-content-primary">
-          Generate public API key
-        </h2>
-        <p className="text-m text-content-tertiary">
-          Generate a personal API key to access your public data externally.
-        </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-heading-xs font-semibold text-content-primary">
+              Generate public API key
+            </h2>
+            <p className="text-m text-content-tertiary">
+              Generate a personal API key to access your public data externally.
+            </p>
+          </div>
+          <Link
+            to="/apiDocs"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1d4ed8] hover:underline transition-opacity"
+          >
+            <BookOpen size={16} aria-hidden="true" />
+            View API documentation
+          </Link>
+        </div>
 
         {apiKey ? (
           <div className="flex items-center gap-2">
