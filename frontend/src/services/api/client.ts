@@ -5,7 +5,13 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from 'axios';
 import { env } from '@/config/env';
-import { clearAuthTokens, getAccessToken, getRefreshToken, setAuthTokens } from '@/lib/auth-token';
+import {
+  clearAuthTokens,
+  getAccessToken,
+  getRefreshToken,
+  isAccessTokenExpiring,
+  setAuthTokens,
+} from '@/lib/auth-token';
 import type { ApiEnvelope, ApiErrorBody, ApiErrorDetail } from '@/types';
 
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -140,8 +146,30 @@ export const apiClient: AxiosInstance = axios.create({
   },
 });
 
-apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
   const token = getAccessToken();
+
+  // Refresh before sending a request whose access token is already expired or
+  // about to expire. This avoids a guaranteed 401 (and its console noise) and
+  // keeps the retry-on-401 path below as a fallback for clock skew and races.
+  const shouldRefresh =
+    token !== null &&
+    config.headers.Authorization === undefined &&
+    !isAuthEndpoint(config.url) &&
+    getRefreshToken() !== null &&
+    isAccessTokenExpiring();
+
+  if (shouldRefresh) {
+    try {
+      const access = await refreshAccessToken();
+      config.headers.set('Authorization', `Bearer ${access}`);
+      return config;
+    } catch {
+      // Fall through with the current token; the response interceptor decides
+      // whether the session can still be recovered.
+    }
+  }
+
   if (token !== null && config.headers.Authorization === undefined) {
     config.headers.Authorization = `Bearer ${token}`;
   }
