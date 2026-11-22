@@ -17,7 +17,7 @@ const requestBare = async <T>(request: Promise<import('axios').AxiosResponse<T>>
  *
  * The upload service builds the URL from its own Docker hostname
  * (for example http://upload:8888/media/post_images/x.jpg), which the browser
- * cannot resolve. The media path itself is proxied by nginx under /media/.
+ * cannot resolve. Nginx serves the media path directly under /media/.
  */
 export const toPublicMediaUrl = (url: string): string => {
   try {
