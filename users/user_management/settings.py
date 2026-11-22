@@ -25,7 +25,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-p-)f@42@_j9-sid5#m*wsz_fl@)o85+zeq7=1hwv^yb0dmnv)d'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 SIMPLE_JWT = {
     "SIGNING_KEY": os.environ.get("JWT_SECRET_KEY"),
