@@ -4,7 +4,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-healthcare-development")
-DEBUG = os.environ.get("DEBUG", "1") == "1"
+DEBUG = False
 ALLOWED_HOSTS = ["*"]
 
 # DRF imports Django's anonymous-user class, and django.contrib.auth depends on

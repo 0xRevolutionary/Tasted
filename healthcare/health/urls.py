@@ -11,6 +11,11 @@ from .views import (
     RecalculateTargetsView,
     WeightDetailView,
     WeightListCreateView,
+    APIRecalculateTargetsView,
+    APIProfileView,
+    APIDashboardView,
+    APIDeleteHealthDataView,
+    APIProgressView,
 )
 
 urlpatterns = [
@@ -24,4 +29,9 @@ urlpatterns = [
     path("weights/<uuid:entry_id>", WeightDetailView.as_view(), name="weight-detail"),
     path("progress", ProgressView.as_view(), name="health-progress"),
     path("me", DeleteHealthDataView.as_view(), name="delete-health-data"),
+    path("external/targets/recalculate", APIRecalculateTargetsView.as_view(), name="external-target-recalculate"),
+    path("external/profile", APIProfileView.as_view(), name="external-health-profile"),
+    path("external/dashboard", APIDashboardView.as_view(), name="external-health-dashboard"),
+    path("external/me", APIDeleteHealthDataView.as_view(), name="external-delete-health-data"),
+    path("external/progress", APIProgressView.as_view(), name="external-health-progress"),
 ]
