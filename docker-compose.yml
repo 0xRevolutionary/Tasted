@@ -27,6 +27,8 @@ services:
     ports:
       - "8080:80"
       - "8443:443"
+    volumes:
+      - media_data:/data:ro
     depends_on:
       - user-management
       - resto-management
