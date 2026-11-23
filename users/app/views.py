@@ -35,6 +35,9 @@ class RegisterUser(APIView):
         role = request.data.get('role')
         if not username or not email or not password or not role:
             return Response({'err':"missing one or more required fields"}, status=400)
+        password = str(password)
+        if len(password) < 6 or len(password) > 128:
+            return Response({'err':"password must be between 6 and 128 characters"}, status=400)
         username = username.lower()
         email = email.lower()
         try:
@@ -61,6 +64,9 @@ class LoginUser(APIView):
         password = request.data.get('password')
         if not email or not password:
             return Response({'err':"missing one or more required fields"}, status=400)
+        password = str(password)
+        if len(password) < 6 or len(password) > 128:
+            return Response({'err':"password must be between 6 and 128 characters"}, status=400)
         email = email.lower()
         user = authenticate(username=email, password=password)
         if user is None:
@@ -120,6 +126,9 @@ class ChangeUserPass(APIView):
         new_password = request.data.get('new_password')
         if not old_password or not new_password:
             return Response({'err':"missing one or more required fields"}, status=400)
+        new_password = str(new_password)
+        if len(new_password) < 6 or len(new_password) > 128:
+            return Response({'err':"password must be between 6 and 128 characters"}, status=400)
         if not user.check_password(old_password):
             return Response({'err':"wrong password"}, status=400)
         user.set_password(new_password)
