@@ -26,6 +26,30 @@ const browserTimezone = (): string => {
   }
 };
 
+const isAtLeast13YearsOld = (birthDateIso: string): boolean => {
+  const parts = birthDateIso.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) {
+    return false;
+  }
+
+  const [year, month, day] = parts as [number, number, number];
+  const now = new Date();
+  let age = now.getUTCFullYear() - year;
+  const monthDiff = now.getUTCMonth() + 1 - month;
+
+  if (monthDiff < 0 || (monthDiff === 0 && now.getUTCDate() < day)) {
+    age -= 1;
+  }
+
+  return age >= 13;
+};
+
+const maxBirthDateIso = (): string => {
+  const now = new Date();
+  now.setUTCFullYear(now.getUTCFullYear() - 13);
+  return now.toISOString().slice(0, 10);
+};
+
 export const HealthProfileForm = ({ state, onSaved }: HealthProfileFormProps) => {
   const saveProfile = useSaveHealthProfile();
   const [birthDate, setBirthDate] = useState(state.profile?.birthDate ?? '');
@@ -60,15 +84,23 @@ export const HealthProfileForm = ({ state, onSaved }: HealthProfileFormProps) =>
       return;
     }
 
-    if (
-      !Number.isFinite(height) ||
-      !Number.isFinite(weight) ||
-      !Number.isFinite(targetWeight) ||
-      height <= 0 ||
-      weight <= 0 ||
-      targetWeight <= 0
-    ) {
-      setFormError('Height, weight, and target weight must be positive numbers.');
+    if (!isAtLeast13YearsOld(birthDate)) {
+      setFormError('You must be at least 13 years old.');
+      return;
+    }
+
+    if (!Number.isFinite(height) || height < 50 || height > 300) {
+      setFormError('Height must be between 50 and 300 cm.');
+      return;
+    }
+
+    if (!Number.isFinite(weight) || weight < 20 || weight > 500) {
+      setFormError('Current weight must be between 20 and 500 kg.');
+      return;
+    }
+
+    if (!Number.isFinite(targetWeight) || targetWeight < 20 || targetWeight > 500) {
+      setFormError('Target weight must be between 20 and 500 kg.');
       return;
     }
 
@@ -118,7 +150,7 @@ export const HealthProfileForm = ({ state, onSaved }: HealthProfileFormProps) =>
               label="Birth date"
               type="date"
               value={birthDate}
-              max={todayIso()}
+              max={maxBirthDateIso()}
               onChange={(event) => setBirthDate(event.target.value)}
               required
             />
