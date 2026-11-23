@@ -47,7 +47,7 @@ class RegisterUser(APIView):
             return Response({'err':"email already exists"}, status=409)
         if role != "food_lover" and role != "food_business":
             return Response({'err':"invalid role"}, status=409)
-        user = User.objects.create_user(username=username, email=email, password=password, follower_count=0, role=role)
+        user = User.objects.create_user(username=username, email=email, password=password, follower_count=0, role=role, apiKey=secrets.token_urlsafe(32))
         refresh = RefreshToken.for_user(user)
         refresh['role'] = user.role
         refresh.access_token['role'] = user.role
