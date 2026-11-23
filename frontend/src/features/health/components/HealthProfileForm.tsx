@@ -32,7 +32,7 @@ const isAtLeast13YearsOld = (birthDateIso: string): boolean => {
     return false;
   }
 
-  const [year, month, day] = parts;
+  const [year, month, day] = parts as [number, number, number];
   const now = new Date();
   let age = now.getUTCFullYear() - year;
   const monthDiff = now.getUTCMonth() + 1 - month;
