@@ -13,6 +13,7 @@ from django.core.validators import validate_email
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from datetime import timedelta
+import re
 import secrets
 
 def friend_ids_for(user_id):
@@ -80,19 +81,28 @@ class UpdateUser(APIView):
         #add avatar later
         #check if i must add role too
         user = request.user
-        if username and username != user.username:
-            username = username.lower()
-            if User.objects.filter(username=username).exists():
-                return Response({'err':'username already exists'}, status=409)
-            user.username = username
-        if email and email != user.email:
-            email = email.lower()
-            if User.objects.filter(email=email).exists():
-                return Response({'err':"email already exists"}, status=409)
-            user.email = email
-        if bio:
+        if username is not None:
+            username = str(username).strip().lower()
+            if not re.fullmatch(r'[a-z0-9_.]{2,30}', username):
+                return Response({'err':'invalid username'}, status=400)
+            if username != user.username:
+                if User.objects.filter(username=username).exists():
+                    return Response({'err':'username already exists'}, status=409)
+                user.username = username
+        if email is not None:
+            email = str(email).strip().lower()
+            try:
+                validate_email(email)
+            except:
+                return Response({'err':'invalid email'}, status=400)
+            if email != user.email:
+                if User.objects.filter(email=email).exists():
+                    return Response({'err':"email already exists"}, status=409)
+                user.email = email
+        if bio is not None:
+            bio = str(bio)
             if len(bio) > 500:
-                return Response({'err':'bio size too big'}, status=409)
+                return Response({'err':'bio size too big'}, status=400)
             user.bio = bio
         if languages:
             user.language = [item.strip(' ') for item in languages.split(',')]
