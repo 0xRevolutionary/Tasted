@@ -30,11 +30,11 @@ const INITIAL_RESTAURANT_STATE: RestaurantFormState = {
   opening_hours: '',
 };
 
-/** Validates Django DurationField format (e.g. "08:00:00", "1 02:30:00", or seconds). */
+/** Validates HH:MM format (e.g. "08:00", "23:59"). */
 const isValidDuration = (value: string): boolean => {
   const trimmed = value.trim();
   if (!trimmed) return true;
-  return /^(\d+\s+)?(\d{1,2}:)?\d{1,2}:\d{1,2}(\.\d+)?$|^\d+$/.test(trimmed);
+  return /^([01]?\d|2[0-3]):[0-5]\d$/.test(trimmed);
 };
 
 const floatingInputClass = cn(
@@ -66,7 +66,7 @@ export const RegisterPage = () => {
 
   const isUsernameValid = username.length >= 2;
   const isEmailValid = email.length > 0 && email.includes('@');
-  const isPasswordValid = password.length >= 6;
+  const isPasswordValid = password.length > 0;
 
   // Restaurant validation constraints matching the Django model
   const isRestaurantNameValid = restaurant.name.trim().length > 0 && restaurant.name.length <= 200;
@@ -210,7 +210,6 @@ export const RegisterPage = () => {
             className={cn(floatingInputClass, 'pr-20')}
             disabled={isLoading}
             required
-            minLength={6}
           />
           <label htmlFor="password" className={floatingLabelClass}>
             Password
@@ -402,9 +401,12 @@ export const RegisterPage = () => {
                   placeholder=" "
                   className={floatingInputClass}
                   disabled={isLoading}
+                  maxLength={5}
+                  pattern="^([01]?\d|2[0-3]):[0-5]\d$"
+                  title="Format: HH:MM (e.g., 08:00, 23:59)"
                 />
                 <label htmlFor="restaurant-opening-hours" className={floatingLabelClass}>
-                  Opening hours (HH:MM:SS)
+                  Opening hours (HH:MM)
                 </label>
               </div>
             </div>
