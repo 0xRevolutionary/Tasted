@@ -26,3 +26,11 @@ class Follow(models.Model):
     follower_id = models.UUIDField(default=uuid.uuid4, editable=False)
     following_id = models.UUIDField(default=uuid.uuid4, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['follower_id', 'following_id'],
+                name='unique_follow_pair',
+            ),
+        ]

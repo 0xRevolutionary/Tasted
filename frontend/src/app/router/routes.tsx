@@ -92,7 +92,7 @@ export const routes: RouteObject[] = [
       { path: 'health/progress', element: <HealthProgressPage /> },
       { path: 'health/settings', element: <HealthSettingsPage /> },
       { path: 'settings', element: <SettingsPage /> },
-      { path: 'apiDocs', element: <ApiDocsPage /> },
+      { path: 'api-docs', element: <ApiDocsPage /> },
     ],
   },
   { path: '*', element: <NotFoundPage /> },
