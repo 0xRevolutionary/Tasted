@@ -66,7 +66,7 @@ export const RegisterPage = () => {
 
   const isUsernameValid = username.length >= 2;
   const isEmailValid = email.length > 0 && email.includes('@');
-  const isPasswordValid = password.length > 0;
+  const isPasswordValid = password.length >= 6 && password.length <= 128;
 
   // Restaurant validation constraints matching the Django model
   const isRestaurantNameValid = restaurant.name.trim().length > 0 && restaurant.name.length <= 200;
