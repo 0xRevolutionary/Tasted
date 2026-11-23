@@ -22,4 +22,5 @@ export const paths = {
   register: '/auth/register',
   privacy: '/privacy',
   terms: '/terms',
+  apiDocs: '/api-docs',
 } as const;
