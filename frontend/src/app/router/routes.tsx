@@ -23,6 +23,7 @@ import { SettingsPage } from '@/pages/settings/SettingsPage';
 import { UserFriendsPage } from '@/pages/users/UserFriendsPage';
 import { UserProfilePage } from '@/pages/users/UserProfilePage';
 import type { RouteObject } from 'react-router-dom';
+import { ApiDocsPage } from '@/pages/docs/ApiDocsPage';
 
 /**
  * Route tree. Layout is chosen here and nowhere else, so pages never implement
@@ -91,6 +92,7 @@ export const routes: RouteObject[] = [
       { path: 'health/progress', element: <HealthProgressPage /> },
       { path: 'health/settings', element: <HealthSettingsPage /> },
       { path: 'settings', element: <SettingsPage /> },
+      { path: 'apiDocs', element: <ApiDocsPage /> },
     ],
   },
   { path: '*', element: <NotFoundPage /> },
