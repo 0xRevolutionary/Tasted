@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by yhossni, mteltipr03, xtreme0, 0xg1ich, amroabd11.*
+*This project has been created as part of the 42 curriculum by yhossni, motelti, ataai, mel-hamm, aamraouy.*
 
 # Tasted
 
@@ -52,8 +52,8 @@ served over HTTPS.
 ### 1. Clone the repository
 
 ```bash
-git clone git@github.com:Sfeso13/trans.git
-cd trans
+git clone git@github.com:0xRevolutionary/Tasted.git
+cd Tasted
 ```
 
 ### 2. Create the local environment file
@@ -121,13 +121,6 @@ docker compose down -v
 # Rebuild a single service
 docker compose up --build -d social-service
 
-# Run a Django test suite
-docker compose exec user-management python manage.py test
-docker compose exec social-service python manage.py test
-docker compose exec discovery-service python manage.py test
-docker compose exec healthcare-service python manage.py test
-```
-
 Frontend checks (inside `frontend/`):
 
 ```bash
@@ -159,16 +152,16 @@ npm run build
 | 42 login | Role(s) | Responsibilities |
 | --- | --- | --- |
 | **yhossni** | Product Owner (PO), Developer | Product vision and backlog, UX and design system, frontend architecture, legal pages, upload validation, final demo preparation |
-| **xtreme0** | Technical Lead / Architect, Developer | Overall architecture, backend standards, identity/authentication, JWT, API keys, friends and presence, code reviews |
-| **mteltipr03** | Project Manager / Scrum Master, Developer | Planning and coordination, blocker tracking, Discovery/search service, healthcare service, validation hardening |
-| **0xg1ich** | Developer | Social service, feed, posts, likes, comments, messaging UI, real-time chat, visual consistency |
-| **amroabd11** | Developer | Restaurant service, menus, orders, business permissions, order completion |
+| **ataai** | Technical Lead / Architect, Developer | Overall architecture, backend standards, identity/authentication, JWT, API keys, friends and presence, code reviews |
+| **motelti** | Project Manager / Scrum Master, Developer | Planning and coordination, blocker tracking, Discovery/search service, healthcare service, validation hardening |
+| **mel-hamm** | Developer | Social service, feed, posts, likes, comments, messaging UI, real-time chat, visual consistency |
+| **aamraouy** | Developer | Restaurant service, menus, orders, business permissions, order completion |
 
 All five members contributed code, reviewed pull requests, tested the running
 application, and prepared the demonstration.
 
 The required team roles are covered as follows: PO — **yhossni**; PM/Scrum
-Master — **mteltipr03**; Technical Lead/Architect — **xtreme0**; Developers —
+Master — **motelti**; Technical Lead/Architect — **ataai**; Developers —
 all five members.
 
 ---
@@ -205,10 +198,10 @@ all five members.
 Work was split by bounded context so that each service had a clear owner while
 the frontend and infrastructure were shared:
 
-- Identity/users and API keys — **xtreme0**
-- Restaurant, menus and orders — **amroabd11**
-- Social feed, posts, comments, likes and messaging — **0xg1ich**
-- Discovery/search and healthcare — **mteltipr03**
+- Identity/users and API keys — **ataai**
+- Restaurant, menus and orders — **aamraouy**
+- Social feed, posts, comments, likes and messaging — **mel-hamm**
+- Discovery/search and healthcare — **motelti**
 - Frontend application, design system, nginx and Docker integration — **yhossni**
 - Architecture reviews, integration and release testing — all members
 
@@ -409,19 +402,19 @@ is used for all business data.
 
 | Feature | Description | Owner(s) |
 | --- | --- | --- |
-| Authentication | Register, login, refresh access tokens, role-aware accounts | xtreme0, yhossni |
-| Profiles and avatars | Edit profile, upload avatar, default avatar fallback, preferences | xtreme0, yhossni |
-| Friends and presence | Follow/unfollow, mutual-follow friends list, online heartbeat | xtreme0, yhossni |
-| Social feed | Create/delete posts, photo, caption, rating, restaurant/menu link | 0xg1ich, yhossni |
-| Likes and comments | Like/unlike, comment, delete own comment, cached counts | 0xg1ich |
-| Real-time chat | Conversations, message history, WebSocket delivery, reconnection | 0xg1ich, xtreme0 |
-| Restaurants and menus | Business registration, restaurant profile, menu CRUD, availability | amroabd11, yhossni |
-| Orders | Place orders, order history, restaurant-side order list and completion | amroabd11, xtreme0 |
-| Discovery/search | Indexed search across users, posts and menu items; type filter, sort, pagination | mteltipr03 |
-| File uploads | Avatar and post-image upload with client/server type and size validation | yhossni, xtreme0 |
-| Public API | API-key-protected external endpoints, documentation page, nginx rate limiting | mteltipr03, xtreme0 |
-| Health tracker | Health profile, food diary, weight entries, nutrition targets, progress dashboard | mteltipr03 |
-| Design system | Semantic colour/type/spacing tokens and 10+ reusable UI components | yhossni, 0xg1ich |
+| Authentication | Register, login, refresh access tokens, role-aware accounts | ataai, yhossni |
+| Profiles and avatars | Edit profile, upload avatar, default avatar fallback, preferences | ataai, yhossni |
+| Friends and presence | Follow/unfollow, mutual-follow friends list, online heartbeat | ataai, yhossni |
+| Social feed | Create/delete posts, photo, caption, rating, restaurant/menu link | mel-hamm, yhossni |
+| Likes and comments | Like/unlike, comment, delete own comment, cached counts | mel-hamm |
+| Real-time chat | Conversations, message history, WebSocket delivery, reconnection | mel-hamm, ataai |
+| Restaurants and menus | Business registration, restaurant profile, menu CRUD, availability | aamraouy, yhossni |
+| Orders | Place orders, order history, restaurant-side order list and completion | aamraouy, ataai |
+| Discovery/search | Indexed search across users, posts and menu items; type filter, sort, pagination | motelti |
+| File uploads | Avatar and post-image upload with client/server type and size validation | yhossni, ataai |
+| Public API | API-key-protected external endpoints, documentation page, nginx rate limiting | motelti, ataai |
+| Health tracker | Health profile, food diary, weight entries, nutrition targets, progress dashboard | motelti |
+| Design system | Semantic colour/type/spacing tokens and 10+ reusable UI components | yhossni, mel-hamm |
 | Legal pages | Privacy Policy and Terms of Service | yhossni |
 | Infrastructure | Docker Compose, nginx gateway, TLS, health checks, media volume | yhossni, all |
 
@@ -444,14 +437,14 @@ The mandatory minimum is **14 points**. This project claims **16 points**:
 | # | Category | Module | Type | Points | Why chosen and how it is implemented | Owner(s) |
 | --- | --- | --- | --- | ---: | --- | --- |
 | 1 | Web | Use a framework for both frontend and backend | Major | 2 | React 19 + TypeScript on the frontend; Django REST Framework on every backend service. This gives the project a structured architecture, routing, validation and a complete ecosystem. | all five members |
-| 2 | Web | Real-time features using WebSockets | Major | 2 | Django Channels/Daphne powers one-to-one chat. The client reconnects with exponential backoff and handles disconnects; messages are broadcast to every participant in a conversation. | 0xg1ich, xtreme0 |
-| 3 | Web | Allow users to interact with other users | Major | 2 | Basic chat, public profiles and a friends system. Friends are mutual follows; the UI exposes add/remove follow actions and a friends list. | 0xg1ich, xtreme0, yhossni |
-| 4 | Web | Public API with secured API key, rate limiting, documentation and at least 5 endpoints | Major | 2 | The healthcare service exposes six external endpoints covering `GET`, `POST`, `PUT` and `DELETE` under `/api/healthcare/external/`. Access requires `X-API-Key`, validated through the user service. nginx applies per-IP rate limiting, and `/api-docs` documents the endpoints and examples. | mteltipr03, xtreme0 |
-| 5 | User Management | Standard user management and authentication | Major | 2 | Email/password registration and login with Django password hashing, JWT access/refresh tokens, profile editing, avatar upload with a default fallback, friends and online status. | xtreme0, yhossni |
+| 2 | Web | Real-time features using WebSockets | Major | 2 | Django Channels/Daphne powers one-to-one chat. The client reconnects with exponential backoff and handles disconnects; messages are broadcast to every participant in a conversation. | mel-hamm, ataai |
+| 3 | Web | Allow users to interact with other users | Major | 2 | Basic chat, public profiles and a friends system. Friends are mutual follows; the UI exposes add/remove follow actions and a friends list. | mel-hamm, ataai, yhossni |
+| 4 | Web | Public API with secured API key, rate limiting, documentation and at least 5 endpoints | Major | 2 | The healthcare service exposes six external endpoints covering `GET`, `POST`, `PUT` and `DELETE` under `/api/healthcare/external/`. Access requires `X-API-Key`, validated through the user service. nginx applies per-IP rate limiting, and `/api-docs` documents the endpoints and examples. | motelti, ataai |
+| 5 | User Management | Standard user management and authentication | Major | 2 | Email/password registration and login with Django password hashing, JWT access/refresh tokens, profile editing, avatar upload with a default fallback, friends and online status. | ataai, yhossni |
 | 6 | Devops | Backend as microservices | Major | 2 | Six independently deployable services with separate databases and a single nginx gateway. Each service has one bounded responsibility and exposes a clear HTTP interface. | all five members (each service owner is listed above) |
-| 7 | Web | Use an ORM for the database | Minor | 1 | Django ORM is used for all relational data, migrations, constraints and queries. | xtreme0, mteltipr03, 0xg1ich, amroabd11 |
-| 8 | Web | Advanced search with filters, sorting and pagination | Minor | 1 | Dedicated Discovery service with multi-entity text search, entity-type filtering, per-entity ordering (relevance, rating, price, name) and page-based pagination. Results are served from a denormalised, rebuildable index. | mteltipr03 |
-| 9 | Web | Custom-made design system with reusable components | Minor | 1 | Semantic design tokens (colour, typography, spacing, radii, elevation) plus 10+ reusable components: `Avatar`, `Button`, `ButtonLink`, `Card`, `Icon`, `Input`, `Skeleton`, `EmptyState`, `ErrorMessage`, navigation components, menu/dialog components and health components. | yhossni, 0xg1ich |
+| 7 | Web | Use an ORM for the database | Minor | 1 | Django ORM is used for all relational data, migrations, constraints and queries. | ataai, motelti, mel-hamm, aamraouy |
+| 8 | Web | Advanced search with filters, sorting and pagination | Minor | 1 | Dedicated Discovery service with multi-entity text search, entity-type filtering, per-entity ordering (relevance, rating, price, name) and page-based pagination. Results are served from a denormalised, rebuildable index. | motelti |
+| 9 | Web | Custom-made design system with reusable components | Minor | 1 | Semantic design tokens (colour, typography, spacing, radii, elevation) plus 10+ reusable components: `Avatar`, `Button`, `ButtonLink`, `Card`, `Icon`, `Input`, `Skeleton`, `EmptyState`, `ErrorMessage`, navigation components, menu/dialog components and health components. | yhossni, mel-hamm |
 | 10 | Accessibility and Internationalization | Support for additional browsers | Minor | 1 | Full manual testing in **Brave**, **Mozilla Firefox** and **Microsoft Edge** in addition to **Google Chrome**. Core flows were verified in all four; no browser-specific application changes were needed. See [Browser Compatibility](#browser-compatibility). | yhossni, all testers |
 
 ### Point calculation
@@ -460,15 +453,7 @@ The mandatory minimum is **14 points**. This project claims **16 points**:
 6 Major modules x 2 points = 12 points
 4 Minor modules x 1 point  =  4 points
 Total                      = 16 points
-Required minimum           = 14 points
-Margin                     =  2 points
 ```
-
-The healthcare/nutrition tracker is an extra feature and is **not** claimed as a
-module of choice in this submission. The browser module is claimed because the
-team tested the complete application manually in Brave, Firefox and Edge in
-addition to Chrome.
-
 ---
 
 ## Browser Compatibility
@@ -490,11 +475,6 @@ additional browsers.
   deployment artefact, not an application incompatibility.
 - No application-level layout, WebSocket, upload or navigation differences were
   found across the four tested browsers.
-- Safari was not part of the test matrix.
-
-The browser console was checked during testing. No application warnings or
-errors were observed; the only expected browser-level message is the self-signed
-certificate notice.
 
 ---
 
@@ -514,7 +494,7 @@ certificate notice.
   the UI consistent across mobile and desktop. These were solved with a shared
   refresh promise, service-name networking and a token-driven design system.
 
-### xtreme0 — Technical Lead / Architect, backend
+### ataai — Technical Lead / Architect, backend
 
 - Designed the service split and reviewed architecture-critical changes.
 - Implemented the user/identity service: registration, login, JWT refresh,
@@ -526,7 +506,7 @@ certificate notice.
   operations safe under concurrent requests. These were addressed with shared
   JWT signing, an internal service key and database constraints.
 
-### mteltipr03 — Project Manager / Scrum Master, backend
+### motelti — Project Manager / Scrum Master, backend
 
 - Coordinated planning, tracked progress and blockers, and kept the team
   synchronised.
@@ -539,7 +519,7 @@ certificate notice.
   safely, and timezone-aware nutrition calculations. These were solved with
   full-snapshot sync state and explicit per-user date handling.
 
-### 0xg1ich — Developer, social and messaging
+### mel-hamm — Developer, social and messaging
 
 - Built the social feed UI and post cards, including photo display, ratings and
   restaurant/menu links.
@@ -552,7 +532,7 @@ certificate notice.
   reconnects, and avoiding duplicate optimistic updates. These were solved with
   React Query invalidation and a single source of truth for message state.
 
-### amroabd11 — Developer, restaurant and orders
+### aamraouy — Developer, restaurant and orders
 
 - Built the restaurant service: restaurant creation and editing, menu items,
   availability, ordering and business-side order lists.
@@ -617,11 +597,6 @@ was invented: the described behaviour was verified in the application.
   available from the profile page.
 - File uploads currently support images only (JPEG, PNG, WebP) for avatars and
   post images. The full "file upload and management" module is not claimed.
-- The local HTTPS certificate is self-signed. A trusted certificate is required
-  for a public deployment.
-- Safari was not part of the browser compatibility test matrix.
-- The healthcare/nutrition tracker is an extra feature and is not claimed as a
-  module of choice in this submission.
 
 ---
 
