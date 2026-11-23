@@ -2,6 +2,9 @@ import { Button, Input } from '@/components/ui';
 import { useState, type FormEvent } from 'react';
 import { useChangePassword } from '../hooks/useChangePassword';
 
+const PASSWORD_MIN_LENGTH = 6;
+const PASSWORD_MAX_LENGTH = 128;
+
 export const ChangePasswordForm = () => {
   const changePassword = useChangePassword();
   const [passwordError, setPasswordError] = useState<string | null>(null);
@@ -12,6 +15,13 @@ export const ChangePasswordForm = () => {
     const data = new FormData(form);
     const newPassword = String(data.get('new_password') ?? '');
     const confirmation = String(data.get('confirm_password') ?? '');
+
+    if (newPassword.length < PASSWORD_MIN_LENGTH || newPassword.length > PASSWORD_MAX_LENGTH) {
+      setPasswordError(
+        `Password must be between ${PASSWORD_MIN_LENGTH} and ${PASSWORD_MAX_LENGTH} characters.`,
+      );
+      return;
+    }
 
     if (newPassword !== confirmation) {
       setPasswordError('Passwords do not match.');
