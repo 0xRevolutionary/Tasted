@@ -17,7 +17,7 @@ export const LoginPage = () => {
   const [error, setError] = useState<string | null>(null);
 
   const isEmailValid = email.length > 0 && email.includes('@');
-  const isPasswordValid = password.length >= 6;
+  const isPasswordValid = password.length > 0;
   const isFormValid = isEmailValid && isPasswordValid;
 
   const handleEmailChange = (e: ChangeEvent<HTMLInputElement>) => {
