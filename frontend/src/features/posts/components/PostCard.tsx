@@ -41,9 +41,8 @@ export interface PostCardProps {
 const HeartIcon = ({ liked }: { liked: boolean }) => (
   <svg
     viewBox="0 0 24 24"
-    className={`h-6 w-6 shrink-0 transition-transform duration-150 ${
-      liked ? 'scale-110 text-[#ed4956]' : 'text-[#1a1a1a]'
-    }`}
+    className={`h-6 w-6 shrink-0 transition-transform duration-150 ${liked ? 'scale-110 text-[#ed4956]' : 'text-[#1a1a1a]'
+      }`}
     fill={liked ? 'currentColor' : 'none'}
     stroke="currentColor"
     strokeWidth="2"
@@ -90,6 +89,21 @@ const PizzaIcon = () => (
     <path d="M5.71 17.11a17.04 17.04 0 0 1 11.4-11.4" />
   </svg>
 );
+
+function resolvePostPhotoUrl(photoUrl: string): string {
+  try {
+    const url = new URL(photoUrl);
+    const isLocal = ['localhost', '127.0.0.1', '[::1]', 'upload'].includes(url.hostname);
+
+    if (isLocal && url.pathname.startsWith('/media/post_images/')) {
+      return url.pathname + url.search;
+    }
+  } catch {
+    return photoUrl;
+  }
+
+  return photoUrl;
+}
 
 export const PostCard = ({
   id,
@@ -243,11 +257,10 @@ export const PostCard = ({
             onClick={handleFollowToggle}
             disabled={followAuthor.isPending}
             aria-busy={followAuthor.isPending || undefined}
-            className={`inline-flex min-h-11 min-w-24 shrink-0 cursor-pointer items-center justify-center rounded-m border border-border-tertiary px-4 text-m font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-              following
+            className={`inline-flex min-h-11 min-w-24 shrink-0 cursor-pointer items-center justify-center rounded-m border border-border-tertiary px-4 text-m font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${following
                 ? 'bg-bg-primary text-content-tertiary hover:bg-bg-hover'
                 : 'bg-white text-content-primary hover:bg-bg-primary'
-            }`}
+              }`}
           >
             {following ? 'Following' : 'Follow'}
           </button>
@@ -257,7 +270,7 @@ export const PostCard = ({
       {/* 2. Dish Photo */}
       <div className="aspect-square w-full overflow-hidden bg-[#f2f2f2]">
         <img
-          src={photoUrl}
+          src={resolvePostPhotoUrl(photoUrl)}
           alt={caption ?? `${authorName} post`}
           loading="lazy"
           className="h-full w-full object-cover"
