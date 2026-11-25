@@ -8,8 +8,9 @@ export const restaurantKeys = {
 };
 
 /** Fetches every available restaurant from GET /api/restaurant/s/. */
-export const useRestaurants = (): UseQueryResult<BackendRestaurant[], ApiError> =>
+export const useRestaurants = (enabled = true): UseQueryResult<BackendRestaurant[], ApiError> =>
   useQuery<BackendRestaurant[], ApiError>({
     queryKey: restaurantKeys.list(),
     queryFn: () => restaurantsApi.getAllRestaurants(),
+    enabled,
   });
