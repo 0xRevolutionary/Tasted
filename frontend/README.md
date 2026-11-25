@@ -89,8 +89,8 @@ private keys or backend credentials in this package.
 ```text
 src/
 ├── app/          providers, router, layouts
-├── components/   ui primitives, navigation, feedback, media
-├── features/     product domains (components, hooks, types, utils)
+├── components/   ui primitives, navigation, feedback
+├── features/     product domains (components, hooks, utils, constants)
 ├── pages/        route-level screens
 ├── services/api/ the only place HTTP happens
 ├── hooks/        shared hooks
@@ -123,12 +123,8 @@ Presentation components never issue HTTP requests, and generic components never 
 
 ## Known gaps
 
-- The authentication flow is not built. `RequireAuth` shows an inline notice instead of redirecting,
-  and `AuthProvider` only verifies a stored credential against `GET /api/users/me`.
-- The response envelope (`{ data, meta }` / `{ error: { code, message } }`) is documented but not
-  implemented by the services, which return bare payloads and `{ "err": "..." }`. The client reads
-  both; the fallback in `client.ts` should go once the envelope exists.
-- Discovery, posts and restaurant types are identifier-only placeholders. The running services
-  expose unprefixed paths on separate ports (`:8000`, `:9000`, `:10000`, `:8888`) and are not yet
-  routed behind a single `/api` origin.
-- `src/components/media` and `src/hooks` are reserved and empty.
+- Backend responses still use bare payloads and legacy `{ "err": "..." }` errors; the client
+  tolerates both until the API envelope is implemented.
+- Restaurant and menu types are still minimal; full contracts live in the API modules.
+- Media components are not implemented; images are rendered inline.
+- The app ships as one bundle; route-level `lazy` loading is not enabled yet.

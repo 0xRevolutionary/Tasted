@@ -10,7 +10,7 @@
  * that behaviour.
  */
 
-export type ClassDictionary = Record<string, boolean | null | undefined>;
+type ClassDictionary = Record<string, boolean | null | undefined>;
 
 export type ClassValue =
   ClassDictionary | ClassValue[] | string | number | boolean | null | undefined;

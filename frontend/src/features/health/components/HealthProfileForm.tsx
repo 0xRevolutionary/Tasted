@@ -10,7 +10,7 @@ import { useSaveHealthProfile } from '../hooks';
 import { todayIso } from '../utils';
 import { TargetCard } from './TargetCard';
 
-export type HealthProfileFormProps = {
+type HealthProfileFormProps = {
   readonly state: HealthProfileState;
   readonly onSaved?: () => void;
 };

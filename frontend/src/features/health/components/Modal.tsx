@@ -3,7 +3,7 @@ import { useEffect, useId, type ReactNode } from 'react';
 
 import { cn, type ClassValue } from '@/lib/cn';
 
-export type ModalProps = {
+type ModalProps = {
   readonly title: string;
   readonly children: ReactNode;
   readonly onClose: () => void;

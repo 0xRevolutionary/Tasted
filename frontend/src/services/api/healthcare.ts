@@ -124,10 +124,6 @@ type BackendProgress = {
   readonly weekly_averages?: BackendWeeklyAverages | null;
 };
 
-type BackendWeightList = {
-  readonly items?: readonly BackendWeightEntry[] | null;
-};
-
 const toNumber = (value: unknown, fallback = 0): number => {
   const parsed = typeof value === 'number' ? value : Number(value);
   return Number.isFinite(parsed) ? parsed : fallback;
@@ -326,12 +322,6 @@ export const healthcareApi = {
 
   deleteFoodEntry(id: string): Promise<void> {
     return apiClient.delete(`/api/healthcare/diary/${id}`).then(() => undefined);
-  },
-
-  getWeights(): Promise<readonly WeightEntry[]> {
-    return requestBare(apiClient.get<BackendWeightList>('/api/healthcare/weights')).then((data) =>
-      (data.items ?? []).map(mapWeightEntry),
-    );
   },
 
   addWeight(input: WeightInput): Promise<WeightEntry> {

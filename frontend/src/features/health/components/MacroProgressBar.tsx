@@ -1,7 +1,7 @@
 import { cn } from '@/lib/cn';
 import { formatNumber } from '../utils';
 
-export type MacroProgressBarProps = {
+type MacroProgressBarProps = {
   readonly label: string;
   readonly value: number;
   readonly target: number;

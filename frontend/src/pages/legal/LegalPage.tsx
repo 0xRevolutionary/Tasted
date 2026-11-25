@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 export const legalTextLinkClass =
   'font-medium text-[#1a1a1a] underline decoration-[#8bbbc9] decoration-2 underline-offset-2 transition-colors hover:decoration-[#78aab8]';
 
-export type LegalPageProps = {
+type LegalPageProps = {
   readonly title: string;
   readonly updated: string;
   readonly children: ReactNode;
@@ -25,7 +25,7 @@ export const LegalPage = ({ title, updated, children }: LegalPageProps) => (
   </article>
 );
 
-export type LegalSectionProps = {
+type LegalSectionProps = {
   readonly title: string;
   readonly children: ReactNode;
 };

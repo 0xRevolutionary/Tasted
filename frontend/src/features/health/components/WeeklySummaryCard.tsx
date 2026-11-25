@@ -2,7 +2,7 @@ import { Card } from '@/components/ui';
 import type { WeeklyAverages } from '@/types';
 import { formatNumber } from '../utils';
 
-export type WeeklySummaryCardProps = {
+type WeeklySummaryCardProps = {
   readonly averages: WeeklyAverages;
 };
 

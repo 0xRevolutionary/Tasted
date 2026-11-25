@@ -5,7 +5,7 @@ import type { BackendRestaurant } from '@/services/api';
 import { ChevronRight, MapPin, UtensilsCrossed } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-export type RestaurantListProps = {
+type RestaurantListProps = {
   readonly restaurants: readonly BackendRestaurant[];
   readonly isLoading?: boolean;
   readonly errorMessage?: string | null;

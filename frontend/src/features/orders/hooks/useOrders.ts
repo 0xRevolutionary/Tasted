@@ -9,7 +9,7 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query';
 
-export const orderKeys = {
+const orderKeys = {
   all: ['orders'] as const,
   mine: () => ['orders', 'mine'] as const,
   restaurant: () => ['orders', 'restaurant'] as const,

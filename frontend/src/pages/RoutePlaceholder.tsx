@@ -1,7 +1,7 @@
 import { Card, CardBody, CardDescription, CardHeader, CardTitle } from '@/components/ui';
 import type { ReactNode } from 'react';
 
-export type RoutePlaceholderProps = {
+type RoutePlaceholderProps = {
   readonly title: string;
   readonly description: ReactNode;
   readonly children?: ReactNode;
