@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn';
 import { formatNumber } from '../utils';
 import { MacroProgressBar } from './MacroProgressBar';
 
-export type DailySummaryCardProps = {
+type DailySummaryCardProps = {
   readonly target: NutritionTarget | null;
   readonly totals: NutritionTotals;
   readonly remaining: NutritionTotals;

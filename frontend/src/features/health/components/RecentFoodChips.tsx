@@ -1,7 +1,7 @@
 import type { RecentFood } from '@/types';
 import { formatNumber } from '../utils';
 
-export type RecentFoodChipsProps = {
+type RecentFoodChipsProps = {
   readonly foods: readonly RecentFood[];
   readonly onSelect: (food: RecentFood) => void;
 };

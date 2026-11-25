@@ -1,5 +1,4 @@
 import { cn, type ClassValue } from '@/lib/cn';
-import { type ReactNode } from 'react';
 
 export type SkeletonProps = {
   readonly className?: ClassValue;
@@ -33,13 +32,4 @@ export const SkeletonText = ({ lines = 2, className, gap = 'space-y-2' }: Skelet
       <Skeleton key={index} className={cn('h-3', index === lines - 1 && 'w-5/6')} rounded="pill" />
     ))}
   </div>
-);
-
-export type SkeletonBlockProps = {
-  readonly children?: ReactNode;
-  readonly className?: ClassValue;
-};
-
-export const SkeletonBlock = ({ children, className }: SkeletonBlockProps) => (
-  <div className={cn('flex flex-col gap-3 p-4', className)}>{children}</div>
 );

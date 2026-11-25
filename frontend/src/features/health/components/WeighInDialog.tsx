@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { useAddWeight } from '../hooks';
 import { Modal } from './Modal';
 
-export type WeighInDialogProps = {
+type WeighInDialogProps = {
   readonly onClose: () => void;
 };
 

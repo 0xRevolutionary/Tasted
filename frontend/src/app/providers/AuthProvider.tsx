@@ -7,9 +7,9 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { useHeartbeat } from '@/features/users/hooks/useHeartbeat';
 
 
-export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
+type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 
-export type AuthContextValue = {
+type AuthContextValue = {
   readonly status: AuthStatus;
   readonly user: User | null;
   readonly customAvatarUrl: string | null;

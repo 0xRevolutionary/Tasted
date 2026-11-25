@@ -13,10 +13,10 @@ export const SEARCH_TYPE_OPTIONS: readonly SearchOption<SearchType>[] = [
 ];
 
 /** The All view previews a small number of results per entity type. */
-export const ALL_RESULTS_PAGE_SIZE = 5;
+const ALL_RESULTS_PAGE_SIZE = 5;
 
 /** A filtered view uses a larger page for its single result section. */
-export const FILTERED_RESULTS_PAGE_SIZE = 15;
+const FILTERED_RESULTS_PAGE_SIZE = 15;
 
 export const getSearchPageSize = (type: SearchType): number =>
   type === 'all' ? ALL_RESULTS_PAGE_SIZE : FILTERED_RESULTS_PAGE_SIZE;

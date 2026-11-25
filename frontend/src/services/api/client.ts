@@ -1,7 +1,6 @@
 import axios, {
   AxiosError,
   type AxiosInstance,
-  type AxiosResponse,
   type InternalAxiosRequestConfig,
 } from 'axios';
 import { env } from '@/config/env';
@@ -12,7 +11,7 @@ import {
   isAccessTokenExpiring,
   setAuthTokens,
 } from '@/lib/auth-token';
-import type { ApiEnvelope, ApiErrorBody, ApiErrorDetail } from '@/types';
+import type { ApiErrorBody, ApiErrorDetail } from '@/types';
 
 const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -228,10 +227,3 @@ apiClient.interceptors.response.use(
     );
   },
 );
-
-export const requestData = async <T>(
-  request: Promise<AxiosResponse<ApiEnvelope<T>>>,
-): Promise<T> => {
-  const response = await request;
-  return response.data.data;
-};

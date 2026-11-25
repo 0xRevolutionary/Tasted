@@ -1,18 +1,13 @@
 /**
- * PLACEHOLDER: the Menu contract is not defined.
+ * Menu identifiers and shared reference types.
  *
- * Attribute list is conceptual only (docs/product/Domains/03-menu-items.md):
- * name, description, price, availability, images, restaurant association.
+ * The full API shape lives in `src/services/api/restaurants.ts`
+ * (`BackendMenuItem`), which mirrors the menu-item endpoints.
  */
 
 import type { RestaurantId } from '@/types/restaurant';
 
-export type MenuId = string;
 export type MenuItemId = string;
-
-export type Menu = {
-  readonly id: MenuId;
-};
 
 export type MenuItem = {
   readonly id: MenuItemId;

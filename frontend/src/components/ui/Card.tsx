@@ -1,5 +1,5 @@
 import { cn, type ClassValue } from '@/lib/cn';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes } from 'react';
 
 export type CardProps = HTMLAttributes<HTMLDivElement> & {
   readonly className?: ClassValue;
@@ -30,18 +30,4 @@ export const CardDescription = ({ className, ...rest }: CardSectionProps) => (
 
 export const CardBody = ({ className, ...rest }: CardSectionProps) => (
   <div {...rest} className={cn('p-4 pt-0', className)} />
-);
-
-export const CardFooter = ({ className, ...rest }: CardSectionProps) => (
-  <div {...rest} className={cn('flex items-center gap-2 p-4 pt-0', className)} />
-);
-
-export type CardEmptyProps = {
-  readonly children: ReactNode;
-  readonly className?: ClassValue;
-};
-
-/** Placeholder body used while a collection has nothing to show. */
-export const CardEmpty = ({ children, className }: CardEmptyProps) => (
-  <div className={cn('p-8 text-center text-content-tertiary', className)}>{children}</div>
 );
