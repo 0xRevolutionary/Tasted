@@ -148,7 +148,7 @@ export const HealthSettingsPage = () => {
             </p>
           </div>
           <Link
-            to="/apiDocs"
+            to={paths.apiDocs}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1d4ed8] hover:underline transition-opacity"
           >
             <BookOpen size={16} aria-hidden="true" />
