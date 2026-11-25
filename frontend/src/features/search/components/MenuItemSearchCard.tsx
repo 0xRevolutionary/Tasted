@@ -8,6 +8,8 @@ import { Link } from 'react-router-dom';
 
 export type MenuItemSearchCardProps = {
   readonly item: SearchMenuItem;
+  /** Business user who owns the menu item's restaurant, when known. */
+  readonly ownerUserId?: string | null;
 };
 
 const MenuItemCardBody = ({ item }: MenuItemSearchCardProps) => {
@@ -67,20 +69,20 @@ const MenuItemCardBody = ({ item }: MenuItemSearchCardProps) => {
 };
 
 /**
- * A menu item result. There is no dedicated menu-item route yet, so the card
- * links to its restaurant when the backend provides a restaurant id.
+ * A menu item result. When the owning business user is known, the card links
+ * to that user's profile.
  */
-export const MenuItemSearchCard = ({ item }: MenuItemSearchCardProps) => {
-  if (item.restaurant_id !== null && item.restaurant_id.length > 0) {
-    return (
-      <Link
-        to={paths.restaurant(item.restaurant_id)}
-        className="block rounded-m focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
-      >
-        <MenuItemCardBody item={item} />
-      </Link>
-    );
+export const MenuItemSearchCard = ({ item, ownerUserId }: MenuItemSearchCardProps) => {
+  if (ownerUserId === undefined || ownerUserId === null || ownerUserId.length === 0) {
+    return <MenuItemCardBody item={item} />;
   }
 
-  return <MenuItemCardBody item={item} />;
+  return (
+    <Link
+      to={paths.user(ownerUserId)}
+      className="block rounded-m focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
+    >
+      <MenuItemCardBody item={item} />
+    </Link>
+  );
 };
