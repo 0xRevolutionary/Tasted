@@ -8,7 +8,7 @@
 import type { Order, OrderId } from '@/types';
 import { apiClient } from './client';
 
-export type CompleteOrderResponse = {
+type CompleteOrderResponse = {
   readonly status?: string;
 };
 

@@ -1,15 +1,14 @@
 /**
  * Users & Identity endpoints.
  *
- * PLACEHOLDER: see docs/engineering/architecture/communication.md:345-352.
- * The running users service returns bare payloads (no envelope) for auth-related
- * endpoints and uses a `{ "err": "..." }` error format.
+ * The running service returns bare payloads (no envelope) for user endpoints
+ * and uses `{ "err": "..." }` for errors.
  */
 
 import { getAccessToken } from '@/lib/auth-token';
 import { MAX_AVATAR_SIZE_BYTES, validateImageSize } from '@/lib/image-upload';
-import type { ApiEnvelope, Friend, PageQuery, User, UserId, UserProfileUpdate } from '@/types';
-import { apiClient, requestData } from './client';
+import type { Friend, User, UserId, UserProfileUpdate } from '@/types';
+import { apiClient } from './client';
 
 /** Decode JWT payload (base64url middle segment) without verification. */
 const decodeJwtPayload = <T>(token: string): T | null => {
@@ -174,12 +173,6 @@ export const usersApi = {
       apiClient.get<{ readonly id: UserId }>('/api/user/getIdByUsername', { params: { username } }),
     );
     return data.id;
-  },
-
-  listUsers(query?: PageQuery) {
-    return requestData(
-      apiClient.get<ApiEnvelope<readonly User[]>>('/api/user/getUsers', { params: query }),
-    );
   },
 
   async uploadAvatar(userId: UserId, file: File) {

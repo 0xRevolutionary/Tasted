@@ -2,7 +2,7 @@ import { Card } from '@/components/ui';
 import type { NutritionTarget } from '@/types';
 import { formatFriendlyDate, formatNumber } from '../utils';
 
-export type TargetCardProps = {
+type TargetCardProps = {
   readonly target: NutritionTarget | null;
 };
 

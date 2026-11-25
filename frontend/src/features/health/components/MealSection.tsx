@@ -3,7 +3,7 @@ import type { FoodLogEntry, HealthMeal } from '@/types';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { formatNumber, mealLabels } from '../utils';
 
-export type MealSectionProps = {
+type MealSectionProps = {
   readonly meal: HealthMeal;
   readonly entries: readonly FoodLogEntry[];
   readonly onAdd: (meal: HealthMeal) => void;

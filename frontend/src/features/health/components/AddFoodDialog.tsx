@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { useAddFoodEntry, useUpdateFoodEntry } from '../hooks';
 import { Modal } from './Modal';
 
-export type AddFoodDialogProps = {
+type AddFoodDialogProps = {
   readonly date: string;
   readonly initialMeal: HealthMeal;
   readonly initialValues?: Partial<FoodLogInput>;

@@ -11,7 +11,7 @@ export type UseSearchOptions = {
   readonly pageSize: number;
 };
 
-export const searchKeys = {
+const searchKeys = {
   all: ['search'] as const,
   query: (options: UseSearchOptions) =>
     [

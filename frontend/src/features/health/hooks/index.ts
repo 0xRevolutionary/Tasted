@@ -6,4 +6,4 @@ export { useDeleteHealthData, useRecalculateTargets } from './useHealthData';
 export { useHealthProfile } from './useHealthProfile';
 export { useProgress } from './useProgress';
 export { useSaveHealthProfile } from './useSaveHealthProfile';
-export { useAddWeight, useDeleteWeight, useWeights } from './useWeights';
+export { useAddWeight, useDeleteWeight } from './useWeights';
