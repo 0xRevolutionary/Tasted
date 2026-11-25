@@ -9,7 +9,8 @@ import { Link } from 'react-router-dom';
 
 /**
  * User data accepted by the reusable UserProfile component.
- * Supports both camelCase frontend User models and snake_case API payloads.
+ * Expects the camelCase frontend `User` model; snake_case API payloads are
+ * normalized in `services/api/users.ts`.
  */
 export interface ProfileUser {
   readonly id?: UserId;
@@ -17,13 +18,9 @@ export interface ProfileUser {
   readonly email: string;
   readonly bio?: string;
   readonly avatarUrl?: string;
-  readonly avatar_url?: string;
   readonly followerCount?: number;
-  readonly follower_count?: number;
   readonly friendCount?: number;
-  readonly friend_count?: number;
   readonly isFollowing?: boolean;
-  readonly is_following?: boolean;
 }
 
 /**
@@ -182,7 +179,7 @@ export const UserProfile = ({
     setActiveTab('posts');
   }, [user.id]);
 
-  const propAvatarUrl = user.avatarUrl || user.avatar_url || '';
+  const propAvatarUrl = user.avatarUrl ?? '';
   const hasMenuTab = menu !== undefined;
   const hasOrdersTab = ordersContent !== undefined;
   const hasTabs = hasMenuTab || hasOrdersTab;
@@ -272,8 +269,8 @@ export const UserProfile = ({
 
   const displayBio = typeof user.bio === 'string' ? user.bio.trim() : '';
 
-  const resolvedFollowerCount = user.followerCount ?? user.follower_count ?? 0;
-  const resolvedFriendCount = user.friendCount ?? user.friend_count ?? 0;
+  const resolvedFollowerCount = user.followerCount ?? 0;
+  const resolvedFriendCount = user.friendCount ?? 0;
   const friendCountLabel = `${resolvedFriendCount.toLocaleString()} ${
     resolvedFriendCount === 1 ? 'friend' : 'friends'
   }`;
