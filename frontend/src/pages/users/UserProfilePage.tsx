@@ -76,12 +76,10 @@ export const UserProfilePage = () => {
     avatarUrl:
       (isOwnProfile && customAvatarUrl ? customAvatarUrl : null) ??
       baseUser?.avatarUrl ??
-      baseUser?.avatar_url ??
       FALLBACK_USER.avatarUrl,
-    followerCount:
-      baseUser?.followerCount ?? baseUser?.follower_count ?? FALLBACK_USER.followerCount,
-    friendCount: baseUser?.friendCount ?? baseUser?.friend_count ?? FALLBACK_USER.friendCount,
-    isFollowing: baseUser?.isFollowing ?? baseUser?.is_following ?? false,
+    followerCount: baseUser?.followerCount ?? FALLBACK_USER.followerCount,
+    friendCount: baseUser?.friendCount ?? FALLBACK_USER.friendCount,
+    isFollowing: baseUser?.isFollowing ?? false,
   };
 
   const handleFollowToggle = () => {
