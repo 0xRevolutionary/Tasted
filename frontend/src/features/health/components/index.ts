@@ -1,5 +1,4 @@
 export { AddFoodDialog } from './AddFoodDialog';
-export type { AddFoodDialogProps } from './AddFoodDialog';
 export { DailySummaryCard } from './DailySummaryCard';
 export { GoalProgressCard } from './GoalProgressCard';
 export { HealthProfileForm } from './HealthProfileForm';

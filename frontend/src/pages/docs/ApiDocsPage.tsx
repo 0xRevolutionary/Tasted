@@ -1,3 +1,4 @@
+import { paths } from '@/app/router/paths';
 import { ArrowLeft, Check, Copy, Key, Terminal } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -184,7 +185,7 @@ export const ApiDocsPage = () => {
       {/* Top navigation */}
       <div className="flex items-center justify-between gap-3">
         <Link
-          to="/health/settings"
+          to={paths.healthSettings}
           className="inline-flex items-center gap-1.5 text-m font-medium text-content-primary hover:opacity-75"
         >
           <ArrowLeft size={16} aria-hidden="true" />
@@ -218,7 +219,7 @@ export const ApiDocsPage = () => {
           <h2 className="text-heading-xs font-semibold text-content-primary">Authentication</h2>
         </div>
         <p className="text-m text-content-tertiary">
-          Generate your API key in <Link to="/health/settings" className="font-medium text-[#1d4ed8] underline">Settings</Link>.
+          Generate your API key in <Link to={paths.healthSettings} className="font-medium text-[#1d4ed8] underline">Settings</Link>.
           Use different headers depending on the endpoint group:
         </p>
         <div className="flex flex-col gap-3">

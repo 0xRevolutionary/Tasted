@@ -40,12 +40,10 @@ export const Icon = ({ icon: IconComponent, label, size = 'md', ...rest }: IconC
 export type { LucideIcon } from 'lucide-react';
 export {
   Search,
-  Bell,
   PlusSquare,
   User,
   MessageSquare,
   Home,
   Settings,
   Menu,
-  LogIn,
 } from 'lucide-react';

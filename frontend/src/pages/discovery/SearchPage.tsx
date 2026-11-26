@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { EmptyState, ErrorMessage } from '@/components/feedback';
+import { useRestaurants } from '@/features/restaurants/hooks/useRestaurants';
 import {
   DEFAULT_SEARCH_ORDERING,
   SearchBar,
@@ -39,6 +40,19 @@ export const SearchPage = () => {
   });
 
   const hasQuery = query.trim().length > 0;
+  const needsRestaurantOwners = hasQuery && (type === 'all' || type === 'menu_items');
+  const { data: restaurants } = useRestaurants(needsRestaurantOwners);
+
+  const restaurantOwners = useMemo(() => {
+    const owners = new Map<string, string>();
+    for (const restaurant of restaurants ?? []) {
+      if (restaurant.business_user_id) {
+        owners.set(restaurant.id, restaurant.business_user_id);
+      }
+    }
+    return owners;
+  }, [restaurants]);
+
   const isEmpty = data !== undefined && !hasResults(data);
   const activeSection = data !== undefined && type !== 'all' ? data.results[type] : undefined;
 
@@ -113,7 +127,12 @@ export const SearchPage = () => {
 
       {hasQuery && data !== undefined && !isPending && !isError && !isEmpty ? (
         <>
-          <SearchResults data={data} type={type} onSelectType={setType} />
+          <SearchResults
+            data={data}
+            type={type}
+            onSelectType={setType}
+            restaurantOwners={restaurantOwners}
+          />
 
           {activeSection !== undefined ? (
             <SearchPagination

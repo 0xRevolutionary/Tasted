@@ -1,7 +1,5 @@
 export {
-  ALL_RESULTS_PAGE_SIZE,
   DEFAULT_SEARCH_ORDERING,
-  FILTERED_RESULTS_PAGE_SIZE,
   SEARCH_ORDERING_OPTIONS,
   SEARCH_TYPE_OPTIONS,
   getSearchPageSize,
@@ -29,6 +27,6 @@ export { SearchTypeFilter } from './components/SearchTypeFilter';
 export type { SearchTypeFilterProps } from './components/SearchTypeFilter';
 export { UserSearchCard } from './components/UserSearchCard';
 export type { UserSearchCardProps } from './components/UserSearchCard';
-export { searchKeys, useSearch } from './hooks/useSearch';
+export { useSearch } from './hooks/useSearch';
 export type { UseSearchOptions } from './hooks/useSearch';
 export { useSearchState } from './hooks/useSearchState';

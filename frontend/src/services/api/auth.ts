@@ -1,7 +1,9 @@
+import type { AxiosResponse } from 'axios';
+
 import type { AuthTokens, UserAccountType } from '@/types';
 import { apiClient } from './client';
 
-export type LoginRequest = {
+type LoginRequest = {
   readonly email: string;
   readonly password: string;
 };
@@ -18,7 +20,7 @@ export type RestaurantRegistrationData = {
   readonly opening_hours: string | null;
 };
 
-export type RegisterRequest = {
+type RegisterRequest = {
   readonly username: string;
   readonly email: string;
   readonly password: string;
@@ -26,7 +28,7 @@ export type RegisterRequest = {
   readonly restaurant?: RestaurantRegistrationData;
 };
 
-const requestBare = async <T>(request: Promise<import('axios').AxiosResponse<T>>): Promise<T> => {
+const requestBare = async <T>(request: Promise<AxiosResponse<T>>): Promise<T> => {
   const response = await request;
   return response.data;
 };
@@ -42,17 +44,5 @@ export const authApi = {
 
   createRestaurant(payload: RestaurantRegistrationData) {
     return requestBare(apiClient.post('/api/restaurant/create', payload));
-  },
-
-  logout() {
-    return Promise.resolve(null as null);
-  },
-
-  refresh(refreshToken: string) {
-    return requestBare(
-      apiClient.post<Partial<AuthTokens>>('/api/user/token_refresh', {
-        refresh: refreshToken,
-      }),
-    );
   },
 };

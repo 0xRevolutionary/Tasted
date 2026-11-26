@@ -197,13 +197,6 @@
   --shadow-l5: var(--ds-shadow-l5);
   --shadow-l6: var(--ds-shadow-l6);
   --shadow-focus: var(--ds-shadow-focus);
-
-  /* Blur (docs/design/design-system.md:329-337). Both `blur-*` and
-     `backdrop-blur-*` utilities resolve from these. */
-  --blur-xs: var(--ds-blur-xs);
-  --blur-s: var(--ds-blur-s);
-  --blur-m: var(--ds-blur-m);
-  --blur-l: var(--ds-blur-l);
 }
 
 @layer base {

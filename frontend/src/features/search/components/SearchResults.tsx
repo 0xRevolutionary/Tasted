@@ -9,6 +9,8 @@ export type SearchResultsProps = {
   readonly data: SearchResponse;
   readonly type: SearchType;
   readonly onSelectType: (type: SearchEntityType) => void;
+  /** restaurant id -> owning business user id, used to link menu item cards. */
+  readonly restaurantOwners?: ReadonlyMap<string, string>;
 };
 
 /**
@@ -17,7 +19,12 @@ export type SearchResultsProps = {
  * The "All" view shows every non-empty section with a "See all" action. A
  * filtered view renders only the selected section.
  */
-export const SearchResults = ({ data, type, onSelectType }: SearchResultsProps) => {
+export const SearchResults = ({
+  data,
+  type,
+  onSelectType,
+  restaurantOwners,
+}: SearchResultsProps) => {
   const users = data.results.users;
   const posts = data.results.posts;
   const menuItems = data.results.menu_items;
@@ -85,7 +92,12 @@ export const SearchResults = ({ data, type, onSelectType }: SearchResultsProps) 
           >
             {menuItems.items.map((item) => (
               <li key={item.id}>
-                <MenuItemSearchCard item={item} />
+                <MenuItemSearchCard
+                  item={item}
+                  ownerUserId={
+                    item.restaurant_id === null ? null : restaurantOwners?.get(item.restaurant_id)
+                  }
+                />
               </li>
             ))}
           </SearchSection>

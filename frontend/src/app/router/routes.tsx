@@ -18,8 +18,6 @@ import { HealthProgressPage } from '@/pages/health/HealthProgressPage';
 import { HealthSettingsPage } from '@/pages/health/HealthSettingsPage';
 import { CreatePostPage } from '@/pages/posts/CreatePostPage';
 import { PostDetailPage } from '@/pages/posts/PostDetailPage';
-import { RestaurantDetailPage } from '@/pages/restaurants/RestaurantDetailPage';
-import { SettingsPage } from '@/pages/settings/SettingsPage';
 import { UserFriendsPage } from '@/pages/users/UserFriendsPage';
 import { UserProfilePage } from '@/pages/users/UserProfilePage';
 import type { RouteObject } from 'react-router-dom';
@@ -83,7 +81,6 @@ export const routes: RouteObject[] = [
       { path: 'post/:postId', element: <PostDetailPage /> },
       { path: 'user/:userId', element: <UserProfilePage /> },
       { path: 'user/:userId/friends', element: <UserFriendsPage /> },
-      { path: 'restaurant/:restaurantId', element: <RestaurantDetailPage /> },
       { path: 'create', element: <CreatePostPage /> },
       { path: 'messages', element: <MessagesPage /> },
       { path: 'messages/:conversationId', element: <ChatPage /> },
@@ -91,7 +88,6 @@ export const routes: RouteObject[] = [
       { path: 'health', element: <HealthDashboardPage /> },
       { path: 'health/progress', element: <HealthProgressPage /> },
       { path: 'health/settings', element: <HealthSettingsPage /> },
-      { path: 'settings', element: <SettingsPage /> },
       { path: 'api-docs', element: <ApiDocsPage /> },
     ],
   },
