@@ -149,16 +149,15 @@ npm run build
 
 ## Team Information
 
-| 42 login | Git identity | Role(s) | Responsibilities |
-| --- | --- | --- | --- |
-| **yhossni** | `Sfeso13`, `yhossni` | Product Owner (PO), Developer | Product vision and backlog, frontend architecture and design system, Discovery/search service and search UI, legal pages, frontend Docker/nginx, documentation, demo preparation |
-| **ataai** | `XTREME0`, `XTREME` | Technical Lead / Architect, Developer | Overall architecture, backend standards, identity/authentication, JWT, API keys, friends and presence, upload service, nginx gateway and Docker, order integration, code reviews |
-| **motelti** | `triangle-motelti` | Project Manager / Scrum Master, Developer | Planning and coordination, blocker tracking, healthcare service and health UI, login/register/auth screens, routing and navigation, landing page, public API documentation, validation hardening |
-| **mel-hamm** | `0xG1ich`, `0xG1iTch`, `Med Hammouchi` | Developer | Social service, feed, posts, likes, comments, messaging backend and UI, real-time chat, visual consistency |
-| **aamraouy** | `4mr0`, `Abdelghani Amraouy` | Developer | Restaurant service, menus, orders, business permissions, restaurant/menu UI integration, database initialization |
+| 42 login | Role(s) | Responsibilities |
+| --- | --- | --- |
+| **yhossni** | Product Owner (PO), Developer | Product vision and backlog, frontend architecture and design system, Discovery/search service and search UI, legal pages, frontend Docker/nginx, documentation, demo preparation |
+| **ataai** | Technical Lead / Architect, Developer | Overall architecture, backend standards, identity/authentication, JWT, API keys, friends and presence, upload service, nginx gateway and Docker, order integration, code reviews |
+| **motelti** | Project Manager / Scrum Master, Developer | Planning and coordination, blocker tracking, healthcare service and health UI, login/register/auth screens, routing and navigation, landing page, public API documentation, validation hardening |
+| **mel-hamm** | Developer | Social service, feed, posts, likes, comments, messaging backend and UI, real-time chat, visual consistency |
+| **aamraouy** | Developer | Restaurant service, menus, orders, business permissions, restaurant/menu UI integration, database initialization |
 
-Git identities above are aggregated from author names and emails in the repository
-history. All five members contributed code, reviewed pull requests, tested the
+All five members contributed code, reviewed pull requests, tested the
 running application, and prepared the demonstration.
 
 The required team roles are covered as follows: PO — **yhossni**; PM/Scrum
@@ -173,9 +172,8 @@ all five members.
 
 - The team worked in weekly sync meetings and stayed in contact daily on
   Discord.
-- The backlog was defined in those meetings and discussed on Discord; the team
-  did **not** use GitHub Issues or another issue tracker. Each feature, fix or
-  chore was implemented on a dedicated branch and merged through a pull
+- The backlog was defined in those meetings and discussed on Discord;
+  Each feature, fix or chore was implemented on a dedicated branch and merged through a pull
   request.
 - Pull requests were reviewed by at least one other team member before merge;
   the reviewer checked behaviour, code quality and regressions.
@@ -192,7 +190,6 @@ all five members.
 | Backlog and task tracking | Weekly meetings and Discord |
 | Daily communication | Discord |
 | Planning and synchronisation | Weekly team meetings |
-| Design and architecture notes | `docs/` in this repository |
 
 ### Work distribution
 
@@ -213,8 +210,7 @@ discussions; the frontend and infrastructure were shared:
 
 ### Risks and mitigation
 
-- Cross-service contracts were agreed before implementation and documented in
-  `docs/engineering/architecture/`.
+- Cross-service contracts were agreed before implementation and documented. 
 - Authentication and service-to-service calls were tested with invalid and
   expired tokens.
 - The stack was tested from a clean `docker compose down -v` state before
@@ -424,14 +420,6 @@ is used for all business data.
 | Legal pages | Privacy Policy and Terms of Service | yhossni |
 | Infrastructure | Docker Compose, nginx gateway, TLS, health checks, media volume | yhossni, ataai, aamraouy |
 
-### Search flow
-
-1. Services keep authoritative data in their own databases.
-2. `discovery-sync` periodically fetches users, posts and menu items through
-   internal endpoints.
-3. Discovery upserts projections with a `searchable_text` field.
-4. `GET /api/search/?q=...&type=posts,users,menu_items&ordering=...&page=...`
-   returns grouped results with pagination metadata.
 
 ---
 
