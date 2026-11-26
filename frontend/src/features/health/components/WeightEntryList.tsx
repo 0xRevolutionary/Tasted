@@ -3,7 +3,7 @@ import type { WeightEntry } from '@/types';
 import { Scale, Trash2 } from 'lucide-react';
 import { formatNumber, formatShortDate } from '../utils';
 
-export type WeightEntryListProps = {
+type WeightEntryListProps = {
   readonly entries: readonly WeightEntry[];
   readonly onDelete: (entry: WeightEntry) => void;
 };

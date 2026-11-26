@@ -6,11 +6,10 @@
  * resolved against `env.apiBaseUrl` by the shared client.
  */
 
-export { ApiError, apiClient, requestData, setUnauthorizedHandler } from './client';
+export { ApiError, apiClient, setUnauthorizedHandler } from './client';
 export { authApi } from './auth';
 export { healthcareApi } from './healthcare';
 export { messagingApi } from './messaging';
-export { notificationsApi } from './notifications';
 export { ordersApi } from './orders';
 export { postsApi } from './posts';
 export type { CreatePostRequest, DrfPaginatedList, LikeState, PostsQuery } from './posts';

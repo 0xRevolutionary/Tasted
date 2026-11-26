@@ -1,20 +1,12 @@
 import {
   useMutation,
-  useQuery,
   useQueryClient,
   type UseMutationResult,
-  type UseQueryResult,
 } from '@tanstack/react-query';
 
 import { healthcareApi, type ApiError } from '@/services/api';
 import type { WeightEntry, WeightInput } from '@/types';
 import { healthKeys } from './healthKeys';
-
-export const useWeights = (): UseQueryResult<readonly WeightEntry[], ApiError> =>
-  useQuery<readonly WeightEntry[], ApiError>({
-    queryKey: healthKeys.weights(),
-    queryFn: () => healthcareApi.getWeights(),
-  });
 
 export const useAddWeight = (): UseMutationResult<WeightEntry, ApiError, WeightInput> => {
   const queryClient = useQueryClient();

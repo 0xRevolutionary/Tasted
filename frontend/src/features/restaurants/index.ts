@@ -4,7 +4,7 @@ export { MenuItemForm } from './components/MenuItemForm';
 export type { MenuItemFormProps } from './components/MenuItemForm';
 export { MenuItemPostCard } from './components/MenuItemPostCard';
 export type { MenuItemPostCardProps } from './components/MenuItemPostCard';
-export { useBusinessMenu, useRestaurantMenuItems } from './hooks/useBusinessMenu';
+export { useBusinessMenu } from './hooks/useBusinessMenu';
 export type { UseBusinessMenuResult } from './hooks/useBusinessMenu';
 export { useCreateMenuItem } from './hooks/useCreateMenuItem';
 export type { CreateMenuItemFormValues } from './hooks/useCreateMenuItem';

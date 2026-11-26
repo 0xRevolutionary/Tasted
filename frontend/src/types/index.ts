@@ -21,9 +21,8 @@ export type {
   WeightInput,
   WeightSummary,
 } from './health';
-export type { Menu, MenuId, MenuItem, MenuItemId } from './menu';
+export type { MenuItem, MenuItemId } from './menu';
 export type { ConversationId, Message, MessageId } from './message';
-export type { Notification, NotificationId } from './notification';
 export type { Order, OrderId } from './order';
 export type { Post, PostId } from './post';
 export type { Restaurant, RestaurantId } from './restaurant';

@@ -3,7 +3,7 @@ import type { WeightGoal } from '@/types';
 import { paths } from '@/app/router/paths';
 import { formatNumber } from '../utils';
 
-export type GoalProgressCardProps = {
+type GoalProgressCardProps = {
   readonly goal: WeightGoal | null;
   readonly latestWeightKg: number | null;
   readonly weeklyChangeKg?: number | null;

@@ -8,15 +8,13 @@ export {
   Card,
   CardBody,
   CardDescription,
-  CardEmpty,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from './Card';
-export type { CardEmptyProps, CardProps, CardSectionProps } from './Card';
+export type { CardProps, CardSectionProps } from './Card';
 export { Icon } from './Icon';
 export type { IconComponentProps, IconSize, LucideIcon } from './Icon';
 export { Input } from './Input';
 export type { InputProps } from './Input';
-export { Skeleton, SkeletonBlock, SkeletonText } from './Skeleton';
-export type { SkeletonBlockProps, SkeletonProps, SkeletonTextProps } from './Skeleton';
+export { Skeleton, SkeletonText } from './Skeleton';
+export type { SkeletonProps, SkeletonTextProps } from './Skeleton';

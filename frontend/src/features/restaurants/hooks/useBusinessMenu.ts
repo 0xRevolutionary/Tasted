@@ -9,13 +9,13 @@ import {
 import type { RestaurantId, UserId } from '@/types';
 import { restaurantKeys, useRestaurants } from './useRestaurants';
 
-export const menuKeys = {
+const menuKeys = {
   all: [...restaurantKeys.all, 'menu'] as const,
   byRestaurant: (restaurantId: RestaurantId) => [...menuKeys.all, restaurantId] as const,
 };
 
 /** Fetches every menu item of a restaurant, including unavailable ones. */
-export const useRestaurantMenuItems = (
+const useRestaurantMenuItems = (
   restaurantId?: RestaurantId,
 ): UseQueryResult<BackendMenuItem[], ApiError> =>
   useQuery<BackendMenuItem[], ApiError>({
