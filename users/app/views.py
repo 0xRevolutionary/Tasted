@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import authenticate
+from django.db import IntegrityError, transaction
 from django.db.models import F
 from .permissions import IsInternalService
 from django.core.validators import validate_email
@@ -15,6 +16,7 @@ from django.shortcuts import get_object_or_404
 from datetime import timedelta
 import re
 import secrets
+import uuid
 
 def friend_ids_for(user_id):
     """IDs of users with whom `user_id` has a mutual follow relationship."""
@@ -193,31 +195,47 @@ class FollowUser(APIView):
         followed_id = request.data.get('followed_id')
         if not followed_id:
             return Response({'err':"missing followed"}, status=400)
+        try:
+            followed_id = uuid.UUID(str(followed_id))
+        except (ValueError, TypeError, AttributeError):
+            return Response({'err':"invalid followed_id"}, status=400)
         if str(followed_id) == str(request.user.id):
             return Response({'err':"can't follow urself"}, status=400)
-        followed = Follow.objects.filter(following_id=followed_id)
-        follow = Follow.objects.filter(follower_id=request.user.id)
-        follow = follow.filter(following_id=followed_id)
-        if not follow:
-            follow = Follow(follower_id = request.user.id, following_id = followed_id)
-            follow.save()
-            User.objects.filter(pk=followed_id).update(follower_count=F('follower_count') + 1)
-            return Response({'status': 'followed successfully',})
-        return Response({'err':"already follows that user"}, status=400)
+        if not User.objects.filter(pk=followed_id).exists():
+            return Response({'err':"user does not exist"}, status=404)
+        try:
+            with transaction.atomic():
+                _, created = Follow.objects.get_or_create(
+                    follower_id=request.user.id,
+                    following_id=followed_id,
+                )
+                if not created:
+                    return Response({'err':"already follows that user"}, status=400)
+                User.objects.filter(pk=followed_id).update(follower_count=F('follower_count') + 1)
+        except IntegrityError:
+            return Response({'err':"already follows that user"}, status=400)
+        return Response({'status': 'followed successfully',})
 
 class UnfollowUser(APIView):
     def post(self, request):
         followed_id = request.data.get('followed_id')
         if not followed_id:
             return Response({'err':"missing followed"}, status=400)
-        followed = Follow.objects.filter(following_id=followed_id)
-        follow = Follow.objects.filter(follower_id=request.user.id)
-        follow = follow.filter(following_id=followed_id)
-        if follow:
-            follow.delete()
-            User.objects.filter(pk=followed_id).update(follower_count=F('follower_count') - 1)
-            return Response({'status': 'unfollowed successfully',})
-        return Response({'err':"doesn't follow that user"}, status=400)
+        try:
+            followed_id = uuid.UUID(str(followed_id))
+        except (ValueError, TypeError, AttributeError):
+            return Response({'err':"invalid followed_id"}, status=400)
+        with transaction.atomic():
+            deleted, _ = Follow.objects.filter(
+                follower_id=request.user.id,
+                following_id=followed_id,
+            ).delete()
+            if not deleted:
+                return Response({'err':"doesn't follow that user"}, status=400)
+            User.objects.filter(pk=followed_id, follower_count__gt=0).update(
+                follower_count=F('follower_count') - 1
+            )
+        return Response({'status': 'unfollowed successfully',})
 
 class UpdateAvatar(APIView):
     permission_classes = [IsInternalService]
