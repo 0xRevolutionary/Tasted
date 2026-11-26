@@ -149,16 +149,17 @@ npm run build
 
 ## Team Information
 
-| 42 login | Role(s) | Responsibilities |
-| --- | --- | --- |
-| **yhossni** | Product Owner (PO), Developer | Product vision and backlog, UX and design system, frontend architecture, legal pages, upload validation, final demo preparation |
-| **ataai** | Technical Lead / Architect, Developer | Overall architecture, backend standards, identity/authentication, JWT, API keys, friends and presence, code reviews |
-| **motelti** | Project Manager / Scrum Master, Developer | Planning and coordination, blocker tracking, Discovery/search service, healthcare service, validation hardening |
-| **mel-hamm** | Developer | Social service, feed, posts, likes, comments, messaging UI, real-time chat, visual consistency |
-| **aamraouy** | Developer | Restaurant service, menus, orders, business permissions, order completion |
+| 42 login | Git identity | Role(s) | Responsibilities |
+| --- | --- | --- | --- |
+| **yhossni** | `Sfeso13`, `yhossni` | Product Owner (PO), Developer | Product vision and backlog, frontend architecture and design system, Discovery/search service and search UI, legal pages, frontend Docker/nginx, documentation, demo preparation |
+| **ataai** | `XTREME0`, `XTREME` | Technical Lead / Architect, Developer | Overall architecture, backend standards, identity/authentication, JWT, API keys, friends and presence, upload service, nginx gateway and Docker, order integration, code reviews |
+| **motelti** | `triangle-motelti` | Project Manager / Scrum Master, Developer | Planning and coordination, blocker tracking, healthcare service and health UI, login/register/auth screens, routing and navigation, landing page, public API documentation, validation hardening |
+| **mel-hamm** | `0xG1ich`, `0xG1iTch`, `Med Hammouchi` | Developer | Social service, feed, posts, likes, comments, messaging backend and UI, real-time chat, visual consistency |
+| **aamraouy** | `4mr0`, `Abdelghani Amraouy` | Developer | Restaurant service, menus, orders, business permissions, restaurant/menu UI integration, database initialization |
 
-All five members contributed code, reviewed pull requests, tested the running
-application, and prepared the demonstration.
+Git identities above are aggregated from author names and emails in the repository
+history. All five members contributed code, reviewed pull requests, tested the
+running application, and prepared the demonstration.
 
 The required team roles are covered as follows: PO — **yhossni**; PM/Scrum
 Master — **motelti**; Technical Lead/Architect — **ataai**; Developers —
@@ -172,37 +173,42 @@ all five members.
 
 - The team worked in weekly sync meetings and stayed in contact daily on
   Discord.
-- The backlog was maintained in GitHub Issues. Each feature, fix or chore was
-  implemented on a dedicated branch and merged through a pull request.
+- The backlog was defined in those meetings and discussed on Discord; the team
+  did **not** use GitHub Issues or another issue tracker. Each feature, fix or
+  chore was implemented on a dedicated branch and merged through a pull
+  request.
 - Pull requests were reviewed by at least one other team member before merge;
   the reviewer checked behaviour, code quality and regressions.
-- The repository contains 60+ merged pull requests and commits from every team
-  member. Feature and fix work was developed on dedicated branches and merged
-  through pull requests.
-- The PO prioritised the backlog and validated finished features; the PM
-  tracked progress and blockers; the Tech Lead reviewed architecture-critical
-  changes.
+- The repository contains 90+ merge commits and commits from every team member.
+- The PO prioritised the agreed work and validated finished features; the PM
+  tracked progress and blockers in meetings/Discord; the Tech Lead reviewed
+  architecture-critical changes.
 
 ### Tools and channels
 
 | Purpose | Tool |
 | --- | --- |
-| Source control and code review | GitHub (branches, pull requests, issues) |
-| Backlog and task tracking | GitHub Issues |
+| Source control and code review | GitHub (branches, pull requests) |
+| Backlog and task tracking | Weekly meetings and Discord |
 | Daily communication | Discord |
 | Planning and synchronisation | Weekly team meetings |
 | Design and architecture notes | `docs/` in this repository |
 
 ### Work distribution
 
-Work was split by bounded context so that each service had a clear owner while
-the frontend and infrastructure were shared:
+Work was split by bounded context and refined through meetings and Discord
+discussions; the frontend and infrastructure were shared:
 
-- Identity/users and API keys — **ataai**
-- Restaurant, menus and orders — **aamraouy**
-- Social feed, posts, comments, likes and messaging — **mel-hamm**
-- Discovery/search and healthcare — **motelti**
-- Frontend application, design system, nginx and Docker integration — **yhossni**
+- Identity/users, API keys, upload service, nginx gateway and Docker — **ataai**
+- Restaurant service, menus, orders and business permissions — **aamraouy**
+- Social service, feed, posts, comments, likes and messaging — **mel-hamm**
+- Discovery/search service, search UI, frontend shell, design system and legal
+  pages — **yhossni**
+- Healthcare service, health UI, auth/login/register screens, routing,
+  navigation, landing page and public API docs — **motelti**
+- Shared frontend work: feed/post/detail UI across **yhossni**, **motelti** and
+  **mel-hamm**; profile/order UI with **ataai**; restaurant/menu UI with
+  **yhossni**, **aamraouy** and **mel-hamm**
 - Architecture reviews, integration and release testing — all members
 
 ### Risks and mitigation
@@ -402,21 +408,21 @@ is used for all business data.
 
 | Feature | Description | Owner(s) |
 | --- | --- | --- |
-| Authentication | Register, login, refresh access tokens, role-aware accounts | ataai, yhossni |
-| Profiles and avatars | Edit profile, upload avatar, default avatar fallback, preferences | ataai, yhossni |
+| Authentication | Register, login, refresh access tokens, role-aware accounts | ataai, motelti |
+| Profiles and avatars | Edit profile, upload avatar, default avatar fallback, preferences | ataai, motelti, yhossni |
 | Friends and presence | Follow/unfollow, mutual-follow friends list, online heartbeat | ataai, yhossni |
-| Social feed | Create/delete posts, photo, caption, rating, restaurant/menu link | mel-hamm, yhossni |
+| Social feed | Create/delete posts, photo, caption, rating, restaurant/menu link | mel-hamm, motelti, yhossni |
 | Likes and comments | Like/unlike, comment, delete own comment, cached counts | mel-hamm |
 | Real-time chat | Conversations, message history, WebSocket delivery, reconnection | mel-hamm, ataai |
-| Restaurants and menus | Business registration, restaurant profile, menu CRUD, availability | aamraouy, yhossni |
+| Restaurants and menus | Business registration, restaurant profile, menu CRUD, availability | aamraouy, yhossni, mel-hamm |
 | Orders | Place orders, order history, restaurant-side order list and completion | aamraouy, ataai |
-| Discovery/search | Indexed search across users, posts and menu items; type filter, sort, pagination | motelti |
-| File uploads | Avatar and post-image upload with client/server type and size validation | yhossni, ataai |
+| Discovery/search | Indexed search across users, posts and menu items; type filter, sort, pagination | yhossni |
+| File uploads | Avatar and post-image upload with client/server type and size validation | ataai, yhossni |
 | Public API | API-key-protected external endpoints, documentation page, nginx rate limiting | motelti, ataai |
 | Health tracker | Health profile, food diary, weight entries, nutrition targets, progress dashboard | motelti |
-| Design system | Semantic colour/type/spacing tokens and 10+ reusable UI components | yhossni, mel-hamm |
+| Design system | Semantic colour/type/spacing tokens and 10+ reusable UI components | yhossni, motelti, mel-hamm |
 | Legal pages | Privacy Policy and Terms of Service | yhossni |
-| Infrastructure | Docker Compose, nginx gateway, TLS, health checks, media volume | yhossni, all |
+| Infrastructure | Docker Compose, nginx gateway, TLS, health checks, media volume | yhossni, ataai, aamraouy |
 
 ### Search flow
 
@@ -438,13 +444,13 @@ The mandatory minimum is **14 points**. This project claims **16 points**:
 | --- | --- | --- | --- | ---: | --- | --- |
 | 1 | Web | Use a framework for both frontend and backend | Major | 2 | React 19 + TypeScript on the frontend; Django REST Framework on every backend service. This gives the project a structured architecture, routing, validation and a complete ecosystem. | all five members |
 | 2 | Web | Real-time features using WebSockets | Major | 2 | Django Channels/Daphne powers one-to-one chat. The client reconnects with exponential backoff and handles disconnects; messages are broadcast to every participant in a conversation. | mel-hamm, ataai |
-| 3 | Web | Allow users to interact with other users | Major | 2 | Basic chat, public profiles and a friends system. Friends are mutual follows; the UI exposes add/remove follow actions and a friends list. | mel-hamm, ataai, yhossni |
+| 3 | Web | Allow users to interact with other users | Major | 2 | Basic chat, public profiles and a friends system. Friends are mutual follows; the UI exposes add/remove follow actions and a friends list. | mel-hamm, ataai, motelti, yhossni |
 | 4 | Web | Public API with secured API key, rate limiting, documentation and at least 5 endpoints | Major | 2 | The healthcare service exposes six external endpoints covering `GET`, `POST`, `PUT` and `DELETE` under `/api/healthcare/external/`. Access requires `X-API-Key`, validated through the user service. nginx applies per-IP rate limiting, and `/api-docs` documents the endpoints and examples. | motelti, ataai |
-| 5 | User Management | Standard user management and authentication | Major | 2 | Email/password registration and login with Django password hashing, JWT access/refresh tokens, profile editing, avatar upload with a default fallback, friends and online status. | ataai, yhossni |
-| 6 | Devops | Backend as microservices | Major | 2 | Six independently deployable services with separate databases and a single nginx gateway. Each service has one bounded responsibility and exposes a clear HTTP interface. | all five members (each service owner is listed above) |
+| 5 | User Management | Standard user management and authentication | Major | 2 | Email/password registration and login with Django password hashing, JWT access/refresh tokens, profile editing, avatar upload with a default fallback, friends and online status. | ataai, motelti, yhossni |
+| 6 | Devops | Backend as microservices | Major | 2 | Six independently deployable services with separate databases and a single nginx gateway. Each service has one bounded responsibility and exposes a clear HTTP interface. | yhossni, ataai, motelti, mel-hamm, aamraouy |
 | 7 | Web | Use an ORM for the database | Minor | 1 | Django ORM is used for all relational data, migrations, constraints and queries. | ataai, motelti, mel-hamm, aamraouy |
-| 8 | Web | Advanced search with filters, sorting and pagination | Minor | 1 | Dedicated Discovery service with multi-entity text search, entity-type filtering, per-entity ordering (relevance, rating, price, name) and page-based pagination. Results are served from a denormalised, rebuildable index. | motelti |
-| 9 | Web | Custom-made design system with reusable components | Minor | 1 | Semantic design tokens (colour, typography, spacing, radii, elevation) plus 10+ reusable components: `Avatar`, `Button`, `ButtonLink`, `Card`, `Icon`, `Input`, `Skeleton`, `EmptyState`, `ErrorMessage`, navigation components, menu/dialog components and health components. | yhossni, mel-hamm |
+| 8 | Web | Advanced search with filters, sorting and pagination | Minor | 1 | Dedicated Discovery service with multi-entity text search, entity-type filtering, per-entity ordering (relevance, rating, price, name) and page-based pagination. Results are served from a denormalised, rebuildable index. | yhossni |
+| 9 | Web | Custom-made design system with reusable components | Minor | 1 | Semantic design tokens (colour, typography, spacing, radii, elevation) plus 10+ reusable components: `Avatar`, `Button`, `ButtonLink`, `Card`, `Icon`, `Input`, `Skeleton`, `EmptyState`, `ErrorMessage`, navigation components, menu/dialog components and health components. | yhossni, motelti, mel-hamm |
 | 10 | Accessibility and Internationalization | Support for additional browsers | Minor | 1 | Full manual testing in **Brave**, **Mozilla Firefox** and **Microsoft Edge** in addition to **Google Chrome**. Core flows were verified in all four; no browser-specific application changes were needed. See [Browser Compatibility](#browser-compatibility). | yhossni, all testers |
 
 ### Point calculation
@@ -480,68 +486,77 @@ additional browsers.
 
 ## Individual Contributions
 
-### yhossni — Product Owner, frontend and infrastructure
+The summaries below follow the main areas touched by each Git identity. Shared
+frontend work is attributed to every member who contributed to it.
 
-- Defined the product vision and kept the backlog aligned with the demo.
-- Built the React application shell, protected/public layouts, routing, auth
-  context and API client with automatic token refresh.
-- Implemented the design-system tokens and reusable UI components, plus the
-  profile, feed, search, restaurant and legal-page UI.
-- Added Privacy Policy and Terms of Service pages.
-- Containerised the frontend, configured nginx and the HTTPS gateway, and
-  implemented client/server upload validation.
-- **Challenges:** token-refresh races, Docker networking and TLS, and keeping
-  the UI consistent across mobile and desktop. These were solved with a shared
-  refresh promise, service-name networking and a token-driven design system.
+### yhossni — Product Owner, frontend and Discovery/search
 
-### ataai — Technical Lead / Architect, backend
+- Defined the product vision and kept the agreed work aligned with the demo.
+- Built the frontend architecture: app shell, layouts, design-system tokens and
+  reusable UI, routing integration, API client, legal pages and the production
+  frontend nginx/Docker setup.
+- Built the Discovery service end to end: index models, indexing helpers, sync
+  clients and worker, search API, multi-entity filtering, ordering and
+  pagination, plus the Search page and result cards.
+- Contributed the feed/post UI, profile UI, restaurant/menu creation UI, upload
+  validation and the documentation/demo-data tooling.
+- **Challenges:** keeping the search index consistent and rebuildable, aligning
+  frontend work across several contributors, and making the container/TLS setup
+  reproducible. These were handled with full-snapshot sync state, shared UI
+  conventions and a single nginx gateway.
+
+### ataai — Technical Lead / Architect, users and platform
 
 - Designed the service split and reviewed architecture-critical changes.
-- Implemented the user/identity service: registration, login, JWT refresh,
-  profile updates, avatar integration, follows, friends and presence.
-- Implemented API-key generation and internal API-key validation.
-- Implemented order placement and order-history integration.
+- Implemented the user/identity service: registration, login, JWT access and
+  refresh, profile updates, avatar integration, follows, friends, presence and
+  API-key generation/validation.
+- Built the upload service and the nginx gateway configuration, including TLS,
+  routing and rate limiting; wired services into Docker Compose.
+- Integrated the user-profile and order UI with the backend contracts.
 - **Challenges:** sharing authentication across services, handling expired
-  tokens, validating API keys without a shared database, and making follow
-  operations safe under concurrent requests. These were addressed with shared
-  JWT signing, an internal service key and database constraints.
+  tokens, validating API keys without shared database access, and making follow
+  operations safe under concurrency. These were solved with shared JWT signing,
+  an internal service key and database constraints.
 
-### motelti — Project Manager / Scrum Master, backend
+### motelti — Project Manager / Scrum Master, healthcare and frontend auth
 
-- Coordinated planning, tracked progress and blockers, and kept the team
-  synchronised.
-- Built the Discovery service: index models, sync clients, periodic sync
-  worker, multi-entity search, ordering and pagination.
-- Built the healthcare service and its frontend dashboard: profile, targets,
-  diary, weight goals, progress and external API.
+- Coordinated planning, tracked progress and blockers in meetings and Discord,
+  and kept the team synchronised.
+- Built the healthcare service and its frontend: health profile, nutrition
+  targets, food diary, weight tracking, progress dashboard, settings, public API
+  key generation and the public API documentation page.
+- Built the login/register screens, auth/token-storage migration and route
+  guards, and contributed routing, navigation, landing-page and Vite/nginx fixes.
 - Added validation and age/height/weight limits.
-- **Challenges:** eventual consistency between services, rebuilding indexes
-  safely, and timezone-aware nutrition calculations. These were solved with
-  full-snapshot sync state and explicit per-user date handling.
+- **Challenges:** timezone-aware nutrition calculations, validation ranges and
+  migrating token storage while keeping sessions working. These were solved with
+  explicit per-user date handling, shared validation rules and cookie-based
+  token storage.
 
 ### mel-hamm — Developer, social and messaging
 
-- Built the social feed UI and post cards, including photo display, ratings and
-  restaurant/menu links.
-- Implemented likes, comments, comment deletion, cache updates and optimistic
-  interactions.
-- Built the messaging UI, conversation list, chat panel and WebSocket client
-  with reconnection.
-- Contributed to the shared visual language and presence indicators.
-- **Challenges:** keeping feed and profile caches in sync, handling real-time
+- Built the social service: posts, comments, likes, serializers, permissions,
+  migrations and query behaviour.
+- Built the messaging service: conversations, messages, WebSocket consumers,
+  routing and reconnection support.
+- Built the feed/post cards, comment interactions, conversation list, chat panel
+  and realtime client; contributed to the shared visual language.
+- **Challenges:** keeping feed and profile caches in sync, handling realtime
   reconnects, and avoiding duplicate optimistic updates. These were solved with
   React Query invalidation and a single source of truth for message state.
 
 ### aamraouy — Developer, restaurant and orders
 
-- Built the restaurant service: restaurant creation and editing, menu items,
-  availability, ordering and business-side order lists.
-- Enforced restaurant ownership and role checks for business actions.
+- Built the restaurant service: models, serializers, views, migrations, Docker
+  image and database initialization.
+- Implemented restaurants, menu items, availability, order requests, business
+  order lists and role/ownership checks.
 - Integrated the restaurant picker, menu view and order flow into the frontend.
 - **Challenges:** validating menu-item ownership across services, keeping menu
-  names unique per restaurant, and handling order completion consistently.
-  These were solved with cross-service validation, unique constraints and
-  explicit order actions.
+  names unique per restaurant, and handling order completion consistently. These
+  were solved with cross-service validation, unique constraints and explicit
+  order actions.
 
 ### Shared work
 
