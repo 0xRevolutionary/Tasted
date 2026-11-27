@@ -86,6 +86,10 @@ export const postsApi = {
     const response = await apiClient.post<Post>('/api/social/posts/', payload);
     return response.data;
   },
+
+  async deletePost(postId: PostId): Promise<void> {
+    await apiClient.delete<void>(`/api/social/posts/${postId}/`);
+  },
   
   async likePost(postId: PostId): Promise<LikeState> {
     const response = await apiClient.post<LikeState>(`/api/social/posts/${postId}/like/`);

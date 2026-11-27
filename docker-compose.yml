@@ -46,6 +46,7 @@ services:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
       UPLOAD_DATA_DIR: /data
+      UPLOAD_MEDIA_HOSTS: ${UPLOAD_MEDIA_HOSTS:-localhost,127.0.0.1,::1,upload,nginx,frontend}
 
   resto-management:
     build: ./restaurant
@@ -84,6 +85,7 @@ services:
       DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL}
       DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD}
       RESTAURANT_SERVICE_URL: http://resto-management:9000
+      UPLOAD_SERVICE_URL: http://upload:8888
     healthcheck:
       test:
         - CMD

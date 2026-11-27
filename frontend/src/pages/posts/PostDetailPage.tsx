@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { useAuth } from '@/app/providers/AuthProvider';
 import { paths } from '@/app/router/paths';
@@ -12,6 +12,7 @@ import type { MenuItemId, Post, RestaurantId } from '@/types';
 import { CommentsSection } from '@/features/posts/components/CommentsSection';
 
 const PostDetailContent = ({ post }: { post: Post }) => {
+  const navigate = useNavigate();
   const { customAvatarUrl, user } = useAuth();
   const { data: author } = useUserProfile(post.user_id);
   const createOrder = useCreateOrder();
@@ -55,6 +56,7 @@ const PostDetailContent = ({ post }: { post: Post }) => {
         restaurantId={post.restaurant_id}
         menuItemId={post.menu_item_id ?? undefined}
         isFollowing={author?.isFollowing ?? false}
+        onDeleted={() => navigate(paths.profile, { replace: true })}
         onOrderClick={handleOrder}
         orderPending={createOrder.isPending}
         orderPlaced={createOrder.isSuccess}
