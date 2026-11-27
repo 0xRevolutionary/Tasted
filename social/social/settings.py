@@ -164,3 +164,5 @@ RESTAURANT_SERVICE_URL = os.environ.get(
     "RESTAURANT_SERVICE_URL",
     "http://localhost:9000",
 )
+
+UPLOAD_SERVICE_URL = os.environ.get("UPLOAD_SERVICE_URL", "http://localhost:8888")

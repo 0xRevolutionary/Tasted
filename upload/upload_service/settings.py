@@ -46,6 +46,12 @@ MEDIA_URL = '/media/'
 
 MEDIA_ROOT = UPLOAD_DATA_DIR / 'media'
 
+INTERNAL_API_KEY = os.environ.get('INTERNAL_API_KEY')
+UPLOAD_MEDIA_HOSTS = {
+    host.strip().lower()
+    for host in os.environ.get('UPLOAD_MEDIA_HOSTS', 'localhost,127.0.0.1,::1,upload,nginx,frontend').split(',')
+}
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
