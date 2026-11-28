@@ -21,7 +21,7 @@ UPLOAD_DATA_DIR = Path(os.environ.get("UPLOAD_DATA_DIR", BASE_DIR))
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-#cmsgh!g52u@ck=^%d311wt-gf62#p(ecsh9@6*i72^b*+^)@g'
+SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
