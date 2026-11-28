@@ -59,6 +59,7 @@ services:
       DB_PORT: ${DB_PORT}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+      UPLOAD_SERVICE_URL: http://upload:8888
     healthcheck:
       test:
         - CMD

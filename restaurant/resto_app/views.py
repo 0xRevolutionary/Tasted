@@ -1,4 +1,10 @@
 import uuid
+from urllib.error import URLError
+from urllib.parse import urlencode, urlsplit
+from urllib.request import Request, urlopen
+
+from django.conf import settings
+
 from .models import *
 from .serializer import *
 from rest_framework import status
@@ -114,6 +120,7 @@ class createMenuItem(APIView):
         serializer = serialize_items(data=request.data)
         serializer.is_valid(raise_exception=True)
         menu_instance=serializer.save(restaurant_id=restos.id)
+        menu_instance.available = True;
         return Response({'created-menuItem-id':menu_instance.id}, status=200)
 
 class updateMenuItem(APIView):
@@ -199,9 +206,29 @@ class deleteMenuItem(APIView):
         menu_items=MenuItems.objects.filter(id=item_id, restaurant_id=restos.id).first()
         if not menu_items:
             return Response({'error':'menu item not found!'}, status=400)
+        photo_url = menu_items.photo_url
         deleted_id=menu_items.id
         menu_items.delete()
+        self.delete_item_photo(photo_url, request.user.id)
         return Response({'deleted successfuly!':deleted_id}, status=200)
+
+    def delete_item_photo(self, photo_url, user_id):
+        """Best-effort cleanup of the item photo stored on the upload service."""
+        if not photo_url:
+            return
+        try:
+            if not urlsplit(photo_url).path.startswith('/media/post_images/'):
+                return
+            query = urlencode({'photo_url': photo_url, 'user_id': str(user_id)})
+            photo_request = Request(
+                f"{settings.UPLOAD_SERVICE_URL.rstrip('/')}/internal/post-images/?{query}",
+                headers={'X-Internal-Api-Key': settings.INTERNAL_API_KEY or ''},
+                method='DELETE',
+            )
+            with urlopen(photo_request, timeout=5):
+                pass
+        except (URLError, OSError, ValueError):
+            pass
 
 class createOrder(APIView):
     authentication_classes=[TokenAuthentication]

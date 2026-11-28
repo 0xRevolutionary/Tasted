@@ -9,7 +9,7 @@ import {
 import type { RestaurantId, UserId } from '@/types';
 import { restaurantKeys, useRestaurants } from './useRestaurants';
 
-const menuKeys = {
+export const menuKeys = {
   all: [...restaurantKeys.all, 'menu'] as const,
   byRestaurant: (restaurantId: RestaurantId) => [...menuKeys.all, restaurantId] as const,
 };
