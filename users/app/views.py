@@ -31,17 +31,24 @@ def friend_ids_for(user_id):
 class RegisterUser(APIView):
     permission_classes = [AllowAny]
     def post(self, request):
+        if not hasattr(request.data, 'get'):
+            return Response({'err':"invalid request body"}, status=400)
         username = request.data.get('username')
         email = request.data.get('email')
         password = request.data.get('password')
         role = request.data.get('role')
         if not username or not email or not password or not role:
             return Response({'err':"missing one or more required fields"}, status=400)
-        password = str(password)
+        if not all(isinstance(value, str) for value in (username, email, password, role)):
+            return Response({'err':"invalid registration data"}, status=400)
         if len(password) < 6 or len(password) > 128:
             return Response({'err':"password must be between 6 and 128 characters"}, status=400)
-        username = username.lower()
-        email = email.lower()
+        username = username.strip().lower()
+        if not re.fullmatch(r'[a-z0-9_.]{2,30}', username):
+            return Response({'err':"invalid username"}, status=400)
+        email = email.strip().lower()
+        if len(email) > 254:
+            return Response({'err':"invalid email"}, status=400)
         try:
             validate_email(email)
         except:
@@ -53,7 +60,11 @@ class RegisterUser(APIView):
             return Response({'err':"email already exists"}, status=409)
         if role != "food_lover" and role != "food_business":
             return Response({'err':"invalid role"}, status=409)
-        user = User.objects.create_user(username=username, email=email, password=password, follower_count=0, role=role, apiKey=secrets.token_urlsafe(32))
+        try:
+            with transaction.atomic():
+                user = User.objects.create_user(username=username, email=email, password=password, follower_count=0, role=role, apiKey=secrets.token_urlsafe(32))
+        except IntegrityError:
+            return Response({'err':"username or email already exists"}, status=409)
         refresh = RefreshToken.for_user(user)
         refresh['role'] = user.role
         refresh.access_token['role'] = user.role
@@ -62,14 +73,17 @@ class RegisterUser(APIView):
 class LoginUser(APIView):
     permission_classes = [AllowAny]
     def post(self, request):
+        if not hasattr(request.data, 'get'):
+            return Response({'err':"invalid request body"}, status=400)
         email = request.data.get('email')
         password = request.data.get('password')
         if not email or not password:
             return Response({'err':"missing one or more required fields"}, status=400)
-        password = str(password)
+        if not isinstance(email, str) or not isinstance(password, str):
+            return Response({'err':"invalid credentials"}, status=400)
         if len(password) < 6 or len(password) > 128:
             return Response({'err':"password must be between 6 and 128 characters"}, status=400)
-        email = email.lower()
+        email = email.strip().lower()
         user = authenticate(username=email, password=password)
         if user is None:
             return Response({'err':"invalid credentials"}, status=401)
@@ -80,6 +94,8 @@ class LoginUser(APIView):
 
 class UpdateUser(APIView):
     def put(self, request):
+        if not hasattr(request.data, 'get'):
+            return Response({'err':"invalid request body"}, status=400)
         username = request.data.get('username')
         email = request.data.get('email')
         bio = request.data.get('bio')
@@ -99,6 +115,8 @@ class UpdateUser(APIView):
                 user.username = username
         if email is not None:
             email = str(email).strip().lower()
+            if len(email) > 254:
+                return Response({'err':'invalid email'}, status=400)
             try:
                 validate_email(email)
             except:
@@ -113,11 +131,20 @@ class UpdateUser(APIView):
                 return Response({'err':'bio size too big'}, status=400)
             user.bio = bio
         if languages:
+            if not isinstance(languages, str):
+                return Response({'err':'invalid languages'}, status=400)
             user.language = [item.strip(' ') for item in languages.split(',')]
         if cuisine:
+            if not isinstance(cuisine, str):
+                return Response({'err':'invalid cuisine'}, status=400)
             user.cuisine = [item.strip(' ') for item in cuisine.split(',')]
         if price_range:
-            user.price_range = list(map(int, price_range.split(',')))
+            if not isinstance(price_range, str):
+                return Response({'err':'invalid price_range'}, status=400)
+            try:
+                user.price_range = list(map(int, price_range.split(',')))
+            except ValueError:
+                return Response({'err':'invalid price_range'}, status=400)
         user.save()
         return Response({'status': 'info updated successfully',})
 
