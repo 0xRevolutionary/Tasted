@@ -95,6 +95,8 @@ class createMenuItem(APIView):
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
     def post(self, request):
+        if not hasattr(request.data, 'get'):
+            return Response({'error':'invalid request body'}, status=400)
         #authorization check----
         restos = Restaurant.objects.filter(business_user_id=request.user.id).first()
         if not restos:
@@ -158,9 +160,6 @@ class getMenuOfresto(APIView):
         except ValueError:
             return Response({'error':'invalid resto_id!'},status=400)
         items = MenuItems.objects.filter(restaurant_id=resto_id)
-        if not items:
-            return Response({'error':'no items found for this resto'}, status=400)
-
         serializer = serialize_items(items, many=True)
         return Response(serializer.data, status=200)
 
@@ -234,6 +233,8 @@ class createOrder(APIView):
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAuthenticated]
     def post(self, request):
+        if not hasattr(request.data, 'get'):
+            return Response({'error':'invalid request body'}, status=400)
         if request.user.role != "food_lover":
             return Response({'error':'only food lovers can place orders'}, status=403)
         item_id = request.data.get("item_id")
