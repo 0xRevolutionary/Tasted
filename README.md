@@ -9,9 +9,9 @@ creator-style food feed with restaurant menus and a direct ordering flow:
 
 - food lovers share dishes they ate (photo, caption, rating, restaurant and menu
   item), follow other users, chat in real time, and order the linked dish;
-- restaurant accounts publish their restaurant and menu, manage availability,
-  and handle incoming orders;
-- everyone can search across people, posts, dishes and restaurants;
+- restaurant accounts publish their restaurant and menu, and handle incoming
+  orders;
+- everyone can search across users, posts and menu items;
 - an optional nutrition tracker lets users log meals and weight goals.
 
 The project is built as a set of cooperating Django services behind a single
@@ -364,7 +364,6 @@ erDiagram
     string name
     decimal price
     string category
-    boolean available
   }
   ORDER_REQUESTS {
     uuid id PK
@@ -412,7 +411,7 @@ is used for all business data.
 | Social feed | Create/delete posts, photo, caption, rating, restaurant/menu link | mel-hamm, motelti, yhossni |
 | Likes and comments | Like/unlike, comment, delete own comment, cached counts | mel-hamm |
 | Real-time chat | Conversations, message history, WebSocket delivery, reconnection | mel-hamm, ataai |
-| Restaurants and menus | Business registration, restaurant profile, menu CRUD, availability | aamraouy, yhossni, mel-hamm |
+| Restaurants and menus | Business registration, restaurant profile, menu CRUD | aamraouy, yhossni, mel-hamm |
 | Orders | Place orders, order history, restaurant-side order list and completion | aamraouy, ataai |
 | Discovery/search | Indexed search across users, posts and menu items; type filter, sort, pagination | yhossni |
 | File uploads | Avatar and post-image upload with client/server type and size validation | ataai, yhossni |
@@ -540,8 +539,8 @@ frontend work is attributed to every member who contributed to it.
 
 - Built the restaurant service: models, serializers, views, migrations, Docker
   image and database initialization.
-- Implemented restaurants, menu items, availability, order requests, business
-  order lists and role/ownership checks.
+- Implemented restaurants, menu items, order requests, business order lists and
+  role/ownership checks.
 - Integrated the restaurant picker, menu view and order flow into the frontend.
 - **Challenges:** validating menu-item ownership across services, keeping menu
   names unique per restaurant, and handling order completion consistently. These
