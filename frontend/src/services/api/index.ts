@@ -19,6 +19,7 @@ export type {
   BackendRestaurant,
   CreateMenuItemRequest,
   CreateMenuItemResponse,
+  DeleteMenuItemResponse,
 } from './restaurants';
 export { searchApi } from './search';
 export type { SearchParams } from './search';

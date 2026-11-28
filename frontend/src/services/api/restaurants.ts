@@ -29,11 +29,16 @@ export type CreateMenuItemRequest = {
   readonly price?: string | null;
   readonly category?: string | null;
   readonly photo_url?: string | null;
-  readonly available?: boolean;
+  /** Forced to true: the backend always creates menu items as available. */
+  readonly available?: true;
 };
 
 export type CreateMenuItemResponse = {
   readonly 'created-menuItem-id': MenuItemId;
+};
+
+export type DeleteMenuItemResponse = {
+  readonly 'deleted successfuly!': MenuItemId;
 };
 
 const requestBare = async <T>(request: Promise<import('axios').AxiosResponse<T>>): Promise<T> => {
@@ -80,5 +85,14 @@ export const restaurantsApi = {
   /** POST /api/restaurant/add-menu -> add an item to the current business user's menu */
   createMenuItem(payload: CreateMenuItemRequest): Promise<CreateMenuItemResponse> {
     return requestBare(apiClient.post<CreateMenuItemResponse>('/api/restaurant/add-menu', payload));
+  },
+
+  /** DELETE /api/restaurant/delete/Item/?item_id=<id> -> delete one of the owner's menu items */
+  deleteMenuItem(itemId: MenuItemId): Promise<DeleteMenuItemResponse> {
+    return requestBare(
+      apiClient.delete<DeleteMenuItemResponse>('/api/restaurant/delete/Item/', {
+        params: { item_id: itemId },
+      }),
+    );
   },
 };
