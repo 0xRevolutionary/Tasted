@@ -1,11 +1,12 @@
 # Frontend
 
-React + TypeScript + Vite skeleton for Tasted. The architecture this implements is
+React + TypeScript + Vite frontend for Tasted. The architecture this implements is
 [docs/engineering/architecture/frontend.md](../docs/engineering/architecture/frontend.md); the
 design system it maps onto is [docs/design/design-system.md](../docs/design/design-system.md).
 
-This package is a foundation, not an application. No product screens exist yet. Backend services
-are **not** started by this compose file (see the repository root `docker-compose.yml`).
+The application contains the product screens for authentication, feed, search, profiles, messaging,
+restaurants, orders, health, legal pages and the public API documentation. The root
+`docker-compose.yml` builds this package and serves it behind the shared nginx gateway.
 
 ## Requirements
 
@@ -15,27 +16,23 @@ Node 22.12+ (Node 24 recommended) and npm 10+.
 
 ```bash
 cp .env.example .env     # optional; the app runs without it
-npm install
+npm ci
 npm run dev              # http://localhost:5173
 ```
 
-## Development in Docker
+If your environment does not deliver filesystem events (common with bind-mounted dev containers),
+set `USE_POLLING=true` in `.env`.
+
+## Docker
 
 ```bash
 cp .env.example .env     # optional
-docker compose up
+docker compose up --build -d frontend nginx
 ```
 
-The source directory is bind-mounted into the container, so editing a file on the host updates
-the running dev server over HMR. `node_modules` comes from an anonymous volume, so the host mount
-cannot shadow the image's dependencies. Rebuild the image only when dependencies change:
-
-```bash
-docker compose up --build
-```
-
-If your host does not deliver filesystem events across the bind mount (common on Docker Desktop),
-set `USE_POLLING=true` in `.env`.
+The root `docker-compose.yml` builds `frontend/Dockerfile` and serves the static build through the
+shared nginx gateway at `https://localhost:8443`. The frontend container listens on port 80 only
+inside the Docker network.
 
 ## Production build
 
@@ -45,13 +42,9 @@ npm run preview          # serve dist/ locally on :4173
 ```
 
 The production image is a multi-stage build (`Dockerfile`): `npm ci` -> `npm run build` ->
-`nginx:alpine` serving `dist/` on port 3000.
+`nginx:stable-alpine` serving `dist/` on port 80.
 
-```bash
-docker compose --profile prod up --build     # http://localhost:3000
-```
-
-Nginx falls back to `index.html` for unknown paths, so client-side routes such as `/discover` and
+Nginx falls back to `index.html` for unknown paths, so client-side routes such as `/search` and
 `/post/123` resolve on a direct request or refresh.
 
 `VITE_*` values are inlined at build time, so pass them as a build argument rather than expecting
@@ -114,7 +107,8 @@ Presentation components never issue HTTP requests, and generic components never 
   onto Tailwind utilities in `src/styles/globals/index.css`. That stylesheet is the only Tailwind
   entry point. Colour, radius, shadow and type values are placeholders until the Figma values land;
   replace them in `tokens/`, not in components.
-- **Type casing** mirrors the API as-is (snake_case), because the backend contract is not settled.
+- **Type casing** uses camelCase in frontend domain types; `services/api` modules map snake_case
+  transport payloads into those types.
 - **Server state** is TanStack Query. **Local UI state** is React state. No global store exists yet;
   add one only when a concrete requirement appears.
 - **API errors** arrive as `ApiError` (status, code, message) from the shared client, so features
