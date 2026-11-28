@@ -1,3 +1,8 @@
+from hmac import compare_digest
+from urllib.parse import unquote, urlsplit
+from uuid import UUID
+
+from django.conf import settings
 from django.shortcuts import render
 from rest_framework.views import  APIView
 from .models import Avatar, PostImage
@@ -51,3 +56,41 @@ class UploadPostImage(APIView):
              },
              status=201,
         )
+
+
+class DeletePostImage(APIView):
+    authentication_classes = []
+    permission_classes = []
+
+    def delete(self, request):
+        api_key = request.headers.get('X-Internal-Api-Key')
+        expected_key = settings.INTERNAL_API_KEY
+        if not api_key or not expected_key or not compare_digest(api_key.encode(), expected_key.encode()):
+            return Response(status=403)
+
+        photo_url = request.query_params.get('photo_url')
+        if not photo_url:
+            return Response({'detail': 'A photo URL is required.'}, status=400)
+
+        try:
+            user_id = UUID(request.query_params.get('user_id', ''))
+            url = urlsplit(photo_url)
+        except ValueError:
+            return Response({'detail': 'Invalid user ID or photo URL.'}, status=400)
+
+        if url.scheme not in ('http', 'https') or url.hostname not in settings.UPLOAD_MEDIA_HOSTS:
+            return Response(status=204)
+
+        path = unquote(url.path)
+        if not path.startswith(f'{settings.MEDIA_URL}post_images/'):
+            return Response(status=204)
+
+        upload = PostImage.objects.filter(
+            user_id=user_id,
+            image=path.removeprefix(settings.MEDIA_URL),
+        ).first()
+        if upload is not None:
+            upload.image.delete(save=False)
+            upload.delete()
+
+        return Response(status=204)
