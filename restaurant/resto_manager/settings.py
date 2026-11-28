@@ -77,6 +77,8 @@ SIMPLE_JWT = {
 
 INTERNAL_API_KEY = os.environ.get('INTERNAL_API_KEY')
 
+UPLOAD_SERVICE_URL = os.environ.get('UPLOAD_SERVICE_URL', 'http://localhost:8888')
+
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
