@@ -1,7 +1,13 @@
+import re
+from urllib.error import URLError
+from urllib.parse import urlencode, urlsplit
+from urllib.request import Request, urlopen
+
+from django.conf import settings
 from django.db.models import Count, Exists, OuterRef
 
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import APIException, ValidationError
 from rest_framework import mixins, viewsets
 from rest_framework.generics import ListAPIView
 from rest_framework.decorators import action
@@ -11,6 +17,12 @@ from .models import Post, Like, Comment
 from .serializers import PostSerializer, LikeSerializer, CommentSerializer
 from .permissions import IsInternalService, IsOwnerOrReadOnly
 from .pagination import PostPagination
+
+
+class UploadServiceUnavailable(APIException):
+    status_code = 503
+    default_detail = 'Could not delete the post image. Please try again.'
+
 
 class InternalPostListView(ListAPIView):
     authentication_classes = []
@@ -37,6 +49,30 @@ class PostViewSet(viewsets.ModelViewSet):
                 Like.objects.filter(post=OuterRef('pk'), user_id=self.request.user.id)
             ),
         ).get(pk=post.pk)
+
+    def perform_destroy(self, instance):
+        try:
+            photo_path = urlsplit(instance.photo_url).path
+        except ValueError:
+            photo_path = ''
+
+        if photo_path.startswith('/media/post_images/') and not Post.objects.filter(
+            photo_url__regex=rf'{re.escape(photo_path)}([?#].*)?$',
+        ).exclude(pk=instance.pk).exists():
+            query = urlencode({'photo_url': instance.photo_url, 'user_id': str(instance.user_id)})
+            request = Request(
+                f"{settings.UPLOAD_SERVICE_URL.rstrip('/')}/internal/post-images/?{query}",
+                headers={'X-Internal-Api-Key': settings.INTERNAL_API_KEY or ''},
+                method='DELETE',
+            )
+            try:
+                with urlopen(request, timeout=5) as response:
+                    if response.status != 204:
+                        raise UploadServiceUnavailable()
+            except (URLError, OSError) as exc:
+                raise UploadServiceUnavailable() from exc
+
+        super().perform_destroy(instance)
 
     def get_queryset(self):
         queryset = Post.objects.annotate(

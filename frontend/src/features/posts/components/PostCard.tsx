@@ -1,10 +1,12 @@
 import { useAuth } from '@/app/providers/AuthProvider';
 import { paths } from '@/app/router/paths';
+import { Button, Icon } from '@/components/ui';
 import type { MenuItemId, PostId, RestaurantId, UserAccountType, UserId } from '@/types';
-import { Star } from 'lucide-react';
+import { Star, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useFollowUser } from '@/features/users';
+import { useDeletePost } from '@/features/posts/hooks/useDeletePost';
 import { useToggleLike } from '@/features/posts/hooks/useToggleLike';
 
 export interface PostCardProps {
@@ -25,6 +27,7 @@ export interface PostCardProps {
   readonly isLiked?: boolean;
   readonly isFollowing?: boolean;
   readonly onCommentClick?: (postId: PostId) => void;
+  readonly onDeleted?: () => void;
   readonly onFollowToggle?: (authorId: UserId | undefined, nextFollowing: boolean) => void;
   readonly onOrderClick?: (
     postId: PostId,
@@ -122,6 +125,7 @@ export const PostCard = ({
   isLiked: initialLiked = false,
   isFollowing: initialFollowing = false,
   onCommentClick,
+  onDeleted,
   onFollowToggle,
   onOrderClick,
   orderPending = false,
@@ -130,6 +134,7 @@ export const PostCard = ({
 }: PostCardProps) => {
   const { user } = useAuth();
   const followAuthor = useFollowUser();
+  const deletePost = useDeletePost();
   const toggleLike = useToggleLike();
 
   const [liked, setLiked] = useState(initialLiked);
@@ -251,7 +256,22 @@ export const PostCard = ({
           </div>
         </div>
 
-        {!isOwnPost ? (
+        {authorId !== undefined && user?.id === authorId ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label="Delete post"
+            className="shrink-0"
+            disabled={deletePost.isPending}
+            onClick={() => {
+              if (window.confirm('Delete this post?')) {
+                deletePost.mutate({ postId: id, authorId }, { onSuccess: onDeleted });
+              }
+            }}
+          >
+            <Icon icon={Trash2} size="sm" />
+          </Button>
+        ) : !isOwnPost ? (
           <button
             type="button"
             onClick={handleFollowToggle}
@@ -266,6 +286,12 @@ export const PostCard = ({
           </button>
         ) : null}
       </header>
+
+      {deletePost.isError ? (
+        <p role="alert" className="px-4 pb-3 text-m text-content-negative">
+          Couldn't delete the post. Please try again.
+        </p>
+      ) : null}
 
       {/* 2. Dish Photo */}
       <div className="aspect-square w-full overflow-hidden bg-[#f2f2f2]">
