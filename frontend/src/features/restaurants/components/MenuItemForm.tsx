@@ -39,7 +39,6 @@ export const MenuItemForm = ({ restaurant, onCreated }: MenuItemFormProps) => {
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('');
   const [price, setPrice] = useState('');
-  const [available, setAvailable] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const trimmedPrice = price.trim();
@@ -94,7 +93,8 @@ export const MenuItemForm = ({ restaurant, onCreated }: MenuItemFormProps) => {
         description: description.trim() || null,
         price: trimmedPrice || null,
         category: category.trim() || null,
-        available,
+        // The backend always creates menu items as available; force it here too.
+        available: true,
         photoFile,
       });
 
@@ -232,18 +232,6 @@ export const MenuItemForm = ({ restaurant, onCreated }: MenuItemFormProps) => {
           <span className="text-[11px] text-[#8e8e8e]">Leave empty if the item has no price.</span>
         )}
       </div>
-
-      <label className="flex items-center gap-2 text-m text-[#1a1a1a]">
-        <input
-          type="checkbox"
-          checked={available}
-          onChange={(event) => {
-            setAvailable(event.target.checked);
-          }}
-          className="h-4 w-4 accent-[#8bbbc9]"
-        />
-        Available on the menu
-      </label>
 
       {error ? <p className="text-center text-xs text-[#ed4956]">{error}</p> : null}
 

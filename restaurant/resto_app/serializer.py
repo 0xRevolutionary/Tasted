@@ -19,8 +19,8 @@ class serializer_update_resto(serializers.ModelSerializer):
 class serialize_items(serializers.ModelSerializer):
     class Meta:
         model = MenuItems
-        fields='__all__'
-        #fields= ["name","description","price","category","photo_url","available"]
+        #fields='__all__'
+        fields= ["id","name","description","price","category","photo_url","created_at", "updated_at"]
 
 class serialize_order(serializers.ModelSerializer):
     class Meta:
