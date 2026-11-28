@@ -20,7 +20,7 @@ class serialize_items(serializers.ModelSerializer):
     class Meta:
         model = MenuItems
         #fields='__all__'
-        fields= ["id","name","description","price","category","photo_url","created_at", "updated_at"]
+        fields= ["id","restaurant_id","name","description","price","category","photo_url","created_at", "updated_at"]
 
 class serialize_order(serializers.ModelSerializer):
     class Meta:
