@@ -43,7 +43,8 @@ export const MenuItemForm = ({ restaurant, onCreated }: MenuItemFormProps) => {
 
   const trimmedPrice = price.trim();
   const isPriceValid = trimmedPrice.length === 0 || PRICE_PATTERN.test(trimmedPrice);
-  const canSubmit = name.trim().length > 0 && isPriceValid && !createMenuItem.isPending;
+  const canSubmit =
+    name.trim().length > 0 && trimmedPrice.length > 0 && isPriceValid && !createMenuItem.isPending;
 
   const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -209,7 +210,7 @@ export const MenuItemForm = ({ restaurant, onCreated }: MenuItemFormProps) => {
 
       <div className="flex flex-col gap-1">
         <label htmlFor="menu-item-price" className="text-xs font-semibold text-[#8e8e8e]">
-          Price
+          Price *
         </label>
         <input
           id="menu-item-price"
@@ -228,9 +229,9 @@ export const MenuItemForm = ({ restaurant, onCreated }: MenuItemFormProps) => {
           <span className="text-[11px] text-[#ed4956]">
             Enter a non-negative price with up to 4 decimal places.
           </span>
-        ) : (
-          <span className="text-[11px] text-[#8e8e8e]">Leave empty if the item has no price.</span>
-        )}
+        ) : trimmedPrice.length === 0 ? (
+          <span className="text-[11px] text-[#8e8e8e]">Price is required.</span>
+        ) : null}
       </div>
 
       {error ? <p className="text-center text-xs text-[#ed4956]">{error}</p> : null}

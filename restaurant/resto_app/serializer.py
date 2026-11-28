@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from rest_framework import serializers
 from .models import *
 
@@ -21,6 +23,7 @@ class serialize_items(serializers.ModelSerializer):
         model = MenuItems
         #fields='__all__'
         fields= ["id","restaurant_id","name","description","price","category","photo_url","created_at", "updated_at"]
+        extra_kwargs = {"price": {"min_value": Decimal("0")}}
 
 class serialize_order(serializers.ModelSerializer):
     class Meta:
