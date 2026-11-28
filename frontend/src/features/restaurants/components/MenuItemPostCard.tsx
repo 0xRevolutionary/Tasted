@@ -1,9 +1,10 @@
 import { useAuth } from '@/app/providers/AuthProvider';
 import { Button } from '@/components/ui';
 import { useCreateOrder } from '@/features/restaurants/hooks/useCreateOrder';
+import { useDeleteMenuItem } from '@/features/restaurants/hooks/useDeleteMenuItem';
 import { formatMenuPrice } from '@/features/restaurants/utils/format';
 import { toPublicMediaUrl, type BackendMenuItem, type BackendRestaurant } from '@/services/api';
-import { ImageOff, Pizza, UtensilsCrossed, X } from 'lucide-react';
+import { ImageOff, Pizza, Trash2, UtensilsCrossed, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 export type MenuItemPostCardProps = {
@@ -27,6 +28,7 @@ export const MenuItemPostCard = ({
 }: MenuItemPostCardProps) => {
   const { user } = useAuth();
   const createOrder = useCreateOrder();
+  const deleteMenuItem = useDeleteMenuItem();
   const [imageFailed, setImageFailed] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [ordered, setOrdered] = useState(false);
@@ -68,6 +70,23 @@ export const MenuItemPostCard = ({
       setOrdered(true);
     } catch {
       // createOrder.error renders the failure message below.
+    }
+  };
+
+  /**
+   * Sends DELETE /api/restaurant/delete/Item/. Only the business owner sees
+   * this; the backend re-checks ownership before deleting.
+   */
+  const handleDelete = async () => {
+    if (!isOwnBusiness || deleteMenuItem.isPending) {
+      return;
+    }
+
+    try {
+      await deleteMenuItem.mutateAsync({ itemId: item.id });
+      onClose();
+    } catch {
+      // deleteMenuItem.error renders the failure message below.
     }
   };
 
@@ -172,9 +191,7 @@ export const MenuItemPostCard = ({
             ) : null}
           </div>
 
-          {price !== null ? (
-            <span className="shrink-0 text-l font-semibold">{price}</span>
-          ) : null}
+          {price !== null ? <span className="shrink-0 text-l font-semibold">{price}</span> : null}
         </div>
 
         {/* 4. Action bar */}
@@ -203,6 +220,20 @@ export const MenuItemPostCard = ({
               </span>
             </button>
           ) : null}
+
+          {isOwnBusiness ? (
+            <Button
+              variant="danger"
+              size="sm"
+              loading={deleteMenuItem.isPending}
+              onClick={() => {
+                void handleDelete();
+              }}
+            >
+              <Trash2 size={16} aria-hidden="true" />
+              Delete item
+            </Button>
+          ) : null}
         </div>
 
         {ordered ? (
@@ -214,6 +245,12 @@ export const MenuItemPostCard = ({
         {createOrder.isError && createOrder.error !== null ? (
           <p role="alert" className="px-4 pb-4 text-m text-content-negative">
             {createOrder.error.message}
+          </p>
+        ) : null}
+
+        {deleteMenuItem.isError && deleteMenuItem.error !== null ? (
+          <p role="alert" className="px-4 pb-4 text-m text-content-negative">
+            {deleteMenuItem.error.message}
           </p>
         ) : null}
 
