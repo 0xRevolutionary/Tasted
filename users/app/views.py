@@ -150,6 +150,8 @@ class UpdateUser(APIView):
 
 class ChangeUserPass(APIView):
     def put(self, request):
+        if not hasattr(request.data, 'get'):
+            return Response({'err':"invalid request body"}, status=400)
         user = request.user
         old_password = request.data.get('old_password')
         new_password = request.data.get('new_password')
@@ -219,6 +221,8 @@ class GetUsers(APIView):
 
 class FollowUser(APIView):
     def post(self, request):
+        if not hasattr(request.data, 'get'):
+            return Response({'err':"invalid request body"}, status=400)
         followed_id = request.data.get('followed_id')
         if not followed_id:
             return Response({'err':"missing followed"}, status=400)
@@ -245,6 +249,8 @@ class FollowUser(APIView):
 
 class UnfollowUser(APIView):
     def post(self, request):
+        if not hasattr(request.data, 'get'):
+            return Response({'err':"invalid request body"}, status=400)
         followed_id = request.data.get('followed_id')
         if not followed_id:
             return Response({'err':"missing followed"}, status=400)
