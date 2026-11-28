@@ -72,6 +72,7 @@ Open `.env` and replace the placeholder secrets, especially:
 - `HEALTHCARE_MANAGEMENT_PASSWORD`
 - `INTERNAL_API_KEY`
 - `JWT_SECRET_KEY`
+- `DJANGO_SECRET_KEY`
 - `DJANGO_SUPERUSER_PASSWORD`
 
 `.env` is ignored by Git. Never commit it.
@@ -139,6 +140,7 @@ npm run build
 | `DB_HOST` / `DB_PORT` | PostgreSQL host and port for the services |
 | `*_MANAGEMENT_PASSWORD` | Per-service database role passwords |
 | `JWT_SECRET_KEY` | Shared signing key for access/refresh tokens |
+| `DJANGO_SECRET_KEY` | Shared Django cryptographic signing key for all services |
 | `INTERNAL_API_KEY` | Shared secret for service-to-service internal calls |
 | `DISCOVERY_DB_NAME` | Discovery database name |
 | `USERS_SYNC_URL`, `POSTS_SYNC_URL`, `MENU_ITEMS_SYNC_URL` | Source endpoints used by the Discovery index sync worker |
