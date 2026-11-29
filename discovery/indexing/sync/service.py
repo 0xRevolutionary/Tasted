@@ -16,7 +16,12 @@ from indexing.models import (
     UserDocument,
 )
 from indexing.post_indexing import build_post_defaults, delete_post, index_post
-from indexing.sync.clients import fetch_menu_items, fetch_posts, fetch_users
+from indexing.sync.clients import (
+    fetch_menu_items,
+    fetch_posts,
+    fetch_restaurant_names,
+    fetch_users,
+)
 from indexing.user_indexing import (
     build_user_defaults,
     delete_user,
@@ -206,10 +211,33 @@ def sync_menu_items():
     )
 
 
+def _fetch_posts_with_restaurant_names():
+    """
+    Annotate the post snapshot with restaurant names from the restaurant
+    service.
+
+    The restaurant lookup happens before posts are fetched so a restaurant
+    service failure aborts the sync without rewriting existing post documents
+    with empty names.
+    """
+
+    restaurant_names = fetch_restaurant_names()
+
+    posts = fetch_posts()
+
+    for post in posts:
+        post["restaurant_name"] = restaurant_names.get(
+            str(post.get("restaurant_id")),
+            "",
+        )
+
+    return posts
+
+
 def sync_posts():
     return _sync_entity(
         entity_type=IndexSyncState.ENTITY_POSTS,
-        fetch_records=fetch_posts,
+        fetch_records=_fetch_posts_with_restaurant_names,
         model_class=PostDocument,
         get_source_id=lambda post: post["id"],
         build_defaults=build_post_defaults,
@@ -220,7 +248,8 @@ def sync_posts():
 
 def sync_all():
     # Users and menu items must be indexed before posts so post documents can
-    # resolve author, restaurant, and menu-item display names.
+    # resolve author and menu-item display names. Post sync loads restaurant
+    # names directly from the restaurant service.
     return [
         sync_users(),
         sync_menu_items(),

@@ -151,6 +151,10 @@ POSTS_SYNC_URL = os.environ.get(
     "POSTS_SYNC_URL",
     "http://social_service:10000/api/posts/",
 )
+RESTAURANTS_SYNC_URL = os.environ.get(
+    "RESTAURANTS_SYNC_URL",
+    "http://resto-management:9000/api/restaurant/s/",
+)
 MENU_ITEMS_SYNC_URL = os.environ.get(
     "MENU_ITEMS_SYNC_URL",
     "http://resto_management:9000/restaurant/menu-items",

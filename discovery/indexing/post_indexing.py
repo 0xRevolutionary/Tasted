@@ -45,20 +45,22 @@ def _get_post_names(post):
     """
     Resolve the display names referenced by a post.
 
-    Restaurant accounts are users in the source identity namespace, so the
-    restaurant name is currently resolved through the user projection. A
-    dedicated restaurant document can replace this lookup later.
+    Author and menu-item names come from their existing Discovery projections.
+    Restaurant names have their own ID namespace in the restaurant service, so
+    the post sync annotates each source post with a ``restaurant_name`` from the
+    restaurant snapshot before it reaches this function.
     """
 
     author_name, author_avatar_url = _get_user_details(
         post.get("user_id")
     )
-    restaurant_name, _ = _get_user_details(post.get("restaurant_id"))
+    restaurant_name = post.get("restaurant_name")
+    restaurant_name = restaurant_name.strip() if isinstance(restaurant_name, str) else ""
 
     return {
         "author_name": author_name,
         "author_avatar_url": author_avatar_url,
-        "restaurant_name": restaurant_name,
+        "restaurant_name": restaurant_name or None,
         "menu_item_name": _get_menu_item_name(post.get("menu_item_id")),
     }
 

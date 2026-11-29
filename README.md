@@ -143,7 +143,7 @@ npm run build
 | `DJANGO_SECRET_KEY` | Shared Django cryptographic signing key for all services |
 | `INTERNAL_API_KEY` | Shared secret for service-to-service internal calls |
 | `DISCOVERY_DB_NAME` | Discovery database name |
-| `USERS_SYNC_URL`, `POSTS_SYNC_URL`, `MENU_ITEMS_SYNC_URL` | Source endpoints used by the Discovery index sync worker |
+| `USERS_SYNC_URL`, `RESTAURANTS_SYNC_URL`, `POSTS_SYNC_URL`, `MENU_ITEMS_SYNC_URL` | Source endpoints used by the Discovery index sync worker |
 | `DJANGO_SUPERUSER_*` | Initial social-service admin account |
 | `VITE_API_BASE_URL` | Optional frontend API base URL; empty means same origin |
 
