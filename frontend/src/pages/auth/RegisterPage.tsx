@@ -371,7 +371,7 @@ export const RegisterPage = () => {
               </div>
             </div>
 
-            {/* phone (max_length=20) & opening_hours (DurationField) */}
+            {/* phone (max_length=20) & opening_hours (TimeField) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="relative">
                 <input

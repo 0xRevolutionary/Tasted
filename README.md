@@ -356,7 +356,7 @@ erDiagram
     string name
     string address
     string city
-    duration opening_hours
+    time opening_hours
   }
   MENU_ITEMS {
     uuid id PK
