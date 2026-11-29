@@ -26,6 +26,14 @@ def friend_ids_for(user_id):
         follower_id__in=following_ids,
     ).values('follower_id')
 
+
+def parse_uuid(value):
+    """Return `value` as a UUID, or None when it is not a valid UUID."""
+    try:
+        return uuid.UUID(str(value))
+    except (ValueError, TypeError, AttributeError):
+        return None
+
 # Create your views here.
 
 class RegisterUser(APIView):
@@ -171,7 +179,10 @@ class GetUserById(APIView):
         user_id = request.query_params.get('user_id')
         if not user_id:
             return Response({'err':"missing one or more required fields"}, status=400)
-        user = User.objects.filter(id = user_id).first()
+        user_id = parse_uuid(user_id)
+        if user_id is None:
+            return Response({'err':"invalid user_id"}, status=400)
+        user = User.objects.filter(id=user_id).first()
         if not user:
             return Response({'err':"user does not exist"}, status=400)
         # Friends are mutual follows: users this user follows who follow back.
@@ -193,6 +204,9 @@ class GetFriends(APIView):
         user_id = request.query_params.get('user_id')
         if not user_id:
             return Response({'err':"missing one or more required fields"}, status=400)
+        user_id = parse_uuid(user_id)
+        if user_id is None:
+            return Response({'err':"invalid user_id"}, status=400)
         user = User.objects.filter(id=user_id).first()
         if not user:
             return Response({'err':"user does not exist"}, status=400)
@@ -274,7 +288,17 @@ class UpdateAvatar(APIView):
     permission_classes = [IsInternalService]
 
     def put(self, request):
-        user = User.objects.get(id=request.data.get('id'))
+        if not hasattr(request.data, 'get'):
+            return Response({'err':"invalid request body"}, status=400)
+        user_id = request.data.get('id')
+        if not user_id:
+            return Response({'err':"missing id"}, status=400)
+        user_id = parse_uuid(user_id)
+        if user_id is None:
+            return Response({'err':"invalid id"}, status=400)
+        user = User.objects.filter(id=user_id).first()
+        if not user:
+            return Response({'err':"user does not exist"}, status=404)
         user.avatar_url = request.data.get('avatar_url')
         user.save()
         return Response({'status': 'updated'})
