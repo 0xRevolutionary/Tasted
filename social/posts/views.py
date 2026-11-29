@@ -8,7 +8,7 @@ from django.db.models import Count, Exists, OuterRef
 
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import APIException, ValidationError
-from rest_framework import mixins, viewsets
+from rest_framework import mixins, serializers, viewsets
 from rest_framework.generics import ListAPIView
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -22,6 +22,16 @@ from .pagination import PostPagination
 class UploadServiceUnavailable(APIException):
     status_code = 503
     default_detail = 'Could not delete the post image. Please try again.'
+
+
+def _get_uuid_filter(query_params, name):
+    value = query_params.get(name)
+    if not value:
+        return None
+    try:
+        return serializers.UUIDField().run_validation(value)
+    except ValidationError as exc:
+        raise ValidationError({name: exc.detail}) from exc
 
 
 class InternalPostListView(ListAPIView):
@@ -82,11 +92,11 @@ class PostViewSet(viewsets.ModelViewSet):
                 Like.objects.filter(post=OuterRef('pk'), user_id=self.request.user.id)
             ),
         ).order_by('-created_at', '-id')
-        restaurant_id = self.request.query_params.get('restaurant_id')
-        user_id = self.request.query_params.get('user_id')
-        if restaurant_id:
+        restaurant_id = _get_uuid_filter(self.request.query_params, 'restaurant_id')
+        user_id = _get_uuid_filter(self.request.query_params, 'user_id')
+        if restaurant_id is not None:
             queryset = queryset.filter(restaurant_id=restaurant_id)
-        if user_id:
+        if user_id is not None:
             queryset = queryset.filter(user_id=user_id)
         return queryset
 
@@ -111,8 +121,8 @@ class CommentViewSet(viewsets.ModelViewSet):
         serializer.save(user_id=self.request.user.id)
     def get_queryset(self):
         queryset = Comment.objects.all()
-        post_id = self.request.query_params.get('post')
-        if post_id:
+        post_id = _get_uuid_filter(self.request.query_params, 'post')
+        if post_id is not None:
             queryset = queryset.filter(post_id=post_id)
         return queryset
 
@@ -127,7 +137,7 @@ class LikeViewSet(
 
     def get_queryset(self):
         queryset = Like.objects.order_by('created_at', '-id')
-        post_id = self.request.query_params.get('post')
-        if post_id:
+        post_id = _get_uuid_filter(self.request.query_params, 'post')
+        if post_id is not None:
             queryset = queryset.filter(post_id=post_id)
         return queryset
