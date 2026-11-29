@@ -13,7 +13,7 @@ class Post(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user_id = models.UUIDField()
-    post_type = models.CharField(max_length=20, choices=PostType.choices, default=PostType.FOOD_LOVER) # keep or remove default is a desicion for later
+    post_type = models.CharField(max_length=20, choices=PostType.choices, default=PostType.FOOD_LOVER)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True, null=True, blank=True)
 
