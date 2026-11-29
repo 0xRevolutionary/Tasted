@@ -41,6 +41,16 @@ def api_error(code: str, message: str, status_code: int = status.HTTP_400_BAD_RE
     )
 
 
+def api_key_error() -> Response:
+    response = api_error(
+        "INVALID_APIKEY",
+        "The API Key you provided is not valid!",
+        status.HTTP_401_UNAUTHORIZED,
+    )
+    response["WWW-Authenticate"] = 'ApiKey realm="tasted-healthcare"'
+    return response
+
+
 def user_id(request) -> str:
     return str(request.user.id)
 
@@ -436,7 +446,7 @@ class APIRecalculateTargetsView(APIView):
     def post(self, request):
         uid = get_uuid_by_apiKey(request)
         if not uid:
-            return api_error("INVALID_APIKEY", "The API Key you provided is not valid!")
+            return api_key_error()
         profile = profile_for(uid)
         if profile is None:
             return api_error("PROFILE_REQUIRED", "Create a health profile first.")
@@ -461,13 +471,13 @@ class APIProfileView(APIView):
     def get(self, request):
         uid = get_uuid_by_apiKey(request)
         if not uid:
-            return api_error("INVALID_APIKEY", "The API Key you provided is not valid!")
+            return api_key_error()
         return Response(profile_state(uid))
 
     def put(self, request):
         uid = get_uuid_by_apiKey(request)
         if not uid:
-            return api_error("INVALID_APIKEY", "The API Key you provided is not valid!")
+            return api_key_error()
         serializer = ProfileInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
@@ -522,7 +532,7 @@ class APIDashboardView(APIView):
     def get(self, request):
         uid = get_uuid_by_apiKey(request)
         if not uid:
-            return api_error("INVALID_APIKEY", "The API Key you provided is not valid!")
+            return api_key_error()
         profile = profile_for(uid)
         fallback = profile_today(profile)
         try:
@@ -612,7 +622,7 @@ class APIDeleteHealthDataView(APIView):
     def delete(self, request):
         uid = get_uuid_by_apiKey(request)
         if not uid:
-            return api_error("INVALID_APIKEY", "The API Key you provided is not valid!")
+            return api_key_error()
         FoodLogEntry.objects.filter(user_id=uid).delete()
         NutritionTarget.objects.filter(user_id=uid).delete()
         WeightEntry.objects.filter(user_id=uid).delete()
@@ -626,7 +636,7 @@ class APIProgressView(APIView):
     def get(self, request):
         uid = get_uuid_by_apiKey(request)
         if not uid:
-            return api_error("INVALID_APIKEY", "The API Key you provided is not valid!")
+            return api_key_error()
         range_value = request.query_params.get("range", "30d")
         if range_value not in {"30d", "90d", "all"}:
             return api_error("INVALID_RANGE", "range must be 30d, 90d, or all.")
