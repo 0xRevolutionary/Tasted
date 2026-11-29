@@ -11,20 +11,29 @@ class ChatConsumer(AsyncWebsocketConsumer):
     async def connect(self):
         user = self.scope.get("user")
         if not user or not user.is_authenticated:
-            await self.close(code=4401) #  4401 is the WebSocket close code fr Unauthorized / Authentication Failed
+            await self._reject(code=4401)
             return
 
         conversation_id = self.scope["url_route"]["kwargs"]["conversation_id"]
         is_allowed = await self.is_participant(conversation_id, user.id)
         if not is_allowed:
-            await self.close(code=4403) # 4403 represent Forbidden
+            await self._reject(code=4403)
             return
 
-        self.group_name = f"chat_{conversation_id}"
-        await self.channel_layer.group_add(self.group_name, self.channel_name)
+        group_name = f"chat_{conversation_id}"
+        await self.channel_layer.group_add(group_name, self.channel_name)
+        self.group_name = group_name
         await self.accept()
 
+    async def _reject(self, code):
+        # A WebSocket close code requires a completed handshake.
+        await self.accept()
+        await self.close(code=code)
+
     async def receive(self, text_data=None, bytes_data=None):
+        if not hasattr(self, "group_name"):
+            return
+
         if text_data is None:
             await self.send_error("Only Text messages are supported")
             return
