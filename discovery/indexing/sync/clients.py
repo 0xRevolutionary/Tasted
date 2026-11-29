@@ -101,6 +101,29 @@ def fetch_users():
     return _fetch_list(settings.USERS_SYNC_URL, empty_error="no users found")
 
 
+def fetch_restaurant_names():
+    """
+    Fetch the current restaurant snapshot as a ``restaurant_id -> name`` map.
+
+    Restaurants are not stored as their own Discovery index. Post sync uses this
+    map to denormalise the restaurant name onto post documents.
+    """
+
+    names = {}
+
+    for restaurant in _fetch_list(settings.RESTAURANTS_SYNC_URL):
+        source_id = restaurant.get("source_id") or restaurant.get("id")
+
+        if source_id is None:
+            raise SourceFetchError(
+                "Restaurant data must include 'source_id' or 'id'."
+            )
+
+        names[str(source_id)] = (restaurant.get("name") or "").strip()
+
+    return names
+
+
 def fetch_menu_items():
     return _fetch_list(settings.MENU_ITEMS_SYNC_URL)
 

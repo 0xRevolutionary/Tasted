@@ -26,7 +26,7 @@ class PostDocument(models.Model):
 
     author_name = models.CharField(max_length=150, blank=True, default="")
     author_avatar_url = models.CharField(max_length=150, blank=True, default="")
-    restaurant_name = models.CharField(max_length=150, blank=True, default="")
+    restaurant_name = models.CharField(max_length=200, blank=True, default="")
     menu_item_name = models.CharField(max_length=250, blank=True, default="")
 
     # Text used by Discovery to search for this post.
