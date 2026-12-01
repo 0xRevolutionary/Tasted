@@ -4,7 +4,9 @@ import { Loader2 } from 'lucide-react';
 import { authApi, type RestaurantRegistrationData } from '@/services/api/auth';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { paths } from '@/app/router/paths';
+import { authTokenStore } from '@/lib/auth-token';
 import { cn } from '@/lib/cn';
+import type { AuthTokens } from '@/types';
 
 interface RestaurantFormState {
   name: string;
@@ -37,6 +39,8 @@ const isValidDuration = (value: string): boolean => {
   return /^([01]?\d|2[0-3]):[0-5]\d$/.test(trimmed);
 };
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const floatingInputClass = cn(
   'peer w-full bg-[#fafafa] border border-[#dbdbdb] rounded-[3px] px-4 pt-5 pb-1.5 text-m text-content-primary',
   'placeholder-transparent',
@@ -63,16 +67,17 @@ export const RegisterPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [registeredTokens, setRegisteredTokens] = useState<AuthTokens | null>(null);
 
   const isUsernameValid = username.length >= 2;
-  const isEmailValid = email.length > 0 && email.includes('@');
+  const isEmailValid = EMAIL_PATTERN.test(email.trim());
   const isPasswordValid = password.length >= 6 && password.length <= 128;
 
   // Restaurant validation constraints matching the Django model
   const isRestaurantNameValid = restaurant.name.trim().length > 0 && restaurant.name.length <= 200;
   const isRestaurantEmailValid =
     restaurant.email.trim().length === 0 ||
-    (restaurant.email.includes('@') && restaurant.email.length <= 50);
+    (EMAIL_PATTERN.test(restaurant.email.trim()) && restaurant.email.trim().length <= 50);
   const isOpeningHoursValid = isValidDuration(restaurant.opening_hours);
 
   const isRestaurantValid =
@@ -127,20 +132,34 @@ export const RegisterPage = () => {
     try {
       const restaurantPayload = role === 'food_business' ? buildRestaurantPayload() : undefined;
 
-      const { access, refresh } = await authApi.register({
-        username,
-        email,
-        password,
-        role,
-        ...(restaurantPayload ? { restaurant: restaurantPayload } : {}),
-      });
-
-      signIn(access, refresh);
-
-      if (role === 'food_business' && restaurantPayload) {
-        await authApi.createRestaurant(restaurantPayload);
+      let tokens = registeredTokens;
+      if (tokens === null) {
+        tokens = await authApi.register({
+          username,
+          email,
+          password,
+          role,
+          ...(restaurantPayload ? { restaurant: restaurantPayload } : {}),
+        });
+        setRegisteredTokens(tokens);
       }
 
+      if (role === 'food_business' && restaurantPayload) {
+        // The account already exists; keep the user on this page and allow a
+        // restaurant-only retry instead of redirecting with no restaurant.
+        authTokenStore.set(tokens.access, tokens.refresh);
+        try {
+          await authApi.createRestaurant(restaurantPayload);
+        } catch {
+          authTokenStore.clear();
+          setError(
+            'Your account was created, but the restaurant could not be saved. Fix the restaurant details and submit again.',
+          );
+          return;
+        }
+      }
+
+      signIn(tokens.access, tokens.refresh);
       navigate(paths.homeAuthed);
     } catch {
       setError('Registration failed');
@@ -169,7 +188,7 @@ export const RegisterPage = () => {
             onChange={handleUsernameChange}
             placeholder=" "
             className={floatingInputClass}
-            disabled={isLoading}
+            disabled={isLoading || registeredTokens !== null}
             required
             maxLength={30}
           />
@@ -189,7 +208,7 @@ export const RegisterPage = () => {
             onChange={handleEmailChange}
             placeholder=" "
             className={floatingInputClass}
-            disabled={isLoading}
+            disabled={isLoading || registeredTokens !== null}
             required
           />
           <label htmlFor="email" className={floatingLabelClass}>
@@ -208,7 +227,7 @@ export const RegisterPage = () => {
             onChange={handlePasswordChange}
             placeholder=" "
             className={cn(floatingInputClass, 'pr-20')}
-            disabled={isLoading}
+            disabled={isLoading || registeredTokens !== null}
             required
           />
           <label htmlFor="password" className={floatingLabelClass}>
@@ -238,7 +257,7 @@ export const RegisterPage = () => {
               if (error) setError(null);
             }}
             className={cn(floatingInputClass, 'appearance-none')}
-            disabled={isLoading}
+            disabled={isLoading || registeredTokens !== null}
             required
           >
             <option value="food_lover">Food Lover</option>
@@ -449,8 +468,10 @@ export const RegisterPage = () => {
           {isLoading ? (
             <span className="flex items-center justify-center gap-2">
               <Loader2 className="h-4 w-4 animate-spin" />
-              Sign up
+              {registeredTokens !== null ? 'Saving restaurant' : 'Sign up'}
             </span>
+          ) : registeredTokens !== null ? (
+            'Create restaurant'
           ) : (
             'Sign up'
           )}
