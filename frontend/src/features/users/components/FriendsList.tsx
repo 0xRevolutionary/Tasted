@@ -4,6 +4,7 @@ import { paths } from '@/app/router/paths';
 import type { Friend } from '@/types';
 import { ChevronRight, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { PresenceBadge } from './PresenceBadge';
 
 export type FriendsListProps = {
   readonly friends: readonly Friend[];
@@ -80,6 +81,7 @@ export const FriendsList = ({
               <span className="block truncate text-m text-content-tertiary">
                 {roleLabel(friend)}
               </span>
+              <PresenceBadge username={friend.username} />
             </span>
 
             <ChevronRight size={18} className="shrink-0 text-content-tertiary" aria-hidden="true" />
