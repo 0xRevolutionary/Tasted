@@ -7,6 +7,12 @@ from django.core.paginator import (
 
 SUPPORTED_TYPES = ("posts", "users", "menu_items")
 
+# Upper bound for a single entity section. Without it, a client could request
+# an arbitrarily large result set, forcing the service to sort, materialize,
+# serialize, and ship it all in one response (for every section when
+# ``type=all``). The bound keeps a single search request predictable.
+MAX_PAGE_SIZE = 100
+
 
 def normalize_page_size(page_size):
     if page_size is None or isinstance(page_size, bool):
@@ -20,6 +26,9 @@ def normalize_page_size(page_size):
 
     if page_size < 1:
         raise ValueError("page_size must be greater than 0")
+
+    if page_size > MAX_PAGE_SIZE:
+        raise ValueError(f"page_size must be at most {MAX_PAGE_SIZE}")
 
     return page_size
 
