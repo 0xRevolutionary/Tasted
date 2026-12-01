@@ -22,17 +22,20 @@ served over HTTPS.
 
 - Email/password registration and login with JWT access and refresh tokens.
 - Food-lover and food-business account types.
-- Editable profiles, avatar upload, cuisine/language/price preferences.
-- Posts with photo, caption, rating, restaurant and optional menu item.
-- Likes and comments with optimistic frontend updates.
+- Editable username/email/bio profiles, avatar upload, and cuisine/language/price
+  preference metadata returned by the profile API.
+- Posts with photo, caption and restaurant; food-lover reviews require a 1–5
+  rating, menu items are optional, and business posts are unrated.
+- Likes and comments with client-side cache updates after successful requests.
 - Mutual-follow friends list and online/offline presence.
 - Real-time one-to-one chat over WebSockets, with history and reconnection.
 - Restaurant and menu management for business accounts.
-- Order placement and order history for customers; order management for
-  restaurants.
+- Order placement and a customer order list; incoming-order management for
+  restaurants. Completion currently removes the order record.
 - Cross-entity search (users, posts, menu items) with filtering, sorting and
   pagination, backed by a dedicated Discovery service.
-- API-key-protected public API with documentation and rate limiting.
+- API-key-protected public API with rate limiting and a signed-in documentation
+  page.
 - Nutrition/health tracker (extra feature; not claimed as a module).
 - Privacy Policy and Terms of Service pages.
 
@@ -47,7 +50,8 @@ served over HTTPS.
 - Free host ports `8080` (HTTP) and `8443` (HTTPS).
 - Optional, for local checks outside Docker:
   - Node.js **22.12+** and npm 10+ (frontend);
-  - Python **3.12+** (backend tests).
+  - Python **3.12+** (optional, for running Django management commands
+    outside Docker).
 
 ### 1. Clone the repository
 
@@ -83,11 +87,14 @@ Open `.env` and replace the placeholder secrets, especially:
 docker compose up --build -d
 ```
 
-Wait until the health checks pass:
+Wait until the health-checked services are healthy:
 
 ```bash
 docker compose ps
 ```
+
+`nginx`, `frontend`, and `upload` do not define healthchecks and appear as
+`Up` rather than `(healthy)`.
 
 Then open:
 
@@ -227,14 +234,14 @@ discussions; the frontend and infrastructure were shared:
 | --- | --- | --- |
 | Frontend | React 19, TypeScript, Vite | Component model, type safety and a fast production build |
 | Styling | Tailwind CSS 4 with project design tokens | Utility-first styling, responsive layouts and a consistent design system |
-| Server state | TanStack Query 5 | Caching, retries, cache invalidation and optimistic updates |
+| Server state | TanStack Query 5 | Caching, retries, cache invalidation and mutation handling |
 | Routing | React Router 7 | Client-side routing with protected and public layouts |
 | HTTP client | Axios | Interceptors for JWT refresh and uniform error handling |
 | Icons | lucide-react | Consistent icon set used by the design system |
 | Backend | Django 6 + Django REST Framework | Mature ORM, authentication, serializers, validation and rapid API development |
 | Real-time | Django Channels + Daphne | Native WebSocket support integrated with Django |
 | Auth | SimpleJWT | Stateless access/refresh tokens shared by all services |
-| Database | PostgreSQL 16 | Relational integrity, transactions and one schema per service |
+| Database | PostgreSQL 16 | Relational integrity, transactions and one database per service |
 | Upload metadata | SQLite | Lightweight storage for the single-purpose upload service; media files live on a shared volume |
 | Gateway | nginx | TLS termination, reverse proxy, WebSocket upgrade, static/media serving and rate limiting |
 | Deployment | Docker Compose | Reproducible one-command local deployment |
@@ -300,7 +307,7 @@ flowchart LR
 
 ## Database Schema
 
-Each service owns its own schema. Cross-service UUID columns are deliberate:
+Each service owns its own database. Cross-service UUID columns are deliberate:
 they are references, not database foreign keys across service boundaries.
 
 ```mermaid
@@ -406,20 +413,20 @@ is used for all business data.
 | Feature | Description | Owner(s) |
 | --- | --- | --- |
 | Authentication | Register, login, refresh access tokens, role-aware accounts | ataai, motelti |
-| Profiles and avatars | Edit profile, upload avatar, default avatar fallback, preferences | ataai, motelti, yhossni |
+| Profiles and avatars | Edit username/email/bio, upload avatar, default avatar fallback; preference metadata is API-backed and not editable in the current UI | ataai, motelti, yhossni |
 | Friends and presence | Follow/unfollow, mutual-follow friends list, online heartbeat | ataai, yhossni |
 | Social feed | Create/delete posts, photo, caption, rating, restaurant/menu link | mel-hamm, motelti, yhossni |
-| Likes and comments | Like/unlike, comment, delete own comment, cached counts | mel-hamm |
+| Likes and comments | Like/unlike, comment, delete own comment, counts kept in sync on the client | mel-hamm |
 | Real-time chat | Conversations, message history, WebSocket delivery, reconnection | mel-hamm, ataai |
 | Restaurants and menus | Business registration, restaurant profile, menu CRUD | aamraouy, yhossni, mel-hamm |
-| Orders | Place orders, order history, restaurant-side order list and completion | aamraouy, ataai |
+| Orders | Place orders, view pending-order history, restaurant-side order list and completion (completion deletes the order record) | aamraouy, ataai |
 | Discovery/search | Indexed search across users, posts and menu items; type filter, sort, pagination | yhossni |
-| File uploads | Avatar and post-image upload with client/server type and size validation | ataai, yhossni |
-| Public API | API-key-protected external endpoints, documentation page, nginx rate limiting | motelti, ataai |
+| File uploads | Avatar and post-image upload with server-side type/size validation; size validation is also done client-side, and post creation checks MIME type client-side | ataai, yhossni |
+| Public API | API-key-protected external endpoints, signed-in documentation page, nginx rate limiting | motelti, ataai |
 | Health tracker | Health profile, food diary, weight entries, nutrition targets, progress dashboard | motelti |
 | Design system | Semantic colour/type/spacing tokens and 10+ reusable UI components | yhossni, motelti, mel-hamm |
 | Legal pages | Privacy Policy and Terms of Service | yhossni |
-| Infrastructure | Docker Compose, nginx gateway, TLS, health checks, media volume | yhossni, ataai, aamraouy |
+| Infrastructure | Docker Compose, nginx gateway, TLS, health checks for the database and core backend services, media volume | yhossni, ataai, aamraouy |
 
 
 ---
@@ -434,11 +441,11 @@ The mandatory minimum is **14 points**. This project claims **16 points**:
 | 1 | Web | Use a framework for both frontend and backend | Major | 2 | React 19 + TypeScript on the frontend; Django REST Framework on every backend service. This gives the project a structured architecture, routing, validation and a complete ecosystem. | all five members |
 | 2 | Web | Real-time features using WebSockets | Major | 2 | Django Channels/Daphne powers one-to-one chat. The client reconnects with exponential backoff and handles disconnects; messages are broadcast to every participant in a conversation. | mel-hamm, ataai |
 | 3 | Web | Allow users to interact with other users | Major | 2 | Basic chat, public profiles and a friends system. Friends are mutual follows; the UI exposes add/remove follow actions and a friends list. | mel-hamm, ataai, motelti, yhossni |
-| 4 | Web | Public API with secured API key, rate limiting, documentation and at least 5 endpoints | Major | 2 | The healthcare service exposes six external endpoints covering `GET`, `POST`, `PUT` and `DELETE` under `/api/healthcare/external/`. Access requires `X-API-Key`, validated through the user service. nginx applies per-IP rate limiting, and `/api-docs` documents the endpoints and examples. | motelti, ataai |
+| 4 | Web | Public API with secured API key, rate limiting, documentation and at least 5 endpoints | Major | 2 | The healthcare service exposes six external endpoints covering `GET`, `POST`, `PUT` and `DELETE` under `/api/healthcare/external/`. Access requires `X-API-Key`, validated through the user service. nginx applies per-IP rate limiting, and `/api-docs` documents the endpoints and examples for signed-in users. | motelti, ataai |
 | 5 | User Management | Standard user management and authentication | Major | 2 | Email/password registration and login with Django password hashing, JWT access/refresh tokens, profile editing, avatar upload with a default fallback, friends and online status. | ataai, motelti, yhossni |
 | 6 | Devops | Backend as microservices | Major | 2 | Six independently deployable services with separate databases and a single nginx gateway. Each service has one bounded responsibility and exposes a clear HTTP interface. | yhossni, ataai, motelti, mel-hamm, aamraouy |
 | 7 | Web | Use an ORM for the database | Minor | 1 | Django ORM is used for all relational data, migrations, constraints and queries. | ataai, motelti, mel-hamm, aamraouy |
-| 8 | Web | Advanced search with filters, sorting and pagination | Minor | 1 | Dedicated Discovery service with multi-entity text search, entity-type filtering, per-entity ordering (relevance, rating, price, name) and page-based pagination. Results are served from a denormalised, rebuildable index. | yhossni |
+| 8 | Web | Advanced search with filters, sorting and pagination | Minor | 1 | Dedicated Discovery service with multi-entity text search, entity-type filtering, per-entity ordering (newest/oldest, rating, price, name) and page-based pagination. Results are served from a denormalised, rebuildable index. | yhossni |
 | 9 | Web | Custom-made design system with reusable components | Minor | 1 | Semantic design tokens (colour, typography, spacing, radii, elevation) plus 10+ reusable components: `Avatar`, `Button`, `ButtonLink`, `Card`, `Icon`, `Input`, `Skeleton`, `EmptyState`, `ErrorMessage`, navigation components, menu/dialog components and health components. | yhossni, motelti, mel-hamm |
 | 10 | Accessibility and Internationalization | Support for additional browsers | Minor | 1 | Full manual testing in **Brave**, **Mozilla Firefox** and **Microsoft Edge** in addition to **Google Chrome**. Core flows were verified in all four; no browser-specific application changes were needed. See [Browser Compatibility](#browser-compatibility). | yhossni, all testers |
 
@@ -532,7 +539,7 @@ frontend work is attributed to every member who contributed to it.
 - Built the feed/post cards, comment interactions, conversation list, chat panel
   and realtime client; contributed to the shared visual language.
 - **Challenges:** keeping feed and profile caches in sync, handling realtime
-  reconnects, and avoiding duplicate optimistic updates. These were solved with
+  reconnects, and avoiding duplicate cache updates. These were solved with
   React Query invalidation and a single source of truth for message state.
 
 ### aamraouy — Developer, restaurant and orders
@@ -543,9 +550,9 @@ frontend work is attributed to every member who contributed to it.
   role/ownership checks.
 - Integrated the restaurant picker, menu view and order flow into the frontend.
 - **Challenges:** validating menu-item ownership across services, keeping menu
-  names unique per restaurant, and handling order completion consistently. These
-  were solved with cross-service validation, unique constraints and explicit
-  order actions.
+  names unique per restaurant, and handling order completion actions. These were
+  solved with cross-service validation, unique constraints and explicit order
+  actions.
 
 ### Shared work
 
@@ -595,10 +602,18 @@ was invented: the described behaviour was verified in the application.
 
 ## Known Limitations
 
-- The notification centre is not implemented; the related frontend page is a
-  placeholder and is not claimed as a module.
-- The standalone settings page is intentionally minimal; profile settings are
-  available from the profile page.
+- The notification centre is not implemented and is not claimed as a module.
+- There is no general account settings page; profile editing is available from
+  the profile page, and health-specific settings are under `/health/settings`.
+- Order completion currently deletes the order record, so completed orders are
+  not retained in customer history.
+- Cuisine/language/price preferences are stored and returned by the profile API
+  but are not editable in the current profile UI.
+- The public API documentation page is inside the authenticated frontend, so
+  external consumers must sign in to view it.
+- Automated backend test suites are not included; the backend test modules are
+  placeholders. Verification was performed manually and through integration
+  checks.
 - File uploads currently support images only (JPEG, PNG, WebP) for avatars and
   post images. The full "file upload and management" module is not claimed.
 
