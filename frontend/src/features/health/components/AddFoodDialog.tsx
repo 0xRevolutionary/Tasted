@@ -46,6 +46,13 @@ export const AddFoodDialog = ({
       return;
     }
 
+    // `Number('')` is 0, so an empty field (what browsers leave behind for
+    // invalid text in a number input) would otherwise be saved as 0 kcal.
+    if (calories.trim() === '') {
+      setFormError('Calories are required.');
+      return;
+    }
+
     const caloriesValue = Number(calories);
     const proteinValue = Number(protein || 0);
     const carbsValue = Number(carbs || 0);
