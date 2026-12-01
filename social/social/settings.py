@@ -156,7 +156,7 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticated',
     ),
     # default pagination for all listing views
-    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'DEFAULT_PAGINATION_CLASS': 'posts.pagination.RelativePageNumberPagination',
     'PAGE_SIZE': 10
 }
 

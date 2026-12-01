@@ -29,6 +29,13 @@ class PostSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({
                 "rating": ["Restaurants can't rate themselves"]
             })
+        if request.user.role == Post.PostType.FOOD_LOVER:
+            rating = attrs.get("rating", getattr(self.instance, "rating", None))
+            if rating is None:
+                raise serializers.ValidationError({
+                    "rating": ["A review requires a rating from 1 to 5."]
+                })
+
         restaurant_id = attrs.get("restaurant_id", getattr(self.instance, "restaurant_id", None))
         if request.user.role == Post.PostType.FOOD_BUSINESS:
             base_url = settings.RESTAURANT_SERVICE_URL.rstrip('/')
