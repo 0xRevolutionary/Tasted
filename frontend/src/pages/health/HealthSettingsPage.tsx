@@ -141,10 +141,11 @@ export const HealthSettingsPage = () => {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-heading-xs font-semibold text-content-primary">
-              Generate public API key
+              Personal API key
             </h2>
             <p className="text-m text-content-tertiary">
-              Generate a personal API key to access your public data externally.
+              Anyone with this key can read your health records, update your health profile and
+              goals, recalculate your nutrition targets, or delete all your health data.
             </p>
           </div>
           <Link
@@ -162,7 +163,7 @@ export const HealthSettingsPage = () => {
               type="text"
               readOnly
               value={apiKey}
-              aria-label="Public API key"
+              aria-label="Personal API key"
               className="min-h-9 w-full rounded-s border border-[#d1d5db] bg-[#f9fafb] px-3 font-mono text-m text-content-primary"
             />
             <button
