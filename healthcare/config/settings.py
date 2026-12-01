@@ -1,11 +1,13 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = False
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "healthcare-service"]
 
 # DRF imports Django's anonymous-user class, and django.contrib.auth depends on
 # contenttypes. No local user records are used for API identity.
@@ -68,9 +70,8 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "health.exceptions.healthcare_exception_handler",
 }
 
-SIMPLE_JWT = {
-    "SIGNING_KEY": os.environ.get(
-        "JWT_SECRET_KEY",
-        "insecure-development-jwt-key-change-me-1234567890",
-    ),
-}
+JWT_SIGNING_KEY = os.environ.get("JWT_SECRET_KEY")
+if not JWT_SIGNING_KEY:
+    raise ImproperlyConfigured("JWT_SECRET_KEY must be set to a non-empty value")
+
+SIMPLE_JWT = {"SIGNING_KEY": JWT_SIGNING_KEY}
