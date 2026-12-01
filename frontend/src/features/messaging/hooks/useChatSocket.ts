@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { env } from '@/config/env';
-import { getAccessToken } from '@/lib/auth-token';
+import { getChatAccessToken } from '@/services/api/client';
 import { subscribeToChat } from '@/services/realtime/chat';
 import type { ConversationId } from '@/types/message';
 import { cacheReceivedMessage, messageKeys } from '../utils/message-cache';
@@ -19,7 +19,7 @@ export const useChatSocket = (conversationId: ConversationId) => {
     const subscription = subscribeToChat({
       conversationId,
       baseUrl: new URL(env.apiBaseUrl || '/', window.location.origin).toString(),
-      getToken: getAccessToken,
+      getToken: getChatAccessToken,
       onAvailabilityChange: setIsLive,
       onOpen: () => {
         // Also runs after reconnecting, so messages sent during a gap are fetched.
@@ -30,10 +30,17 @@ export const useChatSocket = (conversationId: ConversationId) => {
         void queryClient.invalidateQueries({ queryKey: ['conversations', userId] });
       },
     });
-    const reconnect = () => subscription.reconnect();
+    const reconnect = () => {
+      void subscription.reconnect();
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && navigator.onLine) reconnect();
+    };
     window.addEventListener('online', reconnect);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
       window.removeEventListener('online', reconnect);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       subscription.close();
     };
   }, [conversationId, userId, queryClient]);

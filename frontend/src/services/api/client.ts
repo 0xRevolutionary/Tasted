@@ -1,8 +1,4 @@
-import axios, {
-  AxiosError,
-  type AxiosInstance,
-  type InternalAxiosRequestConfig,
-} from 'axios';
+import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 import { env } from '@/config/env';
 import {
   clearAuthTokens,
@@ -28,50 +24,76 @@ type RefreshResponse = {
   readonly refresh?: string;
 };
 
-/**
- * In-flight refresh promise shared by every request that receives a 401 while a
- * refresh is running, so a burst of expired-token requests performs one refresh.
- */
-let refreshPromise: Promise<string> | null = null;
+type Session = {
+  refreshToken: string | null;
+  refresh?: Promise<string | null>;
+};
+
+let activeSession: Session = { refreshToken: null };
+const requestSessions = new WeakMap<InternalAxiosRequestConfig, Session>();
+
+const currentSession = (): Session => {
+  const refreshToken = getRefreshToken();
+  if (activeSession.refreshToken !== refreshToken) activeSession = { refreshToken };
+  return activeSession;
+};
 
 const isAuthEndpoint = (url: string | undefined): boolean =>
   url !== undefined && AUTH_ENDPOINTS.some((endpoint) => url.includes(endpoint));
 
-const requestNewAccessToken = async (): Promise<string> => {
-  const refreshToken = getRefreshToken();
-  if (refreshToken === null) {
-    throw new Error('No refresh token available');
+const requestNewAccessToken = async (session: Session): Promise<string | null> => {
+  let data: RefreshResponse;
+  try {
+    // Use bare axios so the refresh request cannot trigger the interceptor again.
+    const response = await axios.post<RefreshResponse>(
+      `${env.apiBaseUrl}/api/user/token_refresh`,
+      { refresh: session.refreshToken },
+      {
+        timeout: REQUEST_TIMEOUT_MS,
+        withCredentials: true,
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      },
+    );
+    data = response.data;
+  } catch (error) {
+    if (session !== currentSession()) return null;
+    if (axios.isAxiosError(error)) {
+      if ([400, 401, 403].includes(error.response?.status ?? 0)) return null;
+      throw toApiError(error);
+    }
+    throw error;
   }
 
-  // Use a bare axios call: the interceptor must not recurse into itself when
-  // the refresh token is itself rejected with a 401.
-  const { data } = await axios.post<RefreshResponse>(
-    `${env.apiBaseUrl}/api/user/token_refresh`,
-    { refresh: refreshToken },
-    {
-      timeout: REQUEST_TIMEOUT_MS,
-      withCredentials: true,
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-    },
-  );
-
+  // A refresh issued before logout or account switching cannot replace the new cookies.
+  if (session !== currentSession()) return null;
   if (typeof data.access !== 'string' || data.access.length === 0) {
     throw new Error('Token refresh did not return an access token');
   }
 
   setAuthTokens(data.access, data.refresh);
+  if (data.refresh !== undefined) session.refreshToken = data.refresh;
   return data.access;
 };
 
-/** Refreshes the access token, deduplicating concurrent refresh attempts. */
-const refreshAccessToken = (): Promise<string> => {
-  if (refreshPromise === null) {
-    refreshPromise = requestNewAccessToken().finally(() => {
-      refreshPromise = null;
-    });
-  }
-  return refreshPromise;
+/** HTTP and WebSocket handshakes share one refresh for the current login. */
+const getUsableAccessToken = (
+  session: Session,
+  rejectedToken?: string,
+): string | null | Promise<string | null> => {
+  if (session.refresh) return session.refresh;
+  const token = getAccessToken();
+  // With no refresh credential, keep using the access token until it actually expires.
+  const leeway = session.refreshToken === null ? 0 : undefined;
+  if (token && token !== rejectedToken && !isAccessTokenExpiring(leeway)) return token;
+  if (!session.refreshToken) return null;
+  session.refresh = requestNewAccessToken(session).finally(() => {
+    delete session.refresh;
+  });
+  return session.refresh;
 };
+
+export const getChatAccessToken = (rejectedToken?: string) =>
+  getUsableAccessToken(currentSession(), rejectedToken);
 
 export class ApiError extends Error {
   readonly status: number;
@@ -135,6 +157,28 @@ const readLegacyErrorMessage = (data: unknown): string | null => {
   return null;
 };
 
+function toApiError(error: AxiosError): ApiError {
+  if (!error.response) {
+    return new ApiError({
+      message:
+        error.code === 'ECONNABORTED'
+          ? 'The request timed out. Please try again.'
+          : 'Could not reach the API.',
+      status: 0,
+      code: error.code ?? 'NETWORK_ERROR',
+      isNetworkError: true,
+    });
+  }
+  const { data, status } = error.response;
+  const detail = readErrorDetail(data);
+  return new ApiError({
+    message: detail?.message ?? readLegacyErrorMessage(data) ?? error.message,
+    status,
+    code: detail?.code ?? `HTTP_${status}`,
+    details: detail?.details ?? data,
+  });
+}
+
 export const apiClient: AxiosInstance = axios.create({
   baseURL: env.apiBaseUrl,
   timeout: REQUEST_TIMEOUT_MS,
@@ -146,84 +190,49 @@ export const apiClient: AxiosInstance = axios.create({
 });
 
 apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
-  const token = getAccessToken();
+  const session = currentSession();
+  requestSessions.set(config, session);
+  if (config.headers.Authorization !== undefined) return config;
 
-  // Refresh before sending a request whose access token is already expired or
-  // about to expire. This avoids a guaranteed 401 (and its console noise) and
-  // keeps the retry-on-401 path below as a fallback for clock skew and races.
-  const shouldRefresh =
-    token !== null &&
-    config.headers.Authorization === undefined &&
-    !isAuthEndpoint(config.url) &&
-    getRefreshToken() !== null &&
-    isAccessTokenExpiring();
-
-  if (shouldRefresh) {
+  let token = getAccessToken();
+  if (!isAuthEndpoint(config.url)) {
     try {
-      const access = await refreshAccessToken();
-      config.headers.set('Authorization', `Bearer ${access}`);
-      return config;
+      token = (await getUsableAccessToken(session)) ?? token;
     } catch {
-      // Fall through with the current token; the response interceptor decides
-      // whether the session can still be recovered.
+      // An existing token might still work during a temporary refresh outage.
     }
+    if (session !== currentSession()) throw new axios.CanceledError('Login changed during request');
   }
 
-  if (token !== null && config.headers.Authorization === undefined) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
+  if (token !== null) config.headers.set('Authorization', `Bearer ${token}`);
   return config;
 });
 
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
-    const status = error.response?.status ?? 0;
     const config = error.config as RetryableRequestConfig | undefined;
+    if (error.response?.status !== 401 || !config || isAuthEndpoint(config.url)) {
+      throw toApiError(error);
+    }
+    const session = requestSessions.get(config);
+    if (session !== currentSession()) throw toApiError(error);
 
-    if (status === 401 && !isAuthEndpoint(config?.url)) {
-      const canRefresh =
-        config !== undefined && config._retried !== true && getRefreshToken() !== null;
-
-      if (canRefresh) {
-        try {
-          const access = await refreshAccessToken();
-          config._retried = true;
-          config.headers.set('Authorization', `Bearer ${access}`);
-          return apiClient(config);
-        } catch {
-          // The refresh token is expired or rejected: the session is over.
-          clearAuthTokens();
-        }
+    if (!config._retried && session.refreshToken) {
+      const authorization = config.headers.get('Authorization');
+      const rejectedToken =
+        typeof authorization === 'string' ? authorization.replace(/^Bearer /i, '') : undefined;
+      const access = await getUsableAccessToken(session, rejectedToken);
+      if (access && session === currentSession()) {
+        config._retried = true;
+        config.headers.set('Authorization', `Bearer ${access}`);
+        return apiClient(config);
       }
-
+    }
+    if (session === currentSession()) {
+      clearAuthTokens();
       onUnauthorized?.();
     }
-
-    if (!error.response) {
-      return Promise.reject(
-        new ApiError({
-          message:
-            error.code === 'ECONNABORTED'
-              ? 'The request timed out. Please try again.'
-              : 'Could not reach the API.',
-          status: 0,
-          code: error.code ?? 'NETWORK_ERROR',
-          isNetworkError: true,
-        }),
-      );
-    }
-
-    const detail = readErrorDetail(error.response.data);
-    const legacyMessage = readLegacyErrorMessage(error.response.data);
-
-    return Promise.reject(
-      new ApiError({
-        message: detail?.message ?? legacyMessage ?? error.message,
-        status,
-        code: detail?.code ?? `HTTP_${status}`,
-        details: detail?.details ?? error.response.data,
-      }),
-    );
+    throw toApiError(error);
   },
 );

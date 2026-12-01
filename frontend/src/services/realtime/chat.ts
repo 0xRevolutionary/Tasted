@@ -51,7 +51,7 @@ export type ChatSocket = Pick<
 type ChatSubscriptionOptions = {
   conversationId: string;
   baseUrl: string;
-  getToken: () => string | null;
+  getToken: (rejectedToken?: string) => string | null | Promise<string | null>;
   onMessage: (message: Message) => void;
   onAvailabilityChange: (available: boolean) => void;
   onOpen: () => void;
@@ -61,7 +61,9 @@ export const subscribeToChat = (
   options: ChatSubscriptionOptions,
   createSocket: (url: string) => ChatSocket = (url) => new WebSocket(url),
 ) => {
-  let disposed = false;
+  let stopped = false;
+  let connecting = false;
+  let rejectedToken: string | undefined;
   let socket: ChatSocket | null = null;
   let attempts = 0;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -76,70 +78,88 @@ export const subscribeToChat = (
   };
 
   const retry = () => {
-    if (disposed || retryTimer !== undefined) return;
+    if (stopped || retryTimer !== undefined) return;
     retryTimer = setTimeout(
       () => {
         retryTimer = undefined;
-        connect();
+        void connect();
       },
       Math.min(1_000 * 2 ** Math.min(attempts++, 5), 30_000),
     );
   };
 
-  const connect = () => {
-    if (disposed || socket?.readyState === 0 || socket?.readyState === 1) return;
+  const connect = async () => {
+    if (stopped || connecting || socket !== null) return;
+    connecting = true;
     clearTimeout(retryTimer);
     retryTimer = undefined;
-    detach();
 
     try {
-      const token = options.getToken();
-      if (!token) return;
+      const result = options.getToken(rejectedToken);
+      const token = typeof result === 'string' || result === null ? result : await result;
+      if (stopped) return;
+      if (!token || token === rejectedToken) {
+        stopped = true;
+        options.onAvailabilityChange(false);
+        return;
+      }
+
       const current = createSocket(chatSocketUrl(options.conversationId, token, options.baseUrl));
       socket = current;
       openingTimer = setTimeout(() => {
-        if (disposed || socket !== current || current.readyState !== 0) return;
+        if (stopped || socket !== current || current.readyState !== 0) return;
         detach();
         options.onAvailabilityChange(false);
         retry();
       }, 15_000);
 
       current.onopen = () => {
-        if (disposed || socket !== current) return;
+        if (stopped || socket !== current) return;
         clearTimeout(openingTimer);
         attempts = 0;
         options.onAvailabilityChange(true);
         options.onOpen();
       };
       current.onmessage = (event) => {
-        if (disposed || socket !== current) return;
+        if (stopped || socket !== current) return;
         const message = parseChatMessage(event.data, options.conversationId);
-        if (message) options.onMessage(message);
+        if (message) {
+          rejectedToken = undefined;
+          options.onMessage(message);
+        }
       };
       current.onclose = (event) => {
-        if (disposed || socket !== current) return;
+        if (stopped || socket !== current) return;
         clearTimeout(openingTimer);
         socket = null;
         options.onAvailabilityChange(false);
-        if (![1008, 4401, 4403].includes(event.code)) retry();
-      };
-      current.onerror = () => {
-        if (disposed || socket !== current) return;
-        detach();
-        options.onAvailabilityChange(false);
-        retry();
+        // The server accepts the handshake before it reports an auth rejection.
+        // An open event alone must not grant another 4401 recovery attempt.
+        if (event.code === 4401 && rejectedToken === undefined) {
+          rejectedToken = token;
+          void connect();
+        } else if ([4401, 4403, 1008].includes(event.code)) {
+          stopped = true;
+        } else {
+          rejectedToken = undefined;
+          retry();
+        }
       };
     } catch {
+      if (stopped) return;
       options.onAvailabilityChange(false);
       retry();
+    } finally {
+      connecting = false;
     }
   };
 
-  connect();
+  options.onAvailabilityChange(false);
+  void connect();
   return {
     reconnect: connect,
     close: () => {
-      disposed = true;
+      stopped = true;
       clearTimeout(retryTimer);
       detach();
     },
