@@ -39,7 +39,13 @@ export const ConversationToolbar = ({
       </div>
     </div>
 
-    <div className="flex items-end gap-2">
+    <form
+      className="flex items-end gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSearch();
+      }}
+    >
       <div className="min-w-0 flex-1">
         <Input
           type="search"
@@ -50,10 +56,9 @@ export const ConversationToolbar = ({
           onChange={(event) => onSearchChange(event.target.value)}
         />
       </div>
-      <Button size="sm" variant="secondary" onClick={onSearch}>
-        {' '}
-        Search{' '}
+      <Button size="sm" variant="secondary" type="submit">
+        Search
       </Button>
-    </div>
+    </form>
   </div>
 );

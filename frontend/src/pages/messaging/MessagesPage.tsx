@@ -6,12 +6,11 @@ import { ConversationName } from '@/features/messaging/components/ConversationNa
 import { useState } from 'react';
 import { ConversationToolbar } from '@/features/messaging/components/ConversationToolbar';
 import { useCreateConversation } from '@/features/messaging/hooks/useCreateConversation';
-import { useConversationProfiles } from '@/features/messaging/hooks/useConversationProfiles';
+import { Button } from '@/components/ui/Button';
 import { useNavigate } from 'react-router-dom';
 import { paths } from '@/app/router/paths';
 
 export const MessagesPage = () => {
-  const { data, isPending, isError } = useConversations();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
@@ -19,15 +18,10 @@ export const MessagesPage = () => {
   const createConversation = useCreateConversation();
   const [appliedSearch, setAppliedSearch] = useState('');
 
-  const profiles = useConversationProfiles(data?.results ?? []);
-  const visibleConversations = (data?.results ?? []).filter((_, index) => {
-    if (!appliedSearch) return true;
-    const username = profiles[index]?.data?.username ?? '';
-    return username.toLowerCase().includes(appliedSearch);
-  });
+  const inbox = useConversations(appliedSearch);
+  const searching = Boolean(appliedSearch);
+  const searchPending = searching && (inbox.loadingMore || inbox.loadingNames);
 
-  const namesLoading = appliedSearch !== '' && profiles.some((profile) => profile.isPending);
-  const namesFailed = appliedSearch !== '' && profiles.some((profile) => profile.isError);
   const handleStartConversation = () => {
     const username = recipientUsername.trim();
 
@@ -44,7 +38,10 @@ export const MessagesPage = () => {
     <div className="flex flex-col gap-4">
       <ConversationToolbar
         search={search}
-        onSearchChange={setSearch}
+        onSearchChange={(value) => {
+          setSearch(value);
+          if (!value.trim()) setAppliedSearch('');
+        }}
         recipientUsername={recipientUsername}
         onRecipientUsernameChange={setRecipientUsername}
         onNewConversation={handleStartConversation}
@@ -53,21 +50,9 @@ export const MessagesPage = () => {
       {createConversation.isPending ? <p role="status">Starting conversation…</p> : null}
       {createConversation.isError ? <p role="alert"> {createConversation.error.message}</p> : null}
 
-      {isPending ? (
-        <p>Loading conversations…</p>
-      ) : isError ? (
-        <p>Could not load conversations.</p>
-      ) : data.results.length === 0 ? (
-        <p>No conversations yet.</p>
-      ) : namesLoading ? (
-        <p>Loading usernames…</p>
-      ) : namesFailed ? (
-        <p role="alert">Could not load all usernames. Clear search to view conversations.</p>
-      ) : visibleConversations.length === 0 ? (
-        <p role="status">No matching conversations.</p>
-      ) : (
+      {inbox.conversations.length > 0 && (
         <ConversationList scrollable={false}>
-          {visibleConversations.map((conversation) => {
+          {inbox.conversations.map((conversation) => {
             const otherUserId =
               conversation.user1_id === user?.id ? conversation.user2_id : conversation.user1_id;
             const latestMessage = conversation.latest_message;
@@ -106,6 +91,33 @@ export const MessagesPage = () => {
             );
           })}
         </ConversationList>
+      )}
+      {inbox.hasError ? (
+        <div role="alert">
+          <p>{searching ? 'Could not finish searching conversations.' : 'Could not load conversations.'}</p>
+          <Button size="sm" variant="secondary" onClick={inbox.retry}>
+            Retry
+          </Button>
+        </div>
+      ) : inbox.isPending ? (
+        <p role="status">Loading conversations…</p>
+      ) : inbox.emptyInbox ? (
+        <p>No conversations yet.</p>
+      ) : searchPending ? (
+        <p role="status">Searching conversations…</p>
+      ) : searching && inbox.conversations.length === 0 ? (
+        <p role="status">No matching conversations.</p>
+      ) : null}
+      {!searching && inbox.hasMore && !inbox.hasError && (
+        <Button
+          className="self-center"
+          size="sm"
+          variant="secondary"
+          loading={inbox.loadingMore}
+          onClick={inbox.loadMore}
+        >
+          Load more
+        </Button>
       )}
     </div>
   );
