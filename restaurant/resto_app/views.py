@@ -252,7 +252,7 @@ class createOrder(APIView):
             return Response({'error':'invalid item_id'})
         try:
             resto_id = uuid.UUID(resto_id)
-        except ValueError:
+        except (ValueError, TypeError, AttributeError):
             return Response({'error':'invalid resto_id'}, status=400)
         if not resto_id or not Restaurant.objects.filter(id=resto_id).first():
             return Response({'error':'resto not found'}, status=400)
