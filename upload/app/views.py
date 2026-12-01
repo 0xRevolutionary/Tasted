@@ -24,6 +24,8 @@ class SetAvatar(APIView):
             
             if request.user.id != user_id:
                 return Response({'err': 'unauthorized'}, status=401)
+            if not request.FILES.get('avatar_pic'):
+                return Response({'err': 'avatar_pic is required'}, status=400)
             instance, _ = Avatar.objects.get_or_create(user_id=user_id)
             serializer  = AvatarSerializer(instance, data=request.data, partial=True)
             
