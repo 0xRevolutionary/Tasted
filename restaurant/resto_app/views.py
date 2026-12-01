@@ -19,6 +19,18 @@ from .permissions import IsInternalService
 
 from .serializer import *
 
+
+def _blank_coordinate(data):
+    """Return the name of a coordinate field that is present but blank."""
+    if not hasattr(data, 'get'):
+        return None
+    for field in ('latitude', 'longitude'):
+        value = data.get(field)
+        if value is not None and str(value).strip() == '':
+            return field
+    return None
+
+
 class createResto(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
@@ -26,21 +38,17 @@ class createResto(APIView):
     def post(self, request):
         if request.user.role != "food_business":
             return Response({'error':'unauthorized to create a resto'}, status=403)
+        if not hasattr(request.data, 'get'):
+            return Response({'error':'invalid request body'}, status=400)
+        blank_field = _blank_coordinate(request.data)
+        if blank_field:
+            return Response({'error':f'{blank_field} cannot be blank'}, status=400)
         if Restaurant.objects.filter(business_user_id=request.user.id).exists():
             return Response({'error':'restaurant already exists'}, status=400)
         #resto_instance = Restaurant.objects.create(business_user_id=request.user.id)
         serializer = serialize_resto_user(data=request.data)
         serializer.is_valid(raise_exception=True)
         resto_instance=serializer.save(business_user_id=request.user.id)
-
-        resto_instance.description = request.data.get('description')
-        resto_instance.country= request.data.get('country')
-        resto_instance.latitude = request.data.get('latitude')
-        resto_instance.longitude = request.data.get('longitude')
-        resto_instance.timezone = request.data.get('timezone')
-        resto_instance.price_range  = request.data.get('price_range')
-        resto_instance.phone = request.data.get('phone')
-        resto_instance.save()
         resto_id = Restaurant.objects.get(id=resto_instance.id)
         return Response({'resto_id':resto_id.id, 'business_user_id':resto_id.business_user_id},status=200)
 
@@ -82,6 +90,11 @@ class UpdateResto(APIView):
     authentication_classes= [TokenAuthentication]
     permission_classes =[IsAuthenticated]
     def patch(self, request):
+        if not hasattr(request.data, 'get'):
+            return Response({'error':'invalid request body'}, status=400)
+        blank_field = _blank_coordinate(request.data)
+        if blank_field:
+            return Response({'error':f'{blank_field} cannot be blank'}, status=400)
         if not Restaurant.objects.filter(business_user_id=request.user.id).exists():
             return Response({'error':'restaurant doesn\'t exists'}, status=400)
         restaurant = Restaurant.objects.get(business_user_id=request.user.id)

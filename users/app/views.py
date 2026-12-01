@@ -135,17 +135,25 @@ class UpdateUser(APIView):
                 user.email = email
         if bio is not None:
             bio = str(bio)
+            if '\x00' in bio:
+                return Response({'err':'invalid bio'}, status=400)
             if len(bio) > 500:
                 return Response({'err':'bio size too big'}, status=400)
             user.bio = bio
         if languages:
             if not isinstance(languages, str):
                 return Response({'err':'invalid languages'}, status=400)
-            user.language = [item.strip(' ') for item in languages.split(',')]
+            parsed_languages = [item.strip(' ') for item in languages.split(',')]
+            if any('\x00' in item or len(item) > 50 for item in parsed_languages):
+                return Response({'err':'invalid languages'}, status=400)
+            user.language = parsed_languages
         if cuisine:
             if not isinstance(cuisine, str):
                 return Response({'err':'invalid cuisine'}, status=400)
-            user.cuisine = [item.strip(' ') for item in cuisine.split(',')]
+            parsed_cuisine = [item.strip(' ') for item in cuisine.split(',')]
+            if any('\x00' in item or len(item) > 50 for item in parsed_cuisine):
+                return Response({'err':'invalid cuisine'}, status=400)
+            user.cuisine = parsed_cuisine
         if price_range:
             if not isinstance(price_range, str):
                 return Response({'err':'invalid price_range'}, status=400)

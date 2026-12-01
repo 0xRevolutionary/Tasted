@@ -32,14 +32,8 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
 }
 
-#ALLOWED_HOSTS = [
-#        'localhost',
-#        '127.0.0.1',
-#        'user_management',
-#        'user_management:8000',
-#]
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'user-management']
 
-ALLOWED_HOSTS = ['*']
 INTERNAL_API_KEY = os.environ.get('INTERNAL_API_KEY')
 # Application definition
 
