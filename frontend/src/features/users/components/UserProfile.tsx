@@ -6,6 +6,7 @@ import type { PostId, UserId } from '@/types';
 import { Camera, ClipboardList, Grid3X3, ImageOff, Star, UtensilsCrossed } from 'lucide-react';
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { PresenceBadge } from './PresenceBadge';
 
 /**
  * User data accepted by the reusable UserProfile component.
@@ -338,6 +339,8 @@ export const UserProfile = ({
             <h1 className="break-words text-heading-s font-semibold text-[#262626] tablet:text-heading-m">
               {displayUsername}
             </h1>
+
+            <PresenceBadge username={displayUsername} />
 
             {editableAvatar ? (
               <button
