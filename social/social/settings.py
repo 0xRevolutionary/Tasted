@@ -10,8 +10,12 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
-from pathlib import Path
 import os
+import re
+from ipaddress import IPv6Address
+from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -26,7 +30,25 @@ SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', "social-service"]
+def _exact_host(host):
+    label_pattern = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+    if len(host) <= 253 and all(re.fullmatch(label_pattern, label) for label in host.split(".")):
+        return host
+
+    address = host[1:-1] if host.startswith("[") and host.endswith("]") else host
+    if "%" not in address:
+        try:
+            return f"[{IPv6Address(address)}]"
+        except ValueError:
+            pass
+    raise ImproperlyConfigured("SOCIAL_EXTRA_ALLOWED_HOSTS expects exact hostnames or IP addresses.")
+
+
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'social-service']
+for entry in os.getenv("SOCIAL_EXTRA_ALLOWED_HOSTS", "").split(","):
+    host = entry.strip().lower()
+    if host:
+        ALLOWED_HOSTS.append(_exact_host(host))
 
 INTERNAL_API_KEY = os.environ.get('INTERNAL_API_KEY')
 
