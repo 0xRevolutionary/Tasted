@@ -1,13 +1,12 @@
 """Seed deterministic users for manual testing of the Search page."""
 
+import os
 import uuid
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
 from app.models import User
-
-DEMO_PASSWORD = "***REMOVED***"
 
 DEMO_USERS = (
     {
@@ -91,12 +90,16 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument(
             "--password",
-            default=DEMO_PASSWORD,
-            help=f"Password assigned to every demo user (default: {DEMO_PASSWORD}).",
+            default=None,
+            help="Password assigned to every demo user (or set DEMO_PASSWORD).",
         )
 
     def handle(self, *args, **options):
-        password = options["password"]
+        password = options["password"] or os.environ.get("DEMO_PASSWORD")
+        if not password:
+            raise CommandError(
+                "Provide --password or set the DEMO_PASSWORD environment variable."
+            )
 
         for demo_user in DEMO_USERS:
             user, created = User.objects.update_or_create(
@@ -126,7 +129,5 @@ class Command(BaseCommand):
             )
 
         self.stdout.write(
-            self.style.SUCCESS(
-                f"Seeded {len(DEMO_USERS)} users. Password: {password}"
-            )
+            self.style.SUCCESS(f"Seeded {len(DEMO_USERS)} users.")
         )
