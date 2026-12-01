@@ -239,7 +239,7 @@ class createOrder(APIView):
             return Response({'error':'only food lovers can place orders'}, status=403)
         item_id = request.data.get("item_id")
         if not item_id:
-            return Response({'error':'invalid item_id'})
+            return Response({'error':'invalid item_id'}, status=400)
         try:
             item_id = uuid.UUID(item_id)
         except (ValueError, TypeError, AttributeError):
@@ -249,7 +249,7 @@ class createOrder(APIView):
             return Response({'error':'item not found'}, status=400)
         resto_id=request.data.get("resto_id")
         if not resto_id:
-            return Response({'error':'invalid item_id'})
+            return Response({'error':'invalid resto_id'}, status=400)
         try:
             resto_id = uuid.UUID(resto_id)
         except (ValueError, TypeError, AttributeError):
