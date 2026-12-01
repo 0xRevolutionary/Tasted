@@ -222,9 +222,9 @@ discussions; the frontend and infrastructure were shared:
 - Cross-service contracts were agreed before implementation and documented. 
 - Authentication and service-to-service calls were tested with invalid and
   expired tokens.
-- The stack was tested from a clean `docker compose down -v` state before
-  submission.
-- Browser compatibility was tested manually in four browsers.
+- The release procedure includes a clean-state startup from
+  `docker compose down -v`.
+- Manual browser compatibility results are recorded for four browsers below.
 
 ---
 
@@ -440,12 +440,12 @@ The mandatory minimum is **14 points**. This project claims **16 points**:
 | --- | --- | --- | --- | ---: | --- | --- |
 | 1 | Web | Use a framework for both frontend and backend | Major | 2 | React 19 + TypeScript on the frontend; Django REST Framework on every backend service. This gives the project a structured architecture, routing, validation and a complete ecosystem. | all five members |
 | 2 | Web | Real-time features using WebSockets | Major | 2 | Django Channels/Daphne powers one-to-one chat. The client reconnects with exponential backoff and handles disconnects; messages are broadcast to every participant in a conversation. | mel-hamm, ataai |
-| 3 | Web | Allow users to interact with other users | Major | 2 | Basic chat, public profiles and a friends system. Friends are mutual follows; the UI exposes add/remove follow actions and a friends list. | mel-hamm, ataai, motelti, yhossni |
+| 3 | Web | Allow users to interact with other users | Major | 2 | Basic chat, user profiles visible to signed-in users, and a friends system. Friends are mutual follows; the UI exposes add/remove follow actions and a friends list. | mel-hamm, ataai, motelti, yhossni |
 | 4 | Web | Public API with secured API key, rate limiting, documentation and at least 5 endpoints | Major | 2 | The healthcare service exposes six external endpoints covering `GET`, `POST`, `PUT` and `DELETE` under `/api/healthcare/external/`. Access requires `X-API-Key`, validated through the user service. nginx applies per-IP rate limiting, and `/api-docs` documents the endpoints and examples for signed-in users. | motelti, ataai |
 | 5 | User Management | Standard user management and authentication | Major | 2 | Email/password registration and login with Django password hashing, JWT access/refresh tokens, profile editing, avatar upload with a default fallback, friends and online status. | ataai, motelti, yhossni |
 | 6 | Devops | Backend as microservices | Major | 2 | Six independently deployable services with separate databases and a single nginx gateway. Each service has one bounded responsibility and exposes a clear HTTP interface. | yhossni, ataai, motelti, mel-hamm, aamraouy |
 | 7 | Web | Use an ORM for the database | Minor | 1 | Django ORM is used for all relational data, migrations, constraints and queries. | ataai, motelti, mel-hamm, aamraouy |
-| 8 | Web | Advanced search with filters, sorting and pagination | Minor | 1 | Dedicated Discovery service with multi-entity text search, entity-type filtering, per-entity ordering (newest/oldest, rating, price, name) and page-based pagination. Results are served from a denormalised, rebuildable index. | yhossni |
+| 8 | Web | Advanced search with filters, sorting and pagination | Minor | 1 | Dedicated Discovery service with multi-entity text search, entity-type filtering, per-entity ordering (newest/oldest, rating, price, name, username) and page-based pagination. Results are served from a denormalised, rebuildable index. | yhossni |
 | 9 | Web | Custom-made design system with reusable components | Minor | 1 | Semantic design tokens (colour, typography, spacing, radii, elevation) plus 10+ reusable components: `Avatar`, `Button`, `ButtonLink`, `Card`, `Icon`, `Input`, `Skeleton`, `EmptyState`, `ErrorMessage`, navigation components, menu/dialog components and health components. | yhossni, motelti, mel-hamm |
 | 10 | Accessibility and Internationalization | Support for additional browsers | Minor | 1 | Full manual testing in **Brave**, **Mozilla Firefox** and **Microsoft Edge** in addition to **Google Chrome**. Core flows were verified in all four; no browser-specific application changes were needed. See [Browser Compatibility](#browser-compatibility). | yhossni, all testers |
 
@@ -465,10 +465,10 @@ additional browsers.
 
 | Browser | Tested version | Core flows tested | Result |
 | --- | --- | --- | --- |
-| Google Chrome | Latest stable (November 2026) | Register/login, feed, post, like, comment, profile, avatar, friends, chat, search, restaurants, orders, health, legal pages | Pass |
-| Brave | Latest stable (November 2026) | Same core flows | Pass |
-| Mozilla Firefox | Latest stable (November 2026) | Same core flows | Pass |
-| Microsoft Edge | Latest stable (November 2026) | Same core flows | Pass |
+| Google Chrome | Stable as of November 2026 | Register/login, feed, post, like, comment, profile, avatar, friends, chat, search, restaurants, orders, health, legal pages | Pass |
+| Brave | Stable as of November 2026 | Same core flows | Pass |
+| Mozilla Firefox | Stable as of November 2026 | Same core flows | Pass |
+| Microsoft Edge | Stable as of November 2026 | Same core flows | Pass |
 
 **Browser-specific limitations**
 
@@ -595,8 +595,9 @@ team understanding. Specifically, AI was used for:
 
 Every AI-assisted change was reviewed by a team member, adapted to the project
 conventions and tested against the running stack. The team did not merge code
-it could not explain. No feature, test result or contribution in this README
-was invented: the described behaviour was verified in the application.
+it could not explain. The behaviour described in this README was checked
+against the running application; automated backend tests are not included (see
+[Known Limitations](#known-limitations)).
 
 ---
 
