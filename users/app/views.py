@@ -150,9 +150,13 @@ class UpdateUser(APIView):
             if not isinstance(price_range, str):
                 return Response({'err':'invalid price_range'}, status=400)
             try:
-                user.price_range = list(map(int, price_range.split(',')))
+                parsed_price_range = list(map(int, price_range.split(',')))
             except ValueError:
                 return Response({'err':'invalid price_range'}, status=400)
+            # PostgreSQL INTEGER bounds; larger values raise DataError on save.
+            if any(value < -2147483648 or value > 2147483647 for value in parsed_price_range):
+                return Response({'err':'invalid price_range'}, status=400)
+            user.price_range = parsed_price_range
         user.save()
         return Response({'status': 'info updated successfully',})
 
