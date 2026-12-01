@@ -16,7 +16,6 @@ interface RestaurantFormState {
   city: string;
   country: string;
   phone: string;
-  email: string;
   opening_hours: string;
 }
 
@@ -28,7 +27,6 @@ const INITIAL_RESTAURANT_STATE: RestaurantFormState = {
   city: '',
   country: '',
   phone: '',
-  email: '',
   opening_hours: '',
 };
 
@@ -40,6 +38,7 @@ const isValidDuration = (value: string): boolean => {
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_EMAIL_LENGTH = 254;
 
 const floatingInputClass = cn(
   'peer w-full bg-[#fafafa] border border-[#dbdbdb] rounded-[3px] px-4 pt-5 pb-1.5 text-m text-content-primary',
@@ -70,19 +69,16 @@ export const RegisterPage = () => {
   const [registeredTokens, setRegisteredTokens] = useState<AuthTokens | null>(null);
 
   const isUsernameValid = username.length >= 2;
-  const isEmailValid = EMAIL_PATTERN.test(email.trim());
+  const signupEmail = email.trim().toLowerCase();
+  const isEmailValid = signupEmail.length <= MAX_EMAIL_LENGTH && EMAIL_PATTERN.test(signupEmail);
   const isPasswordValid = password.length >= 6 && password.length <= 128;
 
   // Restaurant validation constraints matching the Django model
   const isRestaurantNameValid = restaurant.name.trim().length > 0 && restaurant.name.length <= 200;
-  const isRestaurantEmailValid =
-    restaurant.email.trim().length === 0 ||
-    (EMAIL_PATTERN.test(restaurant.email.trim()) && restaurant.email.trim().length <= 50);
   const isOpeningHoursValid = isValidDuration(restaurant.opening_hours);
 
   const isRestaurantValid =
-    role !== 'food_business' ||
-    (isRestaurantNameValid && isRestaurantEmailValid && isOpeningHoursValid);
+    role !== 'food_business' || (isRestaurantNameValid && isOpeningHoursValid);
 
   const isFormValid = isUsernameValid && isEmailValid && isPasswordValid && isRestaurantValid;
 
@@ -92,7 +88,7 @@ export const RegisterPage = () => {
   };
 
   const handleEmailChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setEmail(e.target.value.toLowerCase());
+    setEmail(e.target.value);
     if (error) setError(null);
   };
 
@@ -105,7 +101,7 @@ export const RegisterPage = () => {
     const { name, value } = e.target;
     setRestaurant((prev) => ({
       ...prev,
-      [name]: name === 'email' ? value.toLowerCase() : value,
+      [name]: value,
     }));
     if (error) setError(null);
   };
@@ -118,7 +114,7 @@ export const RegisterPage = () => {
     city: restaurant.city.trim() || null,
     country: restaurant.country.trim() || null,
     phone: restaurant.phone.trim() || null,
-    email: restaurant.email.trim().toLowerCase() || null,
+    email: signupEmail,
     opening_hours: restaurant.opening_hours.trim() || null,
   });
 
@@ -130,26 +126,23 @@ export const RegisterPage = () => {
     setError(null);
 
     try {
-      const restaurantPayload = role === 'food_business' ? buildRestaurantPayload() : undefined;
-
       let tokens = registeredTokens;
       if (tokens === null) {
         tokens = await authApi.register({
           username,
-          email,
+          email: signupEmail,
           password,
           role,
-          ...(restaurantPayload ? { restaurant: restaurantPayload } : {}),
         });
         setRegisteredTokens(tokens);
       }
 
-      if (role === 'food_business' && restaurantPayload) {
+      if (role === 'food_business') {
         // The account already exists; keep the user on this page and allow a
         // restaurant-only retry instead of redirecting with no restaurant.
         authTokenStore.set(tokens.access, tokens.refresh);
         try {
-          await authApi.createRestaurant(restaurantPayload);
+          await authApi.createRestaurant(buildRestaurantPayload());
         } catch {
           authTokenStore.clear();
           setError(
@@ -197,7 +190,6 @@ export const RegisterPage = () => {
           </label>
         </div>
 
-        {/* Email Field (User Login Email) */}
         <div className="relative">
           <input
             type="email"
@@ -210,9 +202,10 @@ export const RegisterPage = () => {
             className={floatingInputClass}
             disabled={isLoading || registeredTokens !== null}
             required
+            maxLength={MAX_EMAIL_LENGTH}
           />
           <label htmlFor="email" className={floatingLabelClass}>
-            Email
+            {role === 'food_business' ? 'Email (login and restaurant contact)' : 'Email'}
           </label>
         </div>
 
@@ -428,24 +421,6 @@ export const RegisterPage = () => {
                   Opening hours (HH:MM)
                 </label>
               </div>
-            </div>
-
-            {/* email (restaurant contact email, separate from login email, max_length=50) */}
-            <div className="relative">
-              <input
-                type="email"
-                id="restaurant-email"
-                name="email"
-                value={restaurant.email}
-                onChange={handleRestaurantChange}
-                placeholder=" "
-                className={floatingInputClass}
-                disabled={isLoading}
-                maxLength={50}
-              />
-              <label htmlFor="restaurant-email" className={floatingLabelClass}>
-                Restaurant email
-              </label>
             </div>
           </div>
         )}

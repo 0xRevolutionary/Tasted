@@ -16,7 +16,7 @@ export type RestaurantRegistrationData = {
   readonly city: string | null;
   readonly country: string | null;
   readonly phone: string | null;
-  readonly email: string | null;
+  readonly email: string;
   readonly opening_hours: string | null;
 };
 
@@ -25,7 +25,6 @@ type RegisterRequest = {
   readonly email: string;
   readonly password: string;
   readonly role: UserAccountType;
-  readonly restaurant?: RestaurantRegistrationData;
 };
 
 const requestBare = async <T>(request: Promise<AxiosResponse<T>>): Promise<T> => {
