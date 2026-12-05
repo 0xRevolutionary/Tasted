@@ -1,0 +1,2 @@
+# chapter 6:
+include this chapter after the 5th chapter, this chapter will show a concrete demo of the app, the squirell is who will present, so first the news reporter will ask about a concrete showcase of the app, then the squirell will open their desktop and the camera will zoom onto their desktop to show the video and play it. the video is the one foud here take it and add it, if its gonna run better as a gif change it to a gif if its the same just keep it as a video.
