@@ -5440,3 +5440,578 @@ button {
   background: var(--sky);
   border-color: var(--blue);
 }
+
+/* ==================================================================
+   Chapter 06 — The demo (the squirrel's desktop + the video)
+   ================================================================== */
+
+/* The desk in the studio, and the monitor that wakes up -------------- */
+.prop-desk-top {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20%;
+}
+
+.dk-top {
+  left: -2%;
+  right: -2%;
+  top: 0;
+  height: 18%;
+  background: linear-gradient(180deg, #a8714c, #7d4f33);
+  border-block: 4px solid var(--ink);
+}
+
+.dk-front {
+  left: 0;
+  right: 0;
+  top: 18%;
+  bottom: 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(10, 17, 51, 0.12) 0 3px, transparent 3px 120px),
+    linear-gradient(180deg, #6b4330, #4a2e21);
+}
+
+.dk-mug {
+  right: 8%;
+  bottom: 82%;
+  width: 7%;
+  aspect-ratio: 1 / 1.1;
+  background: var(--terra);
+  border: 4px solid var(--ink);
+  border-radius: 4px 4px 12px 12px;
+}
+
+.dk-keys {
+  left: 44%;
+  bottom: 82%;
+  width: 28%;
+  height: 16%;
+  background: repeating-linear-gradient(90deg, #d8def0 0 14px, #b7c0db 14px 17px);
+  border: 4px solid var(--ink);
+  border-radius: 6px;
+}
+
+.prop-desk-monitor {
+  aspect-ratio: 16 / 12.6;
+}
+
+.dm-frame {
+  position: absolute;
+  inset: 0 0 21% 0;
+  padding: 2.6%;
+  background: #1b2147;
+  border: 5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 6px 6px 0 rgba(10, 17, 51, 0.6);
+}
+
+.dm-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #05081c;
+  border: 3px solid #000;
+  border-radius: 4px;
+}
+
+.dm-neck {
+  left: 45%;
+  width: 10%;
+  bottom: 4%;
+  height: 18%;
+  background: linear-gradient(90deg, #39407a, #262c5c);
+  border-inline: 4px solid var(--ink);
+}
+
+.dm-foot {
+  left: 32%;
+  width: 36%;
+  bottom: 0;
+  height: 5%;
+  background: #262c5c;
+  border: 4px solid var(--ink);
+  border-radius: 10px 10px 4px 4px;
+}
+
+.dm-led {
+  right: 4%;
+  bottom: 1.4%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f0a43a;
+}
+
+.then-wake .dm-led {
+  background: #61e08a;
+  box-shadow: 0 0 8px #61e08a;
+}
+
+.dm-wall,
+.bg-desktop {
+  background:
+    radial-gradient(circle at 78% 22%, rgba(255, 226, 122, 0.55), transparent 32%),
+    radial-gradient(circle at 18% 88%, rgba(217, 130, 91, 0.5), transparent 40%),
+    radial-gradient(rgba(255, 255, 255, 0.14) 2px, transparent 2.5px) 0 0 / 26px 26px,
+    linear-gradient(150deg, #3355ff 0%, #2944cc 45%, #142266 100%);
+}
+
+.dm-wall {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.dm-wall b {
+  font-family: var(--body);
+  font-size: 64px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.22);
+}
+
+.dm-bar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6%;
+  background: rgba(10, 17, 51, 0.55);
+  opacity: 0;
+  transition: opacity 0.4s 0.3s ease;
+}
+
+.dm-icons {
+  position: absolute;
+  left: 4%;
+  top: 12%;
+  display: grid;
+  gap: 10px;
+}
+
+.dm-icons .dm-ic {
+  position: relative;
+  width: 34px;
+  height: 28px;
+  border: 3px solid var(--ink);
+  border-radius: 5px;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.dm-ic.folder { background: var(--gold); transition-delay: 0.45s; }
+.dm-ic.video { background: var(--terra); transition-delay: 0.55s; }
+.dm-ic.doc { background: var(--light); transition-delay: 0.65s; }
+
+.dm-ic.video::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 5px;
+  border-left: 11px solid #fff;
+  border-block: 7px solid transparent;
+}
+
+.dm-cursor {
+  left: 60%;
+  top: 70%;
+  width: 0;
+  height: 0;
+  border-left: 12px solid #fff;
+  border-top: 0;
+  border-bottom: 18px solid transparent;
+  filter: drop-shadow(2px 2px 0 var(--ink));
+  opacity: 0;
+}
+
+.then-wake .dm-wall,
+.then-wake .dm-bar,
+.then-wake .dm-ic,
+.then-wake .dm-cursor {
+  opacity: 1;
+}
+
+.then-wake .dm-icons .dm-ic {
+  transform: none;
+}
+
+.cpanel.live.then-wake .dm-cursor {
+  animation: dm-cursor 3.2s 0.8s ease-in-out infinite;
+}
+
+@keyframes dm-cursor {
+  0% { left: 60%; top: 70%; }
+  45%, 100% { left: 10.5%; top: 28.5%; }
+}
+
+/* The desktop page --------------------------------------------------- */
+.dt-wallmark {
+  position: absolute;
+  right: 3%;
+  top: 44%;
+  font-family: var(--body);
+  font-size: 96px;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.13);
+}
+
+.dt-menubar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 0 18px;
+  font-family: var(--body);
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(10, 17, 51, 0.55);
+  border-bottom: 3px solid var(--ink);
+}
+
+.dt-menubar b {
+  color: var(--yellow);
+}
+
+.dt-menubar span:first-of-type {
+  font-weight: 700;
+}
+
+.dt-menubar span {
+  font-weight: 600;
+}
+
+.dt-menubar em:first-of-type {
+  margin-left: auto;
+}
+
+.dt-menubar em {
+  font-style: normal;
+  opacity: 0.85;
+}
+
+.prop-desk-icons {
+  left: 1%;
+  top: 8%;
+  width: 8.6%;
+  display: grid;
+  gap: 22px;
+}
+
+.di {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.di i {
+  position: relative;
+  width: 76px;
+  height: 62px;
+  border: 4px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 rgba(10, 17, 51, 0.5);
+}
+
+.di-folder i { background: var(--gold); border-radius: 4px 14px 8px 8px; }
+.di-video i { background: var(--terra); }
+.di-doc i { background: var(--light); width: 56px; height: 70px; }
+.di-sheet i {
+  width: 56px;
+  height: 70px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 12px, rgba(10, 17, 51, 0.3) 12px 14px),
+    #9fe0b0;
+}
+
+.di-video i::after {
+  content: "";
+  position: absolute;
+  left: 27px;
+  top: 14px;
+  border-left: 22px solid #fff;
+  border-block: 13px solid transparent;
+}
+
+.di span {
+  max-width: 100%;
+  padding: 2px 6px 0;
+  overflow-wrap: anywhere;
+  font-family: var(--body);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff;
+  border-radius: 6px;
+  text-shadow: 1px 1px 0 var(--ink);
+}
+
+.then-open .di-video span {
+  background: var(--blue-2);
+}
+
+/* The video window: opens from the file icon on then-open */
+.prop-video-window {
+  left: 11%;
+  top: 6.2%;
+  width: 62.8%;
+  z-index: 4;
+  pointer-events: auto;
+}
+
+.vw-frame {
+  overflow: hidden;
+  background: #fff;
+  border: 5px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 10px 10px 0 rgba(10, 17, 51, 0.55);
+  opacity: 0;
+  transform: translate(-14%, 2%) scale(0.06);
+  transform-origin: 0% 30%;
+}
+
+.then-open .vw-frame {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.6s cubic-bezier(0.2, 1.1, 0.4, 1),
+    opacity 0.2s ease;
+}
+
+.vw-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  font-family: var(--body);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--light);
+  border-bottom: 3px solid var(--ink);
+}
+
+.vw-bar .vw-dot {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.vw-dot.r { background: #ff6b5e; }
+.vw-dot.y { background: var(--yellow); }
+.vw-dot.g { background: #61e08a; }
+
+.vw-bar b {
+  flex: 1;
+  margin-left: 8px;
+  text-align: center;
+}
+
+.vw-time {
+  min-width: 96px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: rgba(10, 17, 51, 0.65);
+}
+
+.vw-body {
+  position: relative;
+  cursor: pointer;
+  background: #f6f7fb;
+}
+
+.vw-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
+}
+
+.vw-paused {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  font-family: var(--body);
+  font-weight: 700;
+  color: #fff;
+  background: rgba(10, 17, 51, 0.45);
+}
+
+.vw-paused b {
+  font-size: 72px;
+  line-height: 1;
+}
+
+.vw-paused span {
+  font-size: 22px;
+}
+
+.is-paused .vw-paused {
+  display: grid;
+}
+
+.vw-progress {
+  height: 6px;
+  background: var(--sky);
+}
+
+.vw-progress i {
+  position: relative;
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--blue-2);
+  transition: width 0.25s linear;
+}
+
+.vw-chapters {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--light);
+  border-top: 3px solid var(--ink);
+}
+
+.vw-chapters span {
+  flex: 1;
+  padding: 5px 4px 3px;
+  text-align: center;
+  white-space: nowrap;
+  font-family: var(--body);
+  font-size: 15px;
+  font-weight: 700;
+  color: rgba(10, 17, 51, 0.55);
+  background: #fff;
+  border: 2px solid rgba(10, 17, 51, 0.2);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.vw-chapters span.past {
+  color: var(--ink);
+  background: var(--sky);
+}
+
+.vw-chapters span.on {
+  color: var(--ink);
+  background: var(--yellow);
+  border-color: var(--ink);
+  transform: scale(1.08);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* The presenter's webcam, bottom right */
+.prop-webcam {
+  right: 1.5%;
+  bottom: 3%;
+  width: 15%;
+  height: 36%;
+}
+
+.wc-frame {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 40%, #fbf6ee, #f4e3cf 70%);
+  border: 5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 6px 6px 0 rgba(10, 17, 51, 0.55);
+}
+
+.wc-rec {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 0;
+  font-family: var(--display);
+  font-size: 18px;
+  letter-spacing: 1px;
+  color: #fff;
+  background: var(--ink);
+  border-radius: 6px;
+}
+
+.wc-rec i {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: rec-blink 1s steps(1) infinite;
+}
+
+/* LIVE DEMO bug, top right of the desktop page */
+.hud-live-bug {
+  inset: auto 1.6% auto auto;
+  top: 6.4%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-live-bug span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 1px;
+  font-family: var(--display);
+  font-size: 26px;
+  letter-spacing: 1.5px;
+  color: #fff;
+  background: var(--red);
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+}
+
+.hud-live-bug span i {
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #fff;
+  animation: rec-blink 1s steps(1) infinite;
+}
+
+.hud-live-bug b {
+  padding: 4px 12px 0;
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 400;
+  color: #fff;
+  background: var(--ink);
+  border: 3px solid #fff;
+  border-radius: 8px;
+}
+
+.hud-live-bug b em {
+  font-style: normal;
+  color: var(--red);
+}
+
+/* Zoom into the monitor ends in a soft glow instead of TV static */
+.screen-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, #fff, #cfdcff 55%, #3355ff);
+  opacity: 0;
+}

@@ -259,6 +259,12 @@ function sceneHtml(scene) {
         </div>`;
     case "dossier":
       return `<div class="bg bg-dossier"></div>`;
+    case "desktop":
+      return `
+        <div class="bg bg-desktop">
+          <div class="dt-wallmark">tasted.</div>
+          <div class="dt-menubar"><b>●</b><span>Finder</span><span>File</span><span>View</span><span>Window</span><em>Wi-Fi</em><em>100%</em><em>Sat 9:41 PM</em></div>
+        </div>`;
     default:
       return `<div class="bg bg-plain"></div>`;
   }
@@ -629,6 +635,52 @@ function propHtml(prop) {
           .map(([need, fix], i) => `<div class="nm-row" style="--i:${i}"><span class="nm-need">${esc(need)}</span><i class="nm-arrow"></i><span class="nm-fix">${esc(fix)}</span></div>`)
           .join("")}`
       );
+    /* Chapter 06 — the demo */
+    case "desk-top":
+      return open("desk-top", `<i class="dk-top"></i><i class="dk-front"></i><i class="dk-mug"></i><i class="dk-keys"></i>`);
+    case "desk-monitor":
+      return open(
+        "desk-monitor",
+        `<div class="dm-frame">
+           <div class="dm-screen">
+             <div class="dm-wall"><b>tasted.</b></div>
+             <div class="dm-bar"></div>
+             <div class="dm-icons"><i class="dm-ic folder"></i><i class="dm-ic video"></i><i class="dm-ic doc"></i></div>
+             <i class="dm-cursor"></i>
+           </div>
+           <i class="dm-led"></i>
+         </div>
+         <i class="dm-neck"></i><i class="dm-foot"></i>`
+      );
+    case "desk-icons": {
+      const icons = p.items || [
+        ["folder", "Transcendence"],
+        ["video", "tasted-user-flow.mp4"],
+        ["doc", "pitch-v4.pptx"],
+        ["sheet", "survey.csv"],
+      ];
+      return open(
+        "desk-icons",
+        icons.map(([kind, label]) => `<div class="di di-${kind}"><i></i><span>${esc(label)}</span></div>`).join("")
+      );
+    }
+    case "video-window": {
+      const chapters = p.chapters || [];
+      return open(
+        "video-window",
+        `<div class="vw-frame">
+           <div class="vw-bar"><i class="vw-dot r"></i><i class="vw-dot y"></i><i class="vw-dot g"></i><b>${esc(p.title || "")}</b><span class="vw-time">0:00</span></div>
+           <div class="vw-body">
+             <video class="vw-video" src="/${esc(p.src)}" poster="/${esc(p.src.replace(/\.mp4$/, "-poster.jpg"))}" muted playsinline preload="auto" data-play-on="${esc(p.playOn || "open")}" data-start="${Number(p.start) || 0}"></video>
+             <div class="vw-paused"><b>❚❚</b><span>Paused · K or click to play</span></div>
+           </div>
+           <div class="vw-progress"><i></i></div>
+           <div class="vw-chapters">${chapters.map((c) => `<span data-t="${c.t}">${esc(c.label)}</span>`).join("")}</div>
+         </div>`
+      );
+    }
+    case "webcam":
+      return open("webcam", `<div class="wc-frame"><span class="wc-rec"><i></i>CAM</span></div>`);
     case "nameplate":
       return open("nameplate", `<b>${esc(p.name)}</b><span>${esc(p.role)}</span>`);
     case "steam-bowls":
@@ -687,6 +739,8 @@ function hudHtml(h) {
           </div>
           <div class="hb-ticker"><div class="hb-track"><span>${esc(h.ticker || "")}</span><span>${esc(h.ticker || "")}</span></div></div>
         </div>`;
+    case "live-bug":
+      return `<div class="hud hud-live-bug"><span><i></i>${esc(h.label || "LIVE")}</span><b>FN<em>24</em></b></div>`;
     case "footage":
       return `<div class="hud hud-footage"><span><i></i>REC</span><b>${esc(h.label || "FILE FOOTAGE")}</b></div>`;
     case "loop-hud": {
@@ -765,7 +819,7 @@ export function renderCover() {
       <div class="cover-burst"></div>
       <div class="cover-mast">
         <div class="cover-brand">Tasted<span>Comics</span></div>
-        <div class="cover-issue"><b>#01</b><span>Dec 2026</span><span>6 chapters</span></div>
+        <div class="cover-issue"><b>#01</b><span>Dec 2026</span><span>7 chapters</span></div>
       </div>
       <h1 class="cover-title">What should<br />we eat?</h1>
       <p class="cover-sub">The gap between wanting to eat and actually ordering.</p>
@@ -820,6 +874,82 @@ export function layoutBubbles(root) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Video (chapter 06)                                                  */
+/* ------------------------------------------------------------------ */
+const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+/** Gives each video window its clock, progress bar, chapter chips and click-to-pause. */
+function wireVideos(root) {
+  root.querySelectorAll("video.vw-video").forEach((video) => {
+    if (video.dataset.wired) return;
+    video.dataset.wired = "1";
+    const win = video.closest(".prop-video-window");
+    const time = win.querySelector(".vw-time");
+    const bar = win.querySelector(".vw-progress i");
+    const chips = [...win.querySelectorAll(".vw-chapters span")];
+    const start = Number(video.dataset.start) || 0;
+    const update = () => {
+      const t = video.currentTime;
+      const d = video.duration || 0;
+      time.textContent = d ? `${clock(t)} / ${clock(d)}` : clock(t);
+      bar.style.width = d ? `${(t / d) * 100}%` : "0%";
+      let active = -1;
+      chips.forEach((c, i) => {
+        if (t >= Number(c.dataset.t)) active = i;
+      });
+      chips.forEach((c, i) => {
+        c.classList.toggle("on", i === active);
+        c.classList.toggle("past", i < active);
+      });
+    };
+    const skipIntro = () => {
+      if (video.currentTime < start) video.currentTime = start;
+      update();
+    };
+    if (video.readyState >= 1) skipIntro();
+    else video.addEventListener("loadedmetadata", skipIntro, { once: true });
+    video.addEventListener("timeupdate", update);
+    video.addEventListener("play", () => win.classList.remove("is-paused", "is-ended"));
+    video.addEventListener("pause", () => win.classList.toggle("is-paused", !video.ended));
+    video.addEventListener("ended", () => win.classList.add("is-ended"));
+    win.querySelector(".vw-body").addEventListener("click", () => mediaControl(root, "toggle"));
+    chips.forEach((c) =>
+      c.addEventListener("click", () => {
+        video.currentTime = Math.max(start, Number(c.dataset.t));
+        video.play().catch(() => {});
+      })
+    );
+  });
+}
+
+const playVideos = (panel, name) =>
+  panel?.querySelectorAll(`video[data-play-on="${name}"]`).forEach((v) => {
+    if (v.paused && !v.ended && !v.dataset.started) {
+      v.dataset.started = "1";
+      v.play().catch(() => {});
+    }
+  });
+
+/**
+ * Presenter controls for the page's video, once its window is open:
+ * "toggle" (K / click), "back" (J, −10 s), "forward" (L, +10 s).
+ * Returns false when the page has no open video.
+ */
+export function mediaControl(root, action) {
+  const video = root?.querySelector("video.vw-video[data-started]");
+  if (!video) return false;
+  if (action === "toggle") {
+    if (video.paused) video.play().catch(() => {});
+    else video.pause();
+  } else if (action === "back" || action === "forward") {
+    const d = video.duration || 0;
+    video.currentTime = Math.max(0, Math.min(d - 0.1, video.currentTime + (action === "back" ? -10 : 10)));
+    if (video.ended || video.paused) video.closest(".prop-video-window").classList.remove("is-ended");
+  }
+  return true;
+}
+
+/* ------------------------------------------------------------------ */
 /* Animation                                                           */
 /* ------------------------------------------------------------------ */
 /**
@@ -833,6 +963,7 @@ export function animateComic(root, { onDone, onChar, onSfx, instant = false, del
   typed.forEach((el) => {
     el.textContent = "";
   });
+  wireVideos(root);
 
   let cancelled = false;
   let done = false;
@@ -854,7 +985,10 @@ export function animateComic(root, { onDone, onChar, onSfx, instant = false, del
 
   // An element with data-then="x" adds class "then-x" to its panel when it plays.
   const trigger = (el) => {
-    if (el.dataset.then) el.closest(".cpanel")?.classList.add(`then-${el.dataset.then}`);
+    if (!el.dataset.then) return;
+    const panel = el.closest(".cpanel");
+    panel?.classList.add(`then-${el.dataset.then}`);
+    playVideos(panel, el.dataset.then);
   };
 
   const settle = () => {
@@ -894,6 +1028,7 @@ export function animateComic(root, { onDone, onChar, onSfx, instant = false, del
 
   const cancel = () => {
     cancelled = true;
+    root.querySelectorAll("video").forEach((v) => v.pause());
     timers.forEach(clearTimeout);
     timers = [];
     touched.forEach((el) => gsap.killTweensOf(el));

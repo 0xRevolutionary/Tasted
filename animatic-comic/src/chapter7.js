@@ -1,8 +1,6 @@
 /*
- * Tasted — comic story, chapter 07: The data (pages 27–33).
- *
- * Chapter 06 (the app demo, built around the recorded video) is not made yet;
- * it will slot in between chapter05.js and this file.
+ * Tasted — comic story, chapter 07: The data (pages 30–36).
+ * It follows chapter 06 (the app demo).
  *
  * The broadcast continues: the anchor interviews mel-hamm (the wolf) about the
  * survey. Same format as the tech lead and PM interviews.

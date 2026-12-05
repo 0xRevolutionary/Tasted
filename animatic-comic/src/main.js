@@ -1,6 +1,6 @@
 import gsap from "gsap";
 import { steps } from "./comic-story.js";
-import { renderComic, renderCover, animateComic, layoutBubbles } from "./comic.js";
+import { renderComic, renderCover, animateComic, layoutBubbles, mediaControl } from "./comic.js";
 import { setVoiceEnabled, isVoiceEnabled, playAnimalese, playSfx } from "./voice.js";
 
 const stage = document.getElementById("stage");
@@ -21,6 +21,11 @@ const pageIndexBody = document.getElementById("page-index-body");
 const pageIndexClose = document.getElementById("page-index-close");
 
 const TURN_SECONDS = 1.05;
+// step.exit → what the camera dives into on Continue, and the burst it ends on.
+const ZOOM_EXITS = {
+  tv: { target: ".bigtv-screen", burst: "tv-static" },
+  screen: { target: ".dm-screen", burst: "screen-glow" },
+};
 
 let current = -1; // -1 = cover
 let started = false;
@@ -77,7 +82,7 @@ function updateChrome() {
     stepCount.textContent = "Cover";
     cueKicker.textContent = "Tasted Comics · Issue 01";
     cueTitle.textContent = "What should we eat?";
-    cueText.textContent = "The couch, the kitchen, the bridge, the breaking news, behind the scenes, the data. Each page pauses for you. Press P to jump to any page.";
+    cueText.textContent = "The couch, the kitchen, the bridge, the breaking news, behind the scenes, the demo, the data. Each page pauses for you. Press P to jump to any page.";
   } else {
     const step = steps[current];
     stepCount.textContent = `Page ${String(current + 1).padStart(2, "0")} / ${String(steps.length).padStart(2, "0")}`;
@@ -162,7 +167,7 @@ function goToStep(index, { instant = false, direction } = {}) {
   if (index < -1 || index >= steps.length) return;
   const from = currentPage();
   const dir = direction ?? (index > current ? 1 : -1);
-  const zoomTv = !instant && from && dir > 0 && index === current + 1 && steps[current]?.exit === "tv";
+  const zoom = !instant && from && dir > 0 && index === current + 1 ? ZOOM_EXITS[steps[current]?.exit] : null;
   comicController?.cancel();
   comicController = null;
   current = index;
@@ -182,8 +187,8 @@ function goToStep(index, { instant = false, direction } = {}) {
 
   turning = true;
 
-  if (zoomTv && from.querySelector(".bigtv-screen")) {
-    zoomThroughTv(from, page, index);
+  if (zoom && from.querySelector(zoom.target)) {
+    zoomThrough(from, page, index, zoom);
     return;
   }
 
@@ -235,11 +240,12 @@ function goToStep(index, { instant = false, direction } = {}) {
 }
 
 /**
- * The camera pushes into the TV on the current page until its screen fills
- * the book, a burst of static, and the next page is what was on the TV.
+ * The camera pushes into a screen on the current page (the TV, or the
+ * squirrel's monitor) until it fills the book, a burst (static or glow), and
+ * the next page is what was on that screen.
  */
-function zoomThroughTv(from, page, index) {
-  const screen = from.querySelector(".bigtv-screen");
+function zoomThrough(from, page, index, { target, burst }) {
+  const screen = from.querySelector(target);
   const scale = stage.getBoundingClientRect().width / 1920;
   const pr = from.getBoundingClientRect();
   const sr = screen.getBoundingClientRect();
@@ -254,7 +260,7 @@ function zoomThroughTv(from, page, index) {
   layoutBubbles(page);
   gsap.set(page, { opacity: 0 });
   const noise = document.createElement("div");
-  noise.className = "tv-static";
+  noise.className = burst;
   book.appendChild(noise);
   playSfx("whoosh");
 
@@ -358,6 +364,12 @@ window.addEventListener("keydown", (event) => {
   } else if (event.code === "ArrowLeft") {
     event.preventDefault();
     prevStep();
+  } else if (event.key.toLowerCase() === "k") {
+    mediaControl(currentPage(), "toggle");
+  } else if (event.key.toLowerCase() === "j") {
+    mediaControl(currentPage(), "back");
+  } else if (event.key.toLowerCase() === "l") {
+    mediaControl(currentPage(), "forward");
   } else if (event.key.toLowerCase() === "c") {
     setCueVisible(!cueVisible);
   } else if (event.key.toLowerCase() === "r") {

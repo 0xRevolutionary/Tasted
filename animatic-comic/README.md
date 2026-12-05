@@ -1,11 +1,12 @@
-# Tasted — comic story (chapters 1–5 and 7)
+# Tasted — comic story (chapters 1–7)
 
-An animated comic-book version of the problem story: a cover and 33 pages.
-Chapter 06 (the app demo, built around the recorded video) is still to come
-and will sit between chapters 05 and 07. Chapter 04, "Breaking news" (pages 10–19), introduces the team
+An animated comic-book version of the problem story: a cover and 36 pages.
+Chapter 04, "Breaking news" (pages 10–19), introduces the team
 and walks through the product loop. Chapter 05, "Behind the scenes" (pages
 20–26), stays on the same broadcast: the anchor interviews the PM about how the
-team ran the project. The broadcast never signs off, so it can carry on into
+team ran the project. Chapter 06, "The demo" (pages 27–29), plays the recorded
+app walkthrough on the squirrel's desktop, and chapter 07, "The data" (pages
+30–36), interviews the wolf about the survey. The broadcast never signs off, so it can carry on into
 the rest of the presentation. The other presentation folders (`animatic/`, `animatic-story/`)
 are not touched by this one.
 
@@ -30,6 +31,7 @@ filled in (handy when rehearsing).
 | Previous page | **Back** / `←` |
 | Presenter cue | **Cue** / `C` |
 | Jump to any page | click a progress square, or **Pages** / `P` for the page index (`Esc` closes) |
+| Demo video (page 28) | click it or `K` to pause/play · `J` / `L` back/forward 10 s · click a chip to jump |
 | Restart | **Restart** (last page) / `R` |
 | Voice + sound effects | **Sound off/on** |
 
@@ -86,6 +88,23 @@ The content comes from the v4 defense deck, slides 49–51.
 - **Page 26:** the interview wraps, "More after the break", and the viewers
   keep watching.
 
+## Chapter 06 — The demo
+
+- **Page 27:** the anchor asks for the real app; aamraouy (the squirrel) wakes
+  their desktop. Press Continue and the camera dives into the monitor.
+- **Page 28:** the desktop fills the page. The file opens in a window and
+  `public/video/tasted-user-flow.mp4` plays (2:29, no sound): sign in, feed,
+  search, restaurants, order, my orders, post, chat, health, back to the feed.
+  The chips under the video follow along and jump when clicked. The presenter
+  webcam sits in the corner. The video stops when you turn the page.
+- **Page 29:** back in the studio: "Does anyone actually want it?" and the
+  viewers see "Up next: the proof".
+
+The video stays an MP4 (H.264): a GIF of 2.5 minutes would be many times
+larger and lose quality. To swap in a new recording, replace the MP4 (and its
+`-poster.jpg`, the first frame) and adjust the chip times in `DEMO_CHAPTERS`
+at the top of `src/chapter6.js`.
+
 ## Chapter 07 — The data
 
 The anchor interviews mel-hamm (the wolf) about the survey
@@ -93,17 +112,17 @@ The anchor interviews mel-hamm (the wolf) about the survey
 28 food lovers and 5 food businesses, all consented to anonymous use). Same
 format as the other interviews; figures and talking points are on the cue card.
 
-- **Page 27:** "We asked. 33 people, in nine days."
-- **Page 28 · Discovery:** 22/28 discover food on Instagram, TikTok or food
+- **Page 30:** "We asked. 33 people, in nine days."
+- **Page 31 · Discovery:** 22/28 discover food on Instagram, TikTok or food
   blogs; delivery apps come last (7/28).
-- **Page 29 · Handoff:** last time they wanted a dish seen online, 10 Googled
+- **Page 32 · Handoff:** last time they wanted a dish seen online, 10 Googled
   the restaurant, 7 went there, 5 gave up, 4 used a delivery app.
-- **Page 30 · Features:** ordering from the post is the top feature (17/28
+- **Page 33 · Features:** ordering from the post is the top feature (17/28
   rate it 4–5 out of 5).
-- **Page 31 · Business:** word of mouth for 4 of 5; 3 of 5 can't clearly track
+- **Page 34 · Business:** word of mouth for 4 of 5; 3 of 5 can't clearly track
   posts to orders; interest in an order button and pricing are split.
-- **Page 32 · Verdict:** 18/28 would probably or definitely use Tasted; quotes.
-- **Page 33:** each finding mapped to what Tasted does.
+- **Page 35 · Verdict:** 18/28 would probably or definitely use Tasted; quotes.
+- **Page 36:** each finding mapped to what Tasted does.
 
 It is a pilot survey: present it as directional, not as a market study.
 
@@ -141,11 +160,12 @@ no image files: each panel picks a mood and a pose.
 ## Editing pages
 
 `src/comic-story.js` (pages 1–9), `src/chapter4.js` (pages 10–19),
-`src/chapter5.js` (pages 20–26) and `src/chapter7.js` (pages 27–33) hold
+`src/chapter5.js` (pages 20–26), `src/chapter6.js` (pages 27–29) and
+`src/chapter7.js` (pages 30–36) hold
 every panel, cast member, phone, bubble, caption and SFX. Every position is a %
 of the panel. The schema is at the top of `comic-story.js`; chapter 4's extras
 (`hud`, `camera`, `script`, `then`, `exit: "tv"`) are documented at the top of
-`chapter4.js`.
+`chapter4.js`; chapter 6 adds `exit: "screen"` and the `video-window` prop.
 
 ## Sound
 

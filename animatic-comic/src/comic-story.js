@@ -1,12 +1,13 @@
 import { chapter4 } from "./chapter4.js";
 import { chapter5 } from "./chapter5.js";
+import { chapter6 } from "./chapter6.js";
 import { chapter7 } from "./chapter7.js";
 
 /*
- * Tasted — comic story, chapters 1–3 (9 pages). Chapter 4 (pages 10–19)
- * chapter 5 (pages 20–26) and chapter 7 (pages 27–33) live in chapter4.js,
- * chapter5.js and chapter7.js and are appended at the end. Chapter 6 (the app
- * demo) is still to come and goes between 5 and 7.
+ * Tasted — comic story, chapters 1–3 (9 pages). Chapter 4 (pages 10–19),
+ * chapter 5 (pages 20–26), chapter 6 (pages 27–29, the app demo video) and
+ * chapter 7 (pages 30–36) live in chapter4.js … chapter7.js and are appended
+ * at the end.
  *
  * Panel schema (all positions are % of the panel):
  *   scene:   living | fridge | kitchen | night | tasted | death | end | street
@@ -525,6 +526,6 @@ export const steps = [
   },
   ...chapter4,
   ...chapter5,
-  // chapter 06 (the app demo) goes here once the video is recorded
+  ...chapter6,
   ...chapter7,
 ];

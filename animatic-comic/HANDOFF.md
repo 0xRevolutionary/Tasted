@@ -53,13 +53,15 @@ The repo also contains:
   tease, so the news broadcast keeps running through the rest of the slides.
   Pages 1–18 are unchanged.
 
-- Pass 5 added **Chapter 07 — The data** (pages 27–33) from `7th_chap.md`
+- Pass 5 added **Chapter 07 — The data** (then pages 27–33, now 30–36) from `7th_chap.md`
   and the survey CSV, plus page navigation (clickable progress squares and a
-  page index on `P`). **Chapter 06 is not built yet:** it will introduce the
-  app around the demo video the team is recording, and goes between 05 and 07
-  (`comic-story.js` has a marker). Pages 1–26 are unchanged.
+  page index on `P`). Pages 1–26 are unchanged.
 
-The comic has a **cover + 6 chapters (01–05, 07), 33 animated pages**:
+- Pass 6 added **Chapter 06 — The demo** (pages 27–29) from `6th_chap.md`,
+  built around the recorded walkthrough `tasted-user-flow.mp4`. Chapter 07 moved
+  to pages 30–36, content unchanged. Pages 1–26 are unchanged.
+
+The comic has a **cover + 7 chapters, 36 animated pages**:
 
 | Page | Chapter | Purpose |
 |---:|---|---|
@@ -89,13 +91,16 @@ The comic has a **cover + 6 chapters (01–05, 07), 33 animated pages**:
 | 24 | 05 — Behind the scenes | 4 · Milestones — foundation, core loop, real-time + health, hardening |
 | 25 | 05 — Behind the scenes | 5 · Freeze — feature freeze, clean-stack test |
 | 26 | 05 — Behind the scenes | "More after the break"; the broadcast stays on |
-| 27 | 07 — The data | The anchor interviews the wolf: 33 answers, 28 lovers + 5 businesses |
-| 28 | 07 — The data | 1 · Discovery — 22/28 on social; delivery apps last |
-| 29 | 07 — The data | 2 · Handoff — 10 Googled, 7 went, 5 gave up, 4 delivery app |
-| 30 | 07 — The data | 3 · Features — order from the post is #1 (17/28) |
-| 31 | 07 — The data | 4 · Business — word of mouth; can't track posts to orders; split interest |
-| 32 | 07 — The data | 5 · Verdict — 18/28 would use Tasted; open answers |
-| 33 | 07 — The data | Need → solution map; the broadcast stays on |
+| 27 | 06 — The demo | "Can we see the real app?" The squirrel wakes their desktop; Continue dives into the monitor |
+| 28 | 06 — The demo | The desktop: the video window opens and the 2:29 walkthrough plays |
+| 29 | 06 — The demo | Back in the studio; "Does anyone want it?"; viewers see "Up next: the proof" |
+| 30 | 07 — The data | The anchor interviews the wolf: 33 answers, 28 lovers + 5 businesses |
+| 31 | 07 — The data | 1 · Discovery — 22/28 on social; delivery apps last |
+| 32 | 07 — The data | 2 · Handoff — 10 Googled, 7 went, 5 gave up, 4 delivery app |
+| 33 | 07 — The data | 3 · Features — order from the post is #1 (17/28) |
+| 34 | 07 — The data | 4 · Business — word of mouth; can't track posts to orders; split interest |
+| 35 | 07 — The data | 5 · Verdict — 18/28 would use Tasted; open answers |
+| 36 | 07 — The data | Need → solution map; the broadcast stays on |
 
 Contact sheet: `animatic-comic/contact-sheet.png`
 
@@ -143,7 +148,8 @@ animatic-comic/
 │   ├── comic-story.js         # pages 1–9 (source of truth, schema at top), then chapter 4
 │   ├── chapter4.js            # pages 10–19: breaking news, team, the five-step loop
 │   ├── chapter5.js            # pages 20–26: the PM interview, how the team worked
-│   ├── chapter7.js            # pages 27–33: the survey interview (chapter 06 still to come)
+│   ├── chapter6.js            # pages 27–29: the app demo (video on the squirrel's desktop)
+│   ├── chapter7.js            # pages 30–36: the survey interview
 │   ├── comic.js               # cover + page renderer, scenery/props/phones, timeline, bubble tails
 │   ├── villagers.js           # cast generator: species, moods, poses, held items, ghosts
 │   ├── voice.js               # Animalese-style blips per speaker + synthesized SFX
@@ -256,6 +262,25 @@ Still open:
 - Navigation: progress squares are buttons (click to jump); **Pages** / `P`
   opens a page index grouped by chapter; `Esc` closes it. Jumps use the
   normal page turn and play the page from the start.
+
+## 6e. What pass 6 added (chapter 06, the demo)
+
+- `public/video/tasted-user-flow.mp4` (copied from the repo root; H.264,
+  1280×800, 2:29, no audio track) and its poster `-poster.jpg` (first frame).
+  Kept as MP4: a GIF would be far bigger and lossy. Plays muted, so autoplay
+  is always allowed.
+- `exit: "screen"` dives into the `.dm-screen` of the `desk-monitor` prop, the
+  same transition as `exit: "tv"` (main.js `ZOOM_EXITS`) but ending on a soft
+  glow instead of static.
+- New scene `desktop`; new props `desk-top`, `desk-monitor` (wakes on
+  `then: "wake"`), `desk-icons`, `video-window`, `webcam`; new HUD `live-bug`.
+- `video-window` opens on `then: "open"` and starts its video then
+  (`data-play-on`). `wireVideos` in comic.js drives the clock, progress bar
+  and the chapter chips (`DEMO_CHAPTERS` in chapter6.js, seconds into the
+  video). `mediaControl` handles `K` (pause/play, also a click on the video),
+  `J` / `L` (∓10 s). Leaving the page pauses the video.
+- To swap the recording: replace the MP4 and poster, then retime
+  `DEMO_CHAPTERS`.
 
 ## 7. Improvement priorities (next pass)
 
