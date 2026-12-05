@@ -1,8 +1,10 @@
 import { chapter4 } from "./chapter4.js";
+import { chapter5 } from "./chapter5.js";
 
 /*
  * Tasted — comic story, chapters 1–3 (9 pages). Chapter 4 (pages 10–19)
- * lives in chapter4.js and is appended at the end.
+ * and chapter 5 (pages 20–26) live in chapter4.js and chapter5.js and are
+ * appended at the end.
  *
  * Panel schema (all positions are % of the panel):
  *   scene:   living | fridge | kitchen | night | tasted | death | end | street
@@ -520,4 +522,5 @@ export const steps = [
     },
   },
   ...chapter4,
+  ...chapter5,
 ];

@@ -157,6 +157,13 @@ function phoneScreen(type) {
         ${row("Atlas Ramen<em>0.8 km</em>")}
         ${row("Spicy miso<em>♥ 3.1k</em>")}
         ${row("Liked by friends<em>4</em>")}`;
+    case "team-chat":
+      return `
+        <div class="cph-head cph-app-team"># tasted-team</div>
+        <div class="cph-msg left cph-anim"><b>yhossni</b> search index is live</div>
+        <div class="cph-msg left cph-anim"><b>aamraouy</b> blocked: menu permissions</div>
+        <div class="cph-msg right cph-anim"><b>motelti</b> 15 min call?</div>
+        <div class="cph-msg left cph-anim"><b>ataai</b> fixed on main</div>`;
     case "health":
       return `
         <div class="cph-head cph-app-tasted">My health</div>
@@ -348,10 +355,10 @@ function propHtml(prop) {
     case "bigtv":
       return open(
         "bigtv",
-        `<div class="bigtv-frame">
+        `<div class="bigtv-frame${p.live ? " is-live" : ""}">
            <div class="tv-screen bigtv-screen">
              <div class="tv-show"><b>COZY COOKING</b><span>Season 2 · Episode 7</span><i class="tv-show-pot"></i></div>
-             <div class="tv-breaking"><div class="tvb-static"></div><div class="tvb-logo">FN<b>24</b></div><div class="tvb-title">BREAKING<br />NEWS</div><div class="tvb-bar">LIVE · FOOD NEWS 24</div></div>
+             <div class="tv-breaking"><div class="tvb-static"></div><div class="tvb-logo">FN<b>24</b></div><div class="tvb-title">${p.title ? esc(p.title) : "BREAKING<br />NEWS"}</div><div class="tvb-bar">LIVE · FOOD NEWS 24</div></div>
            </div>
            <i class="bigtv-led"></i>
          </div>
@@ -453,6 +460,124 @@ function propHtml(prop) {
          <div class="loop-center">Tasted</div>`
       );
     }
+    case "kanban": {
+      const cols = ["Backlog", "Doing", "Review", "Done"];
+      const cards = [
+        ["Search", "yhossni"],
+        ["Chat", "mel-hamm"],
+        ["Orders", "aamraouy"],
+        ["Health", "motelti"],
+        ["Gateway", "ataai"],
+      ];
+      return open(
+        "kanban",
+        `<div class="kb-cols">${cols.map((c) => `<div class="kb-col"><b>${c}</b></div>`).join("")}</div>
+         ${cards
+           .map(([t, id], i) => `<div class="kb-card" style="--i:${i}"><span>${t}</span><i class="kb-head">${villagerSvg(id, { mood: "happy" })}</i></div>`)
+           .join("")}`
+      );
+    }
+    case "split-pie": {
+      const slices = [
+        ["Discovery", "#3355FF", "yhossni"],
+        ["Identity · edge", "#E8A33D", "ataai"],
+        ["Health", "#5BAE7E", "motelti"],
+        ["Social · chat", "#7A84A3", "mel-hamm"],
+        ["Restaurants", "#E0453A", "aamraouy"],
+      ];
+      const r = 92;
+      const pt = (a) => [(100 + Math.cos(a) * r).toFixed(1), (100 + Math.sin(a) * r).toFixed(1)];
+      const paths = slices
+        .map(([label, color], i) => {
+          const a0 = -Math.PI / 2 + (i / 5) * Math.PI * 2;
+          const a1 = -Math.PI / 2 + ((i + 1) / 5) * Math.PI * 2;
+          const mid = (a0 + a1) / 2;
+          const [x0, y0] = pt(a0);
+          const [x1, y1] = pt(a1);
+          const dx = (Math.cos(mid) * 12).toFixed(1);
+          const dy = (Math.sin(mid) * 12).toFixed(1);
+          return `<g class="sp-slice" style="--dx:${dx}px;--dy:${dy}px;--i:${i}"><path d="M100 100 L${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1} Z" fill="${color}" stroke="#0A1133" stroke-width="4" stroke-linejoin="round"/></g>`;
+        })
+        .join("");
+      const labels = slices
+        .map(([label, , id], i) => {
+          const mid = -Math.PI / 2 + ((i + 0.5) / 5) * Math.PI * 2;
+          const x = 50 + Math.cos(mid) * 50;
+          const y = 50 + Math.sin(mid) * 50;
+          return `<div class="sp-label" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--i:${i}"><b>${esc(label)}</b><span>${esc(id)}</span></div>`;
+        })
+        .join("");
+      return open(
+        "split-pie",
+        `<svg class="sp-svg" viewBox="0 0 200 200">${paths}<circle cx="100" cy="100" r="22" fill="#FFF4E6" stroke="#0A1133" stroke-width="4"/></svg><div class="sp-center">Tasted</div>${labels}`
+      );
+    }
+    case "owner-tags":
+      return open(
+        "owner-tags",
+        list(p.items)
+          .map((t, i) => `<span style="--i:${i}">${esc(t)}</span>`)
+          .join("")
+      );
+    case "week-board": {
+      const days = ["MON", "TUE", "WED", "THU", "FRI"];
+      return open(
+        "week-board",
+        `<div class="wb-title">THIS WEEK</div><div class="wb-days">${days
+          .map(
+            (d, i) =>
+              `<div class="wb-day" style="--i:${i}"><b>${d}</b>${i === 0 ? '<span class="wb-sync">WEEKLY SYNC</span>' : ""}<span class="wb-ping">DAILY</span>${
+                i === 2 ? '<span class="wb-blocker"><em>BLOCKER</em><strong>FIXED</strong></span>' : ""
+              }${i === 4 ? '<span class="wb-demo">DEMO CHECK</span>' : ""}</div>`
+          )
+          .join("")}</div>`
+      );
+    }
+    case "pr-pass": {
+      const plates = ["feat/search", "feat/chat", "fix/orders", "feat/health"];
+      return open(
+        "pr-pass",
+        `<i class="pp-counter"></i><b class="pp-main">MAIN</b>${plates
+          .map((t, i) => `<div class="pr-plate" style="--i:${i}"><i class="pr-dish"></i><span>${t}</span><em>APPROVED</em></div>`)
+          .join("")}`
+      );
+    }
+    case "git-graph":
+      return open(
+        "git-graph",
+        `<svg viewBox="0 0 400 200" class="gg-svg">
+           <path class="gg-main" d="M10 140 L390 140"/>
+           <path class="gg-br b1" d="M40 140 C70 140 70 70 110 70 L150 70 C190 70 190 140 220 140"/>
+           <path class="gg-br b2" d="M120 140 C150 140 150 40 190 40 L250 40 C290 40 290 140 320 140"/>
+           <path class="gg-br b3" d="M200 140 C225 140 225 95 255 95 L300 95 C330 95 330 140 360 140"/>
+           <g class="gg-dots"><circle cx="40" cy="140" r="8"/><circle cx="120" cy="140" r="8"/><circle cx="200" cy="140" r="8"/><circle cx="220" cy="140" r="9" class="m"/><circle cx="320" cy="140" r="9" class="m"/><circle cx="360" cy="140" r="9" class="m"/></g>
+           <text x="12" y="172">main</text>
+         </svg>
+         <div class="gg-count"><b data-count="90" data-suffix="+">90+</b><span>merges from all five</span></div>`
+      );
+    case "milestones": {
+      const ms = ["Foundation", "Core loop", "Real-time + health", "Hardening"];
+      return open(
+        "milestones",
+        `<i class="ms-road"></i>${ms
+          .map((m, i) => `<div class="ms-flag" style="left:${2 + i * 25}%;--i:${i}"><i></i><b>${String(i + 1).padStart(2, "0")}</b><span>${esc(m)}</span></div>`)
+          .join("")}<i class="ms-runner"></i><div class="ms-freeze">FEATURE FREEZE</div>`
+      );
+    }
+    case "freezer":
+      return open(
+        "freezer",
+        `<div class="fz-body"><div class="fz-door"><b>FEATURE FREEZE</b><i class="fz-handle"></i></div><div class="fz-inside"><span>dark mode?</span><span>one more filter</span><span>emoji picker</span></div></div><i class="fz-frost f1"></i><i class="fz-frost f2"></i><i class="fz-frost f3"></i>`
+      );
+    case "terminal": {
+      const lines = list(p.lines);
+      return open(
+        "terminal",
+        `<div class="tm-bar"><i></i><i></i><i></i><span>clean-stack test</span></div><div class="tm-body">${lines
+          .map((l, i) => `<div class="tm-line ${l.startsWith("$") ? "cmd" : l.startsWith("[OK]") ? "ok" : ""}" style="--i:${i}">${esc(l)}</div>`)
+          .join("")}<i class="tm-caret"></i></div>`
+      );
+    }
     case "nameplate":
       return open("nameplate", `<b>${esc(p.name)}</b><span>${esc(p.role)}</span>`);
     case "steam-bowls":
@@ -514,7 +639,7 @@ function hudHtml(h) {
     case "footage":
       return `<div class="hud hud-footage"><span><i></i>REC</span><b>${esc(h.label || "FILE FOOTAGE")}</b></div>`;
     case "loop-hud": {
-      const items = ["Discover", "Engage", "Connect", "Order", "Health"];
+      const items = h.items || ["Discover", "Engage", "Connect", "Order", "Health"];
       return `<div class="hud hud-loop">${items
         .map((t) => `<span class="${t.toLowerCase() === h.active ? "on" : ""}">${t}</span>`)
         .join("<i>›</i>")}</div>`;
@@ -589,7 +714,7 @@ export function renderCover() {
       <div class="cover-burst"></div>
       <div class="cover-mast">
         <div class="cover-brand">Tasted<span>Comics</span></div>
-        <div class="cover-issue"><b>#01</b><span>Dec 2026</span><span>4 chapters</span></div>
+        <div class="cover-issue"><b>#01</b><span>Dec 2026</span><span>5 chapters</span></div>
       </div>
       <h1 class="cover-title">What should<br />we eat?</h1>
       <p class="cover-sub">The gap between wanting to eat and actually ordering.</p>

@@ -43,6 +43,8 @@ const interview = (active, text) => ({
   bubbles: [{ who: "ataai", x: 38, y: 20, w: 58, text }],
 });
 
+export { TICKER };
+
 export const chapter4 = [
   /* ================================================================ */
   /* CHAPTER 04 — BREAKING NEWS                                        */
@@ -433,12 +435,12 @@ export const chapter4 = [
     },
   },
   {
-    id: "sign-off",
+    id: "stay-with-us",
     chapter: CHAPTER,
-    title: "Back to your show",
-    cue: "Sign-off: the five on air together. Back on the couch, the viewers have already ordered. Close the presentation here.",
+    title: "Stay with us",
+    cue: "No sign-off: the broadcast keeps going. The anchor teases the next segment, and the tech lead hands over to the PM.",
     comic: {
-      ...head("FOOD NEWS 24. SIGNING OFF.", "wide"),
+      ...head("FOOD NEWS 24. STILL LIVE.", "wide"),
       panels: [
         {
           area: "a",
@@ -448,14 +450,14 @@ export const chapter4 = [
             { id: "ghita", x: -2, h: 56, bottom: 14, mood: "happy", hold: "mic" },
             { id: "yhossni", x: 20, h: 42, bottom: 14, mood: "happy", pose: "wave" },
             { id: "ataai", x: 34, h: 42, bottom: 14, mood: "excited", pose: "cheer" },
-            { id: "motelti", x: 48, h: 42, bottom: 14, mood: "happy", pose: "wave" },
+            { id: "motelti", x: 48, h: 42, bottom: 14, mood: "surprised", pose: "point", fx: "exclaim" },
             { id: "mel-hamm", x: 62, h: 42, bottom: 14, mood: "happy", pose: "hip" },
             { id: "aamraouy", x: 76, h: 42, bottom: 14, mood: "excited", pose: "cheer" },
           ],
-          hud: [{ type: "broadcast", kicker: "LIVE", headline: "FROM SCROLL TO TABLE. AND BACK.", ticker: TICKER }],
+          hud: [{ type: "broadcast", kicker: "COMING UP", headline: "HOW DID FIVE PEOPLE PULL THIS OFF?", ticker: TICKER }],
           bubbles: [
-            { who: "Ghita", x: 3, y: 12, w: 30, text: "That was Food News 24. Back to your show." },
-            { who: "ataai", x: 52, y: 12, w: 34, text: "Or just open Tasted." },
+            { who: "Ghita", x: 3, y: 10, w: 34, text: "Stay with us. Next: how did five people actually pull this off?" },
+            { who: "ataai", x: 54, y: 10, w: 34, text: "Don't ask me. Ask our PM." },
           ],
         },
         {
@@ -469,11 +471,11 @@ export const chapter4 = [
             { id: "imane", x: 66, h: 46, bottom: 8, mood: "happy", hold: "bowl" },
           ],
           bubbles: [
-            { who: "Nora", x: 4, y: 14, w: 40, text: "So... ramen?" },
-            { who: "Ali", x: 46, y: 22, w: 46, text: "Already ordered." },
+            { who: "Nora", x: 4, y: 14, w: 40, text: "Don't change the channel." },
+            { who: "Ali", x: 46, y: 22, w: 46, text: "Ordered ramen. I'm staying." },
           ],
           caption: { text: "MEANWHILE, BACK ON THE COUCH...", pos: "top" },
-          sfx: [{ text: "STAY TASTED.", x: 14, y: 44, rot: -5, size: 64, kind: "stamp", color: "#2944CC", sound: "tada" }],
+          sfx: [{ text: "STAY TUNED!", x: 14, y: 44, rot: -5, size: 64, kind: "stamp", color: "#E0453A", sound: "thud" }],
         },
       ],
     },

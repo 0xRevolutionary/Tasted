@@ -1,8 +1,11 @@
-# Tasted — comic story (chapters 1–4)
+# Tasted — comic story (chapters 1–5)
 
-An animated comic-book version of the problem story: a cover and 19 pages, in
-four chapters. Chapter 04, "Breaking news" (pages 10–19), introduces the team
-and walks through the product loop. The other presentation folders (`animatic/`, `animatic-story/`)
+An animated comic-book version of the problem story: a cover and 26 pages, in
+five chapters. Chapter 04, "Breaking news" (pages 10–19), introduces the team
+and walks through the product loop. Chapter 05, "Behind the scenes" (pages
+20–26), stays on the same broadcast: the anchor interviews the PM about how the
+team ran the project. The broadcast never signs off, so it can carry on into
+the rest of the presentation. The other presentation folders (`animatic/`, `animatic-story/`)
 are not touched by this one.
 
 ## Run
@@ -61,7 +64,25 @@ playing and the page fills in at once. Press it again to turn the page.
   The monkey gives a one-line intro, then the member who built that step keeps
   "cooking" it in the lab panel for as long as the presenter talks. Talking
   points are on the cue card (`C`).
-- **Page 19:** sign-off with the whole team; the viewers have already ordered.
+- **Page 19:** "Stay with us": the anchor teases the next segment, and the tech
+  lead hands over to the PM. No sign-off.
+
+## Chapter 05 — Behind the scenes
+
+Same format as the tech lead's interview, with the PM (motelti, the leopard).
+The content comes from the v4 defense deck, slides 49–51.
+
+- **Page 20:** the PM joins the anchor: "Five moves. Like the product, it loops."
+  A kanban board shows the plan.
+- **Pages 21–25:** one page per part of the process, each pausable like
+  pages 14–18:
+  - **Split:** by bounded context, one owner per flow, frontend shared.
+  - **Rhythm:** weekly sync, Discord every day, blockers triaged the same day.
+  - **Review:** a branch per feature, one review before merge, 90+ merges.
+  - **Milestones:** foundation, core loop, real-time + health, hardening.
+  - **Freeze:** feature freeze, then one clean-stack test.
+- **Page 26:** the interview wraps, "More after the break", and the viewers
+  keep watching.
 
 ## Cast
 
@@ -96,7 +117,8 @@ no image files: each panel picks a mood and a pose.
 
 ## Editing pages
 
-`src/comic-story.js` (pages 1–9) and `src/chapter4.js` (pages 10–19) hold
+`src/comic-story.js` (pages 1–9), `src/chapter4.js` (pages 10–19) and
+`src/chapter5.js` (pages 20–26) hold
 every panel, cast member, phone, bubble, caption and SFX. Every position is a %
 of the panel. The schema is at the top of `comic-story.js`; chapter 4's extras
 (`hud`, `camera`, `script`, `then`, `exit: "tv"`) are documented at the top of

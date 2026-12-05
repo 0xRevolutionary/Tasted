@@ -48,7 +48,12 @@ The repo also contains:
   `next_chapters.md`. Pages 1–9 are untouched: same data, and they render the
   same HTML as before (checked against the pass 2 code).
 
-The comic has a **cover + 4 chapters, 19 animated pages**:
+- Pass 4 added **Chapter 05 — Behind the scenes** (pages 20–26) from
+  `5th_chap.md`, and changed page 19 from a sign-off into a "stay with us"
+  tease, so the news broadcast keeps running through the rest of the slides.
+  Pages 1–18 are unchanged.
+
+The comic has a **cover + 5 chapters, 26 animated pages**:
 
 | Page | Chapter | Purpose |
 |---:|---|---|
@@ -70,7 +75,14 @@ The comic has a **cover + 4 chapters, 19 animated pages**:
 | 16 | 04 — Breaking news | 3 · Connect — monkey + wolf (ataai, mel-hamm) |
 | 17 | 04 — Breaking news | 4 · Order — squirrel (aamraouy, restaurant) |
 | 18 | 04 — Breaking news | 5 · Health — leopard (motelti, PM) |
-| 19 | 04 — Breaking news | Sign-off with the whole team; viewers have already ordered |
+| 19 | 04 — Breaking news | "Stay with us": the tech lead hands over to the PM (no sign-off) |
+| 20 | 05 — Behind the scenes | The anchor interviews the PM (leopard); kanban "the plan" |
+| 21 | 05 — Behind the scenes | 1 · Split — by bounded context, one owner per flow |
+| 22 | 05 — Behind the scenes | 2 · Rhythm — weekly sync, daily Discord, blocker triage |
+| 23 | 05 — Behind the scenes | 3 · Review — branch per feature, one review, 90+ merges |
+| 24 | 05 — Behind the scenes | 4 · Milestones — foundation, core loop, real-time + health, hardening |
+| 25 | 05 — Behind the scenes | 5 · Freeze — feature freeze, clean-stack test |
+| 26 | 05 — Behind the scenes | "More after the break"; the broadcast stays on |
 
 Contact sheet: `animatic-comic/contact-sheet.png`
 
@@ -117,6 +129,7 @@ animatic-comic/
 │   ├── main.js                # page flow, 3D page turn, keys, ?page= deep link
 │   ├── comic-story.js         # pages 1–9 (source of truth, schema at top), then chapter 4
 │   ├── chapter4.js            # pages 10–19: breaking news, team, the five-step loop
+│   ├── chapter5.js            # pages 20–26: the PM interview, how the team worked
 │   ├── comic.js               # cover + page renderer, scenery/props/phones, timeline, bubble tails
 │   ├── villagers.js           # cast generator: species, moods, poses, held items, ghosts
 │   ├── voice.js               # Animalese-style blips per speaker + synthesized SFX
@@ -205,6 +218,19 @@ Still open:
   holds while the lab panel keeps looping, so the real tech lead can talk as
   long as needed. Talking points are on the cue card (`C`).
 
+## 6c. What pass 4 added (chapter 05)
+
+- The PM interview mirrors the tech lead's: `interview()` panel with a step
+  bar (`loop-hud` with custom `items`), a looping behind-the-scenes panel, and
+  a result panel. Content and cue-card talking points come from the v4 deck,
+  slides 49–51 and their speaker notes.
+- New props: `kanban`, `split-pie`, `owner-tags`, `week-board`, `pr-pass`,
+  `git-graph`, `milestones`, `freezer`, `terminal`; phone `team-chat`;
+  `bigtv` accepts `live: true` and `title` (the TV already on the news).
+- Progress pips are smaller so 26 pages fit in the control bar.
+- The broadcast is meant to continue: new chapters should open on Food News 24
+  and end on a tease, not a sign-off.
+
 ## 7. Improvement priorities (next pass)
 
 1. Rehearse on the real presentation machine at full screen. Adjust the pacing
@@ -260,6 +286,12 @@ label. Keep the four captions short.
 ### Page 9 — The Ending
 The same four friends, same Friday, now with dinner and a movie. “They ordered.
 They watched the movie.” Close on “From scroll to table.” and the loop chips.
+
+### Pages 20–26 — Chapter 05, Behind the scenes
+The same broadcast. The anchor interviews the PM (leopard) about how the team
+managed the work, in the same format as the tech lead: one pausable page per
+part of the process (split, rhythm, review, milestones, freeze). Keep the PM's
+lines short; the real PM talks over the footage. Page 26 goes to a break.
 
 ### Pages 10–19 — Chapter 04, Breaking news
 New arc. Over the shoulder of five viewers, the TV is the focal point; the
