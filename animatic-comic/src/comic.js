@@ -578,6 +578,57 @@ function propHtml(prop) {
           .join("")}<i class="tm-caret"></i></div>`
       );
     }
+    case "bar-chart": {
+      const items = list(p.items);
+      const max = p.max || Math.max(...items.map((it) => it.v));
+      return open(
+        "bar-chart",
+        `<div class="bc-card"><div class="bc-title">${esc(p.title || "")}</div>${p.sub ? `<div class="bc-sub">${esc(p.sub)}</div>` : ""}<div class="bc-rows">${items
+          .map(
+            (it, i) =>
+              `<div class="bc-row${it.hl ? ` hl-${it.hl}` : ""}" style="--i:${i};--w:${((it.v / max) * 100).toFixed(1)}%"><span class="bc-label">${esc(it.label)}</span><span class="bc-track"><i class="bc-bar"></i></span><b class="bc-val">${esc(String(it.v))}${p.of ? `<small>/${p.of}</small>` : ""}</b></div>`
+          )
+          .join("")}</div></div>`
+      );
+    }
+    case "donut": {
+      const items = list(p.items);
+      const total = items.reduce((n, it) => n + it.v, 0);
+      let acc = 0;
+      const stops = items
+        .map((it) => {
+          const a0 = (acc / total) * 100;
+          acc += it.v;
+          return `${it.color} ${a0.toFixed(2)}% ${((acc / total) * 100).toFixed(2)}%`;
+        })
+        .join(", ");
+      return open(
+        "donut",
+        `<div class="dn-ring" style="background:conic-gradient(${stops})"><div class="dn-hole"><b>${esc(p.big || String(total))}</b><span>${esc(p.label || "")}</span></div></div>
+         <ul class="dn-legend">${items
+           .map((it, i) => `<li style="--i:${i}"><i style="background:${it.color}"></i>${esc(it.label)}<b>${it.v}</b></li>`)
+           .join("")}</ul>`
+      );
+    }
+    case "stat-card":
+      return open(
+        "stat-card",
+        `<div class="st-big">${esc(p.big)}</div><div class="st-label">${esc(p.label)}</div>${p.sub ? `<div class="st-sub">${esc(p.sub)}</div>` : ""}`
+      );
+    case "quotes":
+      return open(
+        "quotes",
+        `<div class="qt-kicker">IN THEIR WORDS</div>${list(p.items)
+          .map((q, i) => `<blockquote class="qt" style="--i:${i};--n:${list(p.items).length}">“${esc(q)}”</blockquote>`)
+          .join("")}<div class="qt-src">${esc(p.source || "open survey answers")}</div>`
+      );
+    case "need-map":
+      return open(
+        "need-map",
+        `<div class="nm-head"><span>WHAT THEY TOLD US</span><span>WHAT TASTED DOES</span></div>${list(p.items)
+          .map(([need, fix], i) => `<div class="nm-row" style="--i:${i}"><span class="nm-need">${esc(need)}</span><i class="nm-arrow"></i><span class="nm-fix">${esc(fix)}</span></div>`)
+          .join("")}`
+      );
     case "nameplate":
       return open("nameplate", `<b>${esc(p.name)}</b><span>${esc(p.role)}</span>`);
     case "steam-bowls":
@@ -714,7 +765,7 @@ export function renderCover() {
       <div class="cover-burst"></div>
       <div class="cover-mast">
         <div class="cover-brand">Tasted<span>Comics</span></div>
-        <div class="cover-issue"><b>#01</b><span>Dec 2026</span><span>5 chapters</span></div>
+        <div class="cover-issue"><b>#01</b><span>Dec 2026</span><span>6 chapters</span></div>
       </div>
       <h1 class="cover-title">What should<br />we eat?</h1>
       <p class="cover-sub">The gap between wanting to eat and actually ordering.</p>

@@ -53,7 +53,13 @@ The repo also contains:
   tease, so the news broadcast keeps running through the rest of the slides.
   Pages 1–18 are unchanged.
 
-The comic has a **cover + 5 chapters, 26 animated pages**:
+- Pass 5 added **Chapter 07 — The data** (pages 27–33) from `7th_chap.md`
+  and the survey CSV, plus page navigation (clickable progress squares and a
+  page index on `P`). **Chapter 06 is not built yet:** it will introduce the
+  app around the demo video the team is recording, and goes between 05 and 07
+  (`comic-story.js` has a marker). Pages 1–26 are unchanged.
+
+The comic has a **cover + 6 chapters (01–05, 07), 33 animated pages**:
 
 | Page | Chapter | Purpose |
 |---:|---|---|
@@ -83,6 +89,13 @@ The comic has a **cover + 5 chapters, 26 animated pages**:
 | 24 | 05 — Behind the scenes | 4 · Milestones — foundation, core loop, real-time + health, hardening |
 | 25 | 05 — Behind the scenes | 5 · Freeze — feature freeze, clean-stack test |
 | 26 | 05 — Behind the scenes | "More after the break"; the broadcast stays on |
+| 27 | 07 — The data | The anchor interviews the wolf: 33 answers, 28 lovers + 5 businesses |
+| 28 | 07 — The data | 1 · Discovery — 22/28 on social; delivery apps last |
+| 29 | 07 — The data | 2 · Handoff — 10 Googled, 7 went, 5 gave up, 4 delivery app |
+| 30 | 07 — The data | 3 · Features — order from the post is #1 (17/28) |
+| 31 | 07 — The data | 4 · Business — word of mouth; can't track posts to orders; split interest |
+| 32 | 07 — The data | 5 · Verdict — 18/28 would use Tasted; open answers |
+| 33 | 07 — The data | Need → solution map; the broadcast stays on |
 
 Contact sheet: `animatic-comic/contact-sheet.png`
 
@@ -130,6 +143,7 @@ animatic-comic/
 │   ├── comic-story.js         # pages 1–9 (source of truth, schema at top), then chapter 4
 │   ├── chapter4.js            # pages 10–19: breaking news, team, the five-step loop
 │   ├── chapter5.js            # pages 20–26: the PM interview, how the team worked
+│   ├── chapter7.js            # pages 27–33: the survey interview (chapter 06 still to come)
 │   ├── comic.js               # cover + page renderer, scenery/props/phones, timeline, bubble tails
 │   ├── villagers.js           # cast generator: species, moods, poses, held items, ghosts
 │   ├── voice.js               # Animalese-style blips per speaker + synthesized SFX
@@ -230,6 +244,18 @@ Still open:
 - Progress pips are smaller so 26 pages fit in the control bar.
 - The broadcast is meant to continue: new chapters should open on Food News 24
   and end on a tease, not a sign-off.
+
+## 6d. What pass 5 added (chapter 07 + navigation)
+
+- Survey interview with the wolf. Every figure is from
+  ` Sondage food (2 min).csv`; the derivation is in the cue texts and the
+  header of `chapter7.js`. Keep it honest: N=33 pilot, restaurant answers are
+  split, no pricing conclusions.
+- New props: `bar-chart` (animated bars, `hl: good | key | bad`), `donut`,
+  `stat-card`, `quotes` (cycling), `need-map`.
+- Navigation: progress squares are buttons (click to jump); **Pages** / `P`
+  opens a page index grouped by chapter; `Esc` closes it. Jumps use the
+  normal page turn and play the page from the start.
 
 ## 7. Improvement priorities (next pass)
 

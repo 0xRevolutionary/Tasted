@@ -15,6 +15,10 @@ const cueCard = document.getElementById("cue-card");
 const cueKicker = document.getElementById("cue-kicker");
 const cueTitle = document.getElementById("cue-title");
 const cueText = document.getElementById("cue-text");
+const pagesToggle = document.getElementById("pages-toggle");
+const pageIndex = document.getElementById("page-index");
+const pageIndexBody = document.getElementById("page-index-body");
+const pageIndexClose = document.getElementById("page-index-close");
 
 const TURN_SECONDS = 1.05;
 
@@ -23,6 +27,7 @@ let started = false;
 let cueVisible = false;
 let turning = false;
 let comicController = null;
+let indexVisible = false;
 
 /* ------------------------------------------------------------------ */
 /* Pages                                                               */
@@ -62,7 +67,7 @@ function renderProgress() {
     .map((step, i) => {
       const state = i < current ? "done" : i === current ? "active" : "";
       const chapterStart = i > 0 && steps[i - 1].chapter !== step.chapter ? " gap" : "";
-      return `<i class="${state}${chapterStart}" title="${step.title}"></i>`;
+      return `<button type="button" class="pip ${state}${chapterStart}" data-index="${i}" title="${String(i + 1).padStart(2, "0")} · ${step.title}" aria-label="Go to page ${i + 1}: ${step.title}"></button>`;
     })
     .join("");
 }
@@ -72,7 +77,7 @@ function updateChrome() {
     stepCount.textContent = "Cover";
     cueKicker.textContent = "Tasted Comics · Issue 01";
     cueTitle.textContent = "What should we eat?";
-    cueText.textContent = "Five chapters: the couch, the kitchen, the bridge, the breaking news, behind the scenes. Each page pauses for you.";
+    cueText.textContent = "The couch, the kitchen, the bridge, the breaking news, behind the scenes, the data. Each page pauses for you. Press P to jump to any page.";
   } else {
     const step = steps[current];
     stepCount.textContent = `Page ${String(current + 1).padStart(2, "0")} / ${String(steps.length).padStart(2, "0")}`;
@@ -83,6 +88,41 @@ function updateChrome() {
   renderProgress();
   nextBtn.innerHTML = current === steps.length - 1 ? "Restart ↺" : current < 0 ? "Open ▶" : "Continue ▶";
   backBtn.disabled = current <= 0;
+}
+
+/* Page index: every page, grouped by chapter; click to jump. */
+function renderPageIndex() {
+  const groups = [];
+  steps.forEach((step, i) => {
+    if (!groups.length || groups[groups.length - 1].chapter !== step.chapter) groups.push({ chapter: step.chapter, pages: [] });
+    groups[groups.length - 1].pages.push({ step, i });
+  });
+  pageIndexBody.innerHTML = groups
+    .map(
+      (g) =>
+        `<section class="pi-chapter"><h3>${g.chapter}</h3>${g.pages
+          .map(
+            ({ step, i }) =>
+              `<button type="button" class="pi-page${i === current ? " current" : ""}" data-index="${i}"><em>${String(i + 1).padStart(2, "0")}</em>${step.title}</button>`
+          )
+          .join("")}</section>`
+    )
+    .join("");
+}
+
+function setIndexVisible(value) {
+  indexVisible = value;
+  if (value) renderPageIndex();
+  pageIndex.classList.toggle("visible", value);
+  pageIndex.setAttribute("aria-hidden", String(!value));
+}
+
+/** Jump straight to any page (from the pips or the page index). */
+function jumpTo(index) {
+  setIndexVisible(false);
+  if (turning || index === current) return;
+  started = true;
+  goToStep(index);
 }
 
 function setCueVisible(value) {
@@ -281,6 +321,14 @@ function start() {
 nextBtn.addEventListener("click", nextStep);
 backBtn.addEventListener("click", prevStep);
 cueToggle.addEventListener("click", () => setCueVisible(!cueVisible));
+pagesToggle.addEventListener("click", () => setIndexVisible(!indexVisible));
+pageIndexClose.addEventListener("click", () => setIndexVisible(false));
+const onJumpClick = (event) => {
+  const target = event.target.closest("[data-index]");
+  if (target) jumpTo(Number(target.dataset.index));
+};
+progress.addEventListener("click", onJumpClick);
+pageIndexBody.addEventListener("click", onJumpClick);
 voiceToggle.addEventListener("click", () => {
   const next = !isVoiceEnabled();
   setVoiceEnabled(next);
@@ -291,6 +339,14 @@ voiceToggle.addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", (event) => {
+  if (event.key.toLowerCase() === "p") {
+    setIndexVisible(!indexVisible);
+    return;
+  }
+  if (indexVisible) {
+    if (event.code === "Escape") setIndexVisible(false);
+    return;
+  }
   if (event.target instanceof HTMLButtonElement && (event.code === "Space" || event.code === "Enter")) {
     // Let the focused button handle its own activation, but keep Space/Enter
     // meaning "continue" for the presenter.

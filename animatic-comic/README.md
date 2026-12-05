@@ -1,7 +1,8 @@
-# Tasted — comic story (chapters 1–5)
+# Tasted — comic story (chapters 1–5 and 7)
 
-An animated comic-book version of the problem story: a cover and 26 pages, in
-five chapters. Chapter 04, "Breaking news" (pages 10–19), introduces the team
+An animated comic-book version of the problem story: a cover and 33 pages.
+Chapter 06 (the app demo, built around the recorded video) is still to come
+and will sit between chapters 05 and 07. Chapter 04, "Breaking news" (pages 10–19), introduces the team
 and walks through the product loop. Chapter 05, "Behind the scenes" (pages
 20–26), stays on the same broadcast: the anchor interviews the PM about how the
 team ran the project. The broadcast never signs off, so it can carry on into
@@ -28,6 +29,7 @@ filled in (handy when rehearsing).
 | Next page | **Continue** / `Space` / `Enter` / `→` |
 | Previous page | **Back** / `←` |
 | Presenter cue | **Cue** / `C` |
+| Jump to any page | click a progress square, or **Pages** / `P` for the page index (`Esc` closes) |
 | Restart | **Restart** (last page) / `R` |
 | Voice + sound effects | **Sound off/on** |
 
@@ -84,6 +86,27 @@ The content comes from the v4 defense deck, slides 49–51.
 - **Page 26:** the interview wraps, "More after the break", and the viewers
   keep watching.
 
+## Chapter 07 — The data
+
+The anchor interviews mel-hamm (the wolf) about the survey
+(` Sondage food (2 min).csv` at the repo root: 33 answers, Nov 26 – Dec 5,
+28 food lovers and 5 food businesses, all consented to anonymous use). Same
+format as the other interviews; figures and talking points are on the cue card.
+
+- **Page 27:** "We asked. 33 people, in nine days."
+- **Page 28 · Discovery:** 22/28 discover food on Instagram, TikTok or food
+  blogs; delivery apps come last (7/28).
+- **Page 29 · Handoff:** last time they wanted a dish seen online, 10 Googled
+  the restaurant, 7 went there, 5 gave up, 4 used a delivery app.
+- **Page 30 · Features:** ordering from the post is the top feature (17/28
+  rate it 4–5 out of 5).
+- **Page 31 · Business:** word of mouth for 4 of 5; 3 of 5 can't clearly track
+  posts to orders; interest in an order button and pricing are split.
+- **Page 32 · Verdict:** 18/28 would probably or definitely use Tasted; quotes.
+- **Page 33:** each finding mapped to what Tasted does.
+
+It is a pilot survey: present it as directional, not as a market study.
+
 ## Cast
 
 Original cozy animal characters, drawn as SVG by `src/villagers.js`. There are
@@ -117,8 +140,8 @@ no image files: each panel picks a mood and a pose.
 
 ## Editing pages
 
-`src/comic-story.js` (pages 1–9), `src/chapter4.js` (pages 10–19) and
-`src/chapter5.js` (pages 20–26) hold
+`src/comic-story.js` (pages 1–9), `src/chapter4.js` (pages 10–19),
+`src/chapter5.js` (pages 20–26) and `src/chapter7.js` (pages 27–33) hold
 every panel, cast member, phone, bubble, caption and SFX. Every position is a %
 of the panel. The schema is at the top of `comic-story.js`; chapter 4's extras
 (`hud`, `camera`, `script`, `then`, `exit: "tv"`) are documented at the top of

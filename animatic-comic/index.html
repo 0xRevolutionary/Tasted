@@ -19,6 +19,14 @@
           <div class="cue-hint">Press C to hide the cue</div>
         </aside>
 
+        <aside class="page-index" id="page-index" aria-hidden="true">
+          <div class="pi-head">
+            <b>Pages</b><span>Click a page to jump to it. P or Esc to close.</span>
+            <button class="comic-btn comic-btn-small pi-close" id="page-index-close" type="button">Close</button>
+          </div>
+          <div class="pi-body" id="page-index-body"></div>
+        </aside>
+
         <footer class="controls">
           <div class="control-left">
             <span class="step-count" id="step-count">Cover</span>
@@ -27,6 +35,7 @@
           <div class="control-right">
             <button class="comic-btn comic-btn-small" id="voice-toggle" type="button" aria-pressed="false">Sound off</button>
             <button class="comic-btn comic-btn-small" id="cue-toggle" type="button">Cue</button>
+            <button class="comic-btn comic-btn-small" id="pages-toggle" type="button">Pages</button>
             <button class="comic-btn" id="back" type="button">◀ Back</button>
             <button class="comic-btn comic-btn-primary" id="next" type="button">Continue ▶</button>
           </div>
