@@ -1,5 +1,5 @@
 import gsap from "gsap";
-import { villagerSvg, ghostSvg, castIdFromName } from "./villagers.js";
+import { villagerSvg, ghostSvg, castIdFromName, CAST } from "./villagers.js";
 
 const esc = (value) =>
   String(value)
@@ -150,6 +150,19 @@ function phoneScreen(type) {
         <div class="cph-order-row cph-anim">Maya · Spicy Miso Ramen</div>
         <div class="cph-note cph-anim">Just now · #1042</div>
         <div class="cph-btn cph-anim">Accept request</div>`;
+    case "tasted-search":
+      return `
+        <div class="cph-head cph-app-tasted">Tasted</div>
+        <div class="cph-search cph-anim">ramen near me</div>
+        ${row("Atlas Ramen<em>0.8 km</em>")}
+        ${row("Spicy miso<em>♥ 3.1k</em>")}
+        ${row("Liked by friends<em>4</em>")}`;
+    case "health":
+      return `
+        <div class="cph-head cph-app-tasted">My health</div>
+        <div class="cph-ring cph-anim"><b data-count="1580" data-suffix="">0</b><small>/ 2,100 kcal</small></div>
+        ${row("Spicy miso<em>520</em>")}
+        ${row("Protein<em>on track</em>")}`;
     case "chat":
       return `
         <div class="cph-head cph-app-tasted">Atlas Ramen House</div>
@@ -215,6 +228,30 @@ function sceneHtml(scene) {
       return `<div class="bg bg-end"><i class="star s1"></i><i class="star s2"></i><i class="star s3"></i><i class="star s4"></i><i class="star s5"></i></div>`;
     case "street":
       return `<div class="bg bg-street"><div class="bg-shopfront"><span>ATLAS</span></div><div class="bg-floor"></div></div>`;
+    case "tvroom":
+      return `
+        <div class="bg bg-tvroom">
+          <div class="bg-window tv-win-l"><i class="moon"></i><i class="star s1"></i><i class="star s3"></i><i class="city"></i></div>
+          <div class="bg-frame tv-frame-r"></div>
+          <div class="tvroom-glow"></div>
+          <div class="bg-floor"></div>
+        </div>`;
+    case "studio":
+      return `
+        <div class="bg bg-studio">
+          <div class="studio-lights"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="studio-logo">FN<b>24</b></div>
+          <div class="bg-floor"></div>
+        </div>`;
+    case "lab":
+      return `
+        <div class="bg bg-lab">
+          <div class="lab-sign">TEST KITCHEN</div>
+          <div class="lab-shelf"><i class="flask f1"></i><i class="flask f2"></i><i class="flask f3"></i><i class="flask f4"></i><i class="flask f5"></i></div>
+          <div class="bg-floor"></div>
+        </div>`;
+    case "dossier":
+      return `<div class="bg bg-dossier"></div>`;
     default:
       return `<div class="bg bg-plain"></div>`;
   }
@@ -308,6 +345,116 @@ function propHtml(prop) {
       );
     case "wordmark":
       return open("wordmark", "Tasted");
+    case "bigtv":
+      return open(
+        "bigtv",
+        `<div class="bigtv-frame">
+           <div class="tv-screen bigtv-screen">
+             <div class="tv-show"><b>COZY COOKING</b><span>Season 2 · Episode 7</span><i class="tv-show-pot"></i></div>
+             <div class="tv-breaking"><div class="tvb-static"></div><div class="tvb-logo">FN<b>24</b></div><div class="tvb-title">BREAKING<br />NEWS</div><div class="tvb-bar">LIVE · FOOD NEWS 24</div></div>
+           </div>
+           <i class="bigtv-led"></i>
+         </div>
+         <i class="bigtv-stand"></i>`
+      );
+    case "couchback":
+      return open("couchback", `<i class="cb-back"></i><i class="cb-arm l"></i><i class="cb-arm r"></i>`);
+    case "newsdesk":
+      return open("newsdesk", `<i class="desk-top"></i><div class="desk-front"><span>FN<b>24</b></span></div>`);
+    case "studio-screen":
+      return open("studio-screen", `<div class="ss-inner"><b>${esc(p.title || "")}</b><span>${esc(p.sub || "")}</span></div>`);
+    case "armchair":
+      return open("armchair", `<i class="ac-back"></i><i class="ac-seat"></i><i class="ac-arm l"></i><i class="ac-arm r"></i>`);
+    case "coffee-table":
+      return open("coffee-table", `<i class="ct-top"></i><i class="ct-mug"></i><i class="ct-leg"></i>`);
+    case "lab-bench":
+      return open("lab-bench", `<i class="lb-top"></i><i class="burner b1"></i><i class="burner b2"></i><i class="beaker k1"></i><i class="beaker k2"></i><i class="beaker k3"></i>`);
+    case "cauldron":
+      return open(
+        "cauldron",
+        `<i class="cd-pot"></i><i class="cd-soup"></i><i class="cd-bubble u1"></i><i class="cd-bubble u2"></i><i class="cd-bubble u3"></i><i class="steam s1"></i><i class="steam s2"></i><i class="steam s3"></i>${p.label ? `<b class="cd-label">${esc(p.label)}</b>` : ""}`
+      );
+    case "ingredients":
+      return open(
+        "ingredients",
+        list(p.items)
+          .map((t, i) => `<span class="ing" style="--i:${i};--x:${(i % 3) * 30 + 4}%">${esc(t)}</span>`)
+          .join("")
+      );
+    case "search-cards":
+      return open(
+        "search-cards",
+        `<div class="sc-bar">${esc(p.query || "ramen near me")}<i></i></div>` +
+          list(p.items)
+            .map((t, i) => `<div class="sc-card" style="--i:${i}"><i></i><span>${esc(t)}</span></div>`)
+            .join("")
+      );
+    case "comments":
+      return open("comments", list(p.items).map((t, i) => `<div class="cm" style="--i:${i}">${esc(t)}</div>`).join(""));
+    case "post-plates":
+      return open(
+        "post-plates",
+        `<div class="pp-card"><img src="/app/ramen.jpg" alt="" /><b>♥ 3.1k</b><span>87 comments</span></div>`
+      );
+    case "chat-pipe":
+      return open(
+        "chat-pipe",
+        `<i class="cp-pipe"></i><b class="cp-label">${esc(p.label || "REAL-TIME")}</b>
+         <span class="cp-msg m1">Is it spicy?</span><span class="cp-msg m2 r">A little. Lighter?</span><span class="cp-msg m3">Perfect!</span>
+         <i class="cp-dot d1"></i><i class="cp-dot d2"></i>`
+      );
+    case "order-pass":
+      return open(
+        "order-pass",
+        `<i class="op-rail"></i>${[1041, 1042, 1043, 1044]
+          .map((n, i) => `<div class="op-ticket" style="--i:${i}"><b>#${n}</b><small>${["Spicy Miso", "Tonkotsu", "Gyoza ×6", "Matcha"][i]}</small></div>`)
+          .join("")}<i class="op-bell"></i>`
+      );
+    case "scale":
+      return open(
+        "scale",
+        `<div class="sl-scale"><i class="sl-bowl"></i><i class="sl-base"></i><b class="sl-read">520 kcal</b></div>
+         <div class="sl-macros">${[
+           ["Protein", 72],
+           ["Carbs", 54],
+           ["Fat", 38],
+         ]
+           .map(([k, v], i) => `<div class="sl-row" style="--v:${v}%;--i:${i}"><span>${k}</span><i><em></em></i></div>`)
+           .join("")}<div class="sl-goal">Goal: 2,100 kcal · on track</div></div>`
+      );
+    case "recipe":
+      return open(
+        "recipe",
+        `<div class="rc-card"><div class="rc-kicker">RECIPE</div><div class="rc-title">${esc(p.title)}</div><ul>${list(p.items)
+          .map((t, i) => `<li style="--i:${i}">${esc(t)}</li>`)
+          .join("")}</ul><div class="rc-chef">Chef: ${list(p.chefs)
+          .map((id) => `<b>${esc(CAST[id]?.name || id)}</b>`)
+          .join(" + ")}</div></div>`
+      );
+    case "loop5": {
+      const nodes = [
+        ["Discover", "yhossni"],
+        ["Engage", "mel-hamm"],
+        ["Connect", "ataai"],
+        ["Order", "aamraouy"],
+        ["Health", "motelti"],
+      ];
+      return open(
+        "loop5",
+        `<svg class="loop-ring" viewBox="0 0 400 400"><circle cx="200" cy="200" r="140" fill="none" stroke="#3355FF" stroke-width="5" stroke-dasharray="14 12" opacity=".75"/></svg>
+         ${nodes
+           .map(([label, id], i) => {
+             const a = -Math.PI / 2 + (i / nodes.length) * Math.PI * 2;
+             const x = 50 + Math.cos(a) * 35;
+             const y = 50 + Math.sin(a) * 35;
+             return `<div class="l5-node" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--i:${i}"><div class="l5-head">${villagerSvg(id, { mood: "happy" })}</div><span class="loop-chip">${label}</span></div>`;
+           })
+           .join("")}
+         <div class="loop-center">Tasted</div>`
+      );
+    }
+    case "nameplate":
+      return open("nameplate", `<b>${esc(p.name)}</b><span>${esc(p.role)}</span>`);
     case "steam-bowls":
       return open("steam-bowls", `<i class="steam s1"></i><i class="steam s2"></i><i class="steam s3"></i>`);
     default:
@@ -323,7 +470,7 @@ function bubbleHtml(b) {
   const who = castIdFromName(b.who) || "";
   const kind = b.kind || "speech";
   return `
-    <div class="cbubble pre cbubble-${kind}" data-who="${who}" data-tail="${b.tail || "auto"}" style="${style}">
+    <div class="cbubble pre cbubble-${kind}" data-who="${who}" data-tail="${b.tail || "auto"}"${b.then ? ` data-then="${esc(b.then)}"` : ""} style="${style}">
       <div class="cbubble-name">${esc(b.who)}</div>
       <div class="ctext"><span class="ctext-ghost">${esc(b.text)}</span><span class="ctext-typed" data-text="${esc(b.text)}"></span></div>
       <i class="cbubble-tail"></i>
@@ -348,13 +495,51 @@ function sfxHtml(s) {
   ]
     .filter(Boolean)
     .join(";");
-  return `<div class="csfx pre csfx-${s.kind || "pop"}" data-at="${s.at || (s.kind === "stamp" ? "end" : "start")}" data-sound="${s.sound || ""}" style="${style}"><span>${esc(s.text)}</span></div>`;
+  return `<div class="csfx pre csfx-${s.kind || "pop"}" data-at="${s.at || (s.kind === "stamp" ? "end" : "start")}" data-sound="${s.sound || ""}"${s.then ? ` data-then="${esc(s.then)}"` : ""} style="${style}"><span>${esc(s.text)}</span></div>`;
+}
+
+function hudHtml(h) {
+  switch (h.type) {
+    case "broadcast":
+      return `
+        <div class="hud hud-broadcast">
+          <div class="hb-live"><i></i>${esc(h.tag || "LIVE")}</div>
+          <div class="hb-logo">FN<b>24</b></div>
+          <div class="hb-third">
+            <div class="hb-kicker">${esc(h.kicker || "BREAKING NEWS")}</div>
+            <div class="hb-headline">${esc(h.headline || "")}</div>
+          </div>
+          <div class="hb-ticker"><div class="hb-track"><span>${esc(h.ticker || "")}</span><span>${esc(h.ticker || "")}</span></div></div>
+        </div>`;
+    case "footage":
+      return `<div class="hud hud-footage"><span><i></i>REC</span><b>${esc(h.label || "FILE FOOTAGE")}</b></div>`;
+    case "loop-hud": {
+      const items = ["Discover", "Engage", "Connect", "Order", "Health"];
+      return `<div class="hud hud-loop">${items
+        .map((t) => `<span class="${t.toLowerCase() === h.active ? "on" : ""}">${t}</span>`)
+        .join("<i>›</i>")}</div>`;
+    }
+    default:
+      return "";
+  }
 }
 
 function panelHtml(panel, index) {
   const captions = [...list(panel.caption), ...list(panel.captions)];
+  const scripted = Array.isArray(panel.script);
+  const scriptHtml = scripted
+    ? panel.script
+        .map((step) => {
+          if (step.caption) return captionHtml(step.caption).replace('class="ccaption ', 'class="ccaption seq ');
+          if (step.bubble) return bubbleHtml(step.bubble).replace('class="cbubble ', 'class="cbubble seq ');
+          if (step.sfx) return sfxHtml({ ...step.sfx, at: "seq" }).replace('class="csfx ', 'class="csfx seq ');
+          return "";
+        })
+        .join("")
+    : "";
+  const cam = panel.camera ? ` data-cam='${esc(JSON.stringify(panel.camera))}'` : "";
   return `
-    <section class="cpanel pre cpanel-${panel.area} tone-${panel.tone || "warm"}" data-index="${index}">
+    <section class="cpanel pre cpanel-${panel.area} tone-${panel.tone || "warm"}${scripted ? " scripted" : ""}" data-index="${index}"${cam}>
       <div class="cpanel-cam">
         ${sceneHtml(panel.scene)}
         ${fxHtml(panel.fx)}
@@ -365,9 +550,11 @@ function panelHtml(panel, index) {
         ${list(panel.front).map(propHtml).join("")}
       </div>
       <div class="cpanel-text">
+        ${list(panel.hud).map(hudHtml).join("")}
         ${list(panel.sfx).map(sfxHtml).join("")}
         ${captions.map(captionHtml).join("")}
         ${list(panel.bubbles).map(bubbleHtml).join("")}
+        ${scriptHtml}
       </div>
     </section>`;
 }
@@ -402,7 +589,7 @@ export function renderCover() {
       <div class="cover-burst"></div>
       <div class="cover-mast">
         <div class="cover-brand">Tasted<span>Comics</span></div>
-        <div class="cover-issue"><b>#01</b><span>Dec 2026</span><span>3 chapters</span></div>
+        <div class="cover-issue"><b>#01</b><span>Dec 2026</span><span>4 chapters</span></div>
       </div>
       <h1 class="cover-title">What should<br />we eat?</h1>
       <p class="cover-sub">The gap between wanting to eat and actually ordering.</p>
@@ -489,6 +676,11 @@ export function animateComic(root, { onDone, onChar, onSfx, instant = false, del
     el.classList.add("in");
   };
 
+  // An element with data-then="x" adds class "then-x" to its panel when it plays.
+  const trigger = (el) => {
+    if (el.dataset.then) el.closest(".cpanel")?.classList.add(`then-${el.dataset.then}`);
+  };
+
   const settle = () => {
     root.querySelectorAll(".pre").forEach(show);
     root.querySelectorAll(".talking").forEach((el) => el.classList.remove("talking"));
@@ -501,6 +693,13 @@ export function animateComic(root, { onDone, onChar, onSfx, instant = false, del
     });
     root.querySelectorAll("[data-count]").forEach((el) => {
       el.textContent = `${el.dataset.count}${el.dataset.suffix || ""}`;
+    });
+    root.querySelectorAll("[data-then]").forEach(trigger);
+    root.querySelectorAll(".cpanel[data-cam]").forEach((panel) => {
+      const cam = panel.querySelector(".cpanel-cam");
+      if (gsap.isTweening(cam)) return; // still drifting at the natural end: let it finish
+      const { to, origin = "50% 50%" } = JSON.parse(panel.dataset.cam);
+      gsap.set(cam, { ...to, transformOrigin: origin });
     });
   };
 
@@ -556,6 +755,7 @@ export function animateComic(root, { onDone, onChar, onSfx, instant = false, del
     const who = bubble.dataset.who;
     const speaker = who ? panel.querySelector(`.cchar[data-who="${who}"]`) : null;
     show(bubble);
+    trigger(bubble);
     onSfx?.("pop");
     const tailX = bubble.style.getPropertyValue("--tail-x") || "50%";
     await tween(
@@ -572,6 +772,7 @@ export function animateComic(root, { onDone, onChar, onSfx, instant = false, del
 
   const playSfx = (sfx) => {
     show(sfx);
+    trigger(sfx);
     const stamp = sfx.classList.contains("csfx-stamp");
     onSfx?.(sfx.dataset.sound || (stamp ? "thud" : "pop"));
     if (stamp) {
@@ -612,10 +813,15 @@ export function animateComic(root, { onDone, onChar, onSfx, instant = false, del
       { clipPath: "polygon(0% 0%, 0% 0%, -20% 100%, -20% 100%)" },
       { clipPath: "polygon(0% 0%, 120% 0%, 100% 100%, -20% 100%)", duration: 0.55, ease: "power3.inOut" }
     );
-    tween(cam, { scale: 1.12 }, { scale: 1, duration: 1.1, ease: "power2.out" }).then(() => {
-      if (!stopped()) gsap.set(cam, { clearProps: "transform" });
-      panel.classList.add("live");
-    });
+    if (panel.dataset.cam) {
+      const { from, to, duration = 6, ease = "power1.inOut", origin = "50% 50%" } = JSON.parse(panel.dataset.cam);
+      tween(cam, { ...from, transformOrigin: origin }, { ...to, duration, ease }).then(() => panel.classList.add("live"));
+    } else {
+      tween(cam, { scale: 1.12 }, { scale: 1, duration: 1.1, ease: "power2.out" }).then(() => {
+        if (!stopped()) gsap.set(cam, { clearProps: "transform" });
+        panel.classList.add("live");
+      });
+    }
 
     const props = [...panel.querySelectorAll(".cpanel-cam > .prop")];
     props.forEach((p, i) => {
@@ -673,12 +879,23 @@ export function animateComic(root, { onDone, onChar, onSfx, instant = false, del
     }
 
     await wait(260);
-    for (const el of text.querySelectorAll(".ccaption[data-pos='top'], .cbubble")) {
+    if (panel.classList.contains("scripted")) {
+      for (const el of text.querySelectorAll(".seq")) {
+        if (stopped()) return;
+        if (el.classList.contains("cbubble")) await playBubble(el, panel);
+        else if (el.classList.contains("ccaption")) await playCaption(el);
+        else {
+          await playSfx(el);
+          await wait(420);
+        }
+      }
+    }
+    for (const el of text.querySelectorAll(".ccaption[data-pos='top']:not(.seq), .cbubble:not(.seq)")) {
       if (stopped()) return;
       if (el.classList.contains("cbubble")) await playBubble(el, panel);
       else await playCaption(el);
     }
-    for (const cap of text.querySelectorAll(".ccaption[data-pos='bottom']")) {
+    for (const cap of text.querySelectorAll(".ccaption[data-pos='bottom']:not(.seq)")) {
       if (stopped()) return;
       await playCaption(cap);
     }

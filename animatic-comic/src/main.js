@@ -72,7 +72,7 @@ function updateChrome() {
     stepCount.textContent = "Cover";
     cueKicker.textContent = "Tasted Comics · Issue 01";
     cueTitle.textContent = "What should we eat?";
-    cueText.textContent = "Three chapters: the couch, the kitchen, the bridge. Each page pauses for you.";
+    cueText.textContent = "Four chapters: the couch, the kitchen, the bridge, the breaking news. Each page pauses for you.";
   } else {
     const step = steps[current];
     stepCount.textContent = `Page ${String(current + 1).padStart(2, "0")} / ${String(steps.length).padStart(2, "0")}`;
@@ -122,6 +122,7 @@ function goToStep(index, { instant = false, direction } = {}) {
   if (index < -1 || index >= steps.length) return;
   const from = currentPage();
   const dir = direction ?? (index > current ? 1 : -1);
+  const zoomTv = !instant && from && dir > 0 && index === current + 1 && steps[current]?.exit === "tv";
   comicController?.cancel();
   comicController = null;
   current = index;
@@ -140,6 +141,12 @@ function goToStep(index, { instant = false, direction } = {}) {
   }
 
   turning = true;
+
+  if (zoomTv && from.querySelector(".bigtv-screen")) {
+    zoomThroughTv(from, page, index);
+    return;
+  }
+
   playSfx("page");
 
   if (dir > 0) {
@@ -185,6 +192,51 @@ function goToStep(index, { instant = false, direction } = {}) {
       .to(page, { z: 60, duration: TURN_SECONDS / 2, ease: "power1.out", yoyo: true, repeat: 1 }, 0)
       .fromTo(page.querySelector(".page-shade"), { opacity: 0.5 }, { opacity: 0, duration: TURN_SECONDS * 0.6, ease: "power1.out", delay: TURN_SECONDS * 0.4 }, 0);
   }
+}
+
+/**
+ * The camera pushes into the TV on the current page until its screen fills
+ * the book, a burst of static, and the next page is what was on the TV.
+ */
+function zoomThroughTv(from, page, index) {
+  const screen = from.querySelector(".bigtv-screen");
+  const scale = stage.getBoundingClientRect().width / 1920;
+  const pr = from.getBoundingClientRect();
+  const sr = screen.getBoundingClientRect();
+  const ox = (sr.left + sr.width / 2 - pr.left) / scale;
+  const oy = (sr.top + sr.height / 2 - pr.top) / scale;
+  const k = Math.max(pr.width / sr.width, pr.height / sr.height) * 1.08;
+
+  book.classList.add("zooming");
+  book.insertBefore(page, from);
+  page.classList.add("is-current");
+  from.classList.remove("is-current");
+  layoutBubbles(page);
+  gsap.set(page, { opacity: 0 });
+  const noise = document.createElement("div");
+  noise.className = "tv-static";
+  book.appendChild(noise);
+  playSfx("whoosh");
+
+  gsap
+    .timeline({
+      onComplete: () => {
+        from.remove();
+        noise.remove();
+        book.classList.remove("zooming");
+        gsap.set(page, { clearProps: "opacity" });
+        turning = false;
+      },
+    })
+    .set(from, { transformOrigin: `${ox}px ${oy}px` })
+    .to(from, { x: pr.width / scale / 2 - ox, y: pr.height / scale / 2 - oy, duration: 1.2, ease: "power2.inOut" }, 0)
+    .to(from, { scale: k, duration: 1.2, ease: "power3.in" }, 0)
+    .to(noise, { opacity: 1, duration: 0.14, ease: "none" }, 1.06)
+    .add(() => playSfx("tap"), 1.06)
+    .set(from, { opacity: 0 }, 1.22)
+    .set(page, { opacity: 1 }, 1.22)
+    .to(noise, { opacity: 0, duration: 0.45, ease: "power1.out" }, 1.3);
+  playPage(page, index, { delay: 1400 });
 }
 
 /* ------------------------------------------------------------------ */

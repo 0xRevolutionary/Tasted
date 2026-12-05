@@ -44,7 +44,11 @@ The repo also contains:
   the "THEY LIVED." stamp on page 9, and the closing narration moved from a
   bubble into a caption.
 
-The comic has a **cover + 3 chapters, 9 animated pages**:
+- Pass 3 added **Chapter 04 — Breaking news** (pages 10–19) from
+  `next_chapters.md`. Pages 1–9 are untouched: same data, and they render the
+  same HTML as before (checked against the pass 2 code).
+
+The comic has a **cover + 4 chapters, 19 animated pages**:
 
 | Page | Chapter | Purpose |
 |---:|---|---|
@@ -57,6 +61,16 @@ The comic has a **cover + 3 chapters, 9 animated pages**:
 | 7 | 03 — The Bridge | The same post inside Tasted: menu item + order |
 | 8 | 03 — The Bridge | The loop: Discover → Engage → Connect → Order |
 | 9 | 03 — The Bridge | They ordered, watched the movie, lived; “From scroll to table.” |
+| 10 | 04 — Breaking news | Five viewers seen from behind; the news cuts in; camera dives into the TV |
+| 11 | 04 — Breaking news | Gazelle anchor (Ghita, Food News 24) + the five researchers, one card each |
+| 12 | 04 — Breaking news | File footage: the team cooking Tasted in the lab |
+| 13 | 04 — Breaking news | Interview with the tech lead (monkey): “Not an app. A loop.” |
+| 14 | 04 — Breaking news | 1 · Discover — lion (yhossni, PO) |
+| 15 | 04 — Breaking news | 2 · Engage — wolf (mel-hamm, social) |
+| 16 | 04 — Breaking news | 3 · Connect — monkey + wolf (ataai, mel-hamm) |
+| 17 | 04 — Breaking news | 4 · Order — squirrel (aamraouy, restaurant) |
+| 18 | 04 — Breaking news | 5 · Health — leopard (motelti, PM) |
+| 19 | 04 — Breaking news | Sign-off with the whole team; viewers have already ordered |
 
 Contact sheet: `animatic-comic/contact-sheet.png`
 
@@ -101,7 +115,8 @@ animatic-comic/
 ├── index.html                 # stage, book container, comic controls, cue card
 ├── src/
 │   ├── main.js                # page flow, 3D page turn, keys, ?page= deep link
-│   ├── comic-story.js         # 9 pages of comic data (source of truth, schema at top)
+│   ├── comic-story.js         # pages 1–9 (source of truth, schema at top), then chapter 4
+│   ├── chapter4.js            # pages 10–19: breaking news, team, the five-step loop
 │   ├── comic.js               # cover + page renderer, scenery/props/phones, timeline, bubble tails
 │   ├── villagers.js           # cast generator: species, moods, poses, held items, ghosts
 │   ├── voice.js               # Animalese-style blips per speaker + synthesized SFX
@@ -164,6 +179,32 @@ Still open:
 
 ---
 
+## 6b. What pass 3 added (chapter 04)
+
+- **Team cast** (`villagers.js`): lion `yhossni` (blazer, smart casual),
+  monkey `ataai` (straw hat, red open vest, sash, shorts, sandals: a costume
+  nod, no names or logos from the series), leopard `motelti` (oversized hoodie,
+  baggy pants), wolf `mel-hamm` (tuxedo, bow tie), squirrel `aamraouy`
+  (watermelon cap, keffiyeh), gazelle `ghita` (reporter). Five TV viewers:
+  `nora ali imane salma yassine`. New: tails, `back: true` (seen from behind),
+  held `mic clipboard ladle cloche magnifier tablet`.
+- **Scenes/props** (`comic.js`): `tvroom studio lab dossier`; big TV with a
+  show that cuts to breaking news, couch back, news desk, studio screen,
+  armchairs, lab bench, cauldron, falling ingredients, recipe card, five-step
+  loop with the team, and one looping "cooking" prop per step: `search-cards`,
+  `post-plates` + `comments`, `chat-pipe`, `order-pass`, `scale`. Phones:
+  `tasted-search`, `health`.
+- **Broadcast graphics** (`hud`): LIVE bug, lower third, scrolling ticker;
+  "REC" file-footage frame; the five-step loop bar with the active step.
+- **Timeline**: `camera` (slow pan/zoom per panel), `script` (exact order of
+  captions, bubbles and SFX), `then` (an SFX or bubble switches the panel's
+  state, e.g. the TV cutting to the news; also applied on instant/finish).
+- **TV zoom transition** (`main.js`): a step with `exit: "tv"` dives into its
+  `.bigtv-screen` (pan + zoom, static burst) instead of turning the page.
+- **Presenting pages 14–18**: each page plays the monkey's one-line intro, then
+  holds while the lab panel keeps looping, so the real tech lead can talk as
+  long as needed. Talking points are on the cue card (`C`).
+
 ## 7. Improvement priorities (next pass)
 
 1. Rehearse on the real presentation machine at full screen. Adjust the pacing
@@ -219,6 +260,15 @@ label. Keep the four captions short.
 ### Page 9 — The Ending
 The same four friends, same Friday, now with dinner and a movie. “They ordered.
 They watched the movie.” Close on “From scroll to table.” and the loop chips.
+
+### Pages 10–19 — Chapter 04, Breaking news
+New arc. Over the shoulder of five viewers, the TV is the focal point; the
+news interrupts, and the camera zooms into the TV (keep this transition). The
+gazelle anchor presents the five researchers (the team, one animal each), lab
+footage shows them cooking the solution, and the monkey (tech lead) walks
+through Discover, Engage, Connect, Order, Health, one page each, with the
+responsible member cooking that step. Keep those pages short so the presenter
+can talk over them.
 
 ---
 

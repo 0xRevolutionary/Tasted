@@ -1,7 +1,8 @@
-# Tasted — comic story (chapters 1–3)
+# Tasted — comic story (chapters 1–4)
 
-An animated comic-book version of the problem story: a cover and 9 pages, in
-three chapters. The other presentation folders (`animatic/`, `animatic-story/`)
+An animated comic-book version of the problem story: a cover and 19 pages, in
+four chapters. Chapter 04, "Breaking news" (pages 10–19), introduces the team
+and walks through the product loop. The other presentation folders (`animatic/`, `animatic-story/`)
 are not touched by this one.
 
 ## Run
@@ -48,6 +49,20 @@ playing and the page fills in at once. Press it again to turn the page.
   moves and they bounce while talking. Bubble tails aim at the speaker by
   themselves, and DM bubbles point at the phone.
 
+## Chapter 04 — Breaking news
+
+- **Page 10:** five viewers watch a cooking show, seen from behind the couch.
+  The camera drifts toward the TV, and the news cuts in. Press Continue: the
+  camera dives into the TV and comes out in the news studio.
+- **Page 11:** the anchor (Ghita, a gazelle) introduces the five researchers.
+- **Page 12:** file footage of the team cooking Tasted in the lab.
+- **Page 13:** the interview with the tech lead (the monkey): "Not an app. A loop."
+- **Pages 14–18:** one page per step: Discover, Engage, Connect, Order, Health.
+  The monkey gives a one-line intro, then the member who built that step keeps
+  "cooking" it in the lab panel for as long as the presenter talks. Talking
+  points are on the cue card (`C`).
+- **Page 19:** sign-off with the whole team; the viewers have already ordered.
+
 ## Cast
 
 Original cozy animal characters, drawn as SVG by `src/villagers.js`. There are
@@ -62,19 +77,30 @@ no image files: each panel picks a mood and a pose.
 | Omar | bear | owner of Atlas Ramen House |
 | Hind | sheep | chef |
 | Mehdi | mouse | answers the DMs |
+| yhossni | lion, smart casual | Product Owner · Discover |
+| ataai | monkey, straw hat + red vest | Tech Lead · the interview, Connect |
+| motelti | leopard, baggy casual | Project Manager · Health |
+| mel-hamm | wolf, tuxedo | Social service · Engage, Connect |
+| aamraouy | squirrel, watermelon cap + keffiyeh | Restaurant service · Order |
+| Ghita | gazelle | Food News 24 anchor |
+| Nora, Ali, Imane, Salma, Yassine | cat, dog, rabbit, sheep, bear | TV viewers |
 
 - **Moods:** `neutral happy excited frustrated bored tired sad surprised dead determined`
 - **Poses:** `idle phone hold shrug point wave cheer sprawl hip`
-- **Extras:** `fx: question | exclaim | heart | sweat | tear | vein | zzz`, `hold: phone | bowl | popcorn`
+- **Extras:** `fx: question | exclaim | heart | sweat | tear | vein | zzz`,
+  `hold: phone | bowl | popcorn | mic | clipboard | ladle | cloche | magnifier | tablet`,
+  `back: true` (seen from behind)
 
 `node scripts/export-characters.mjs [mood] [pose]` writes standalone SVGs to
 `public/characters/`, for use in slides.
 
 ## Editing pages
 
-`src/comic-story.js` is the single source of truth: panels, cast, phones,
-bubbles, captions and SFX. Every position is a % of the panel. The schema is at
-the top of that file.
+`src/comic-story.js` (pages 1–9) and `src/chapter4.js` (pages 10–19) hold
+every panel, cast member, phone, bubble, caption and SFX. Every position is a %
+of the panel. The schema is at the top of `comic-story.js`; chapter 4's extras
+(`hud`, `camera`, `script`, `then`, `exit: "tv"`) are documented at the top of
+`chapter4.js`.
 
 ## Sound
 
