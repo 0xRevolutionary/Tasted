@@ -1,5 +1,5 @@
 /*
- * Tasted — comic story, chapter 07: The data (pages 30–36).
+ * Tasted — comic story, chapter 07: The data (pages 37–43).
  * It follows chapter 06 (the app demo).
  *
  * The broadcast continues: the anchor interviews mel-hamm (the wolf) about the

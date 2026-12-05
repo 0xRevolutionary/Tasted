@@ -1,5 +1,5 @@
 /*
- * Tasted — comic story, chapter 05: Behind the scenes (pages 20–26).
+ * Tasted — comic story, chapter 05: Behind the scenes (pages 25–31).
  *
  * The broadcast from chapter 04 keeps going: the anchor now interviews the PM
  * (motelti, the leopard) about how the team ran the project. Same format as

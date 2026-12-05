@@ -23,7 +23,7 @@ const total = await page.evaluate(() => window.__comic.steps.length);
 const shots = [`${out}/00-cover.png`];
 for (let i = 1; i <= total; i += 1) {
   await page.goto(`${base}/?page=${i}&instant=1`);
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(1800); // title cards slam in over ~1.5 s
   const file = `${out}/${String(i).padStart(2, "0")}.png`;
   await page.screenshot({ path: file });
   shots.push(file);

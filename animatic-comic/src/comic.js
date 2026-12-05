@@ -679,6 +679,8 @@ function propHtml(prop) {
          </div>`
       );
     }
+    case "town-map":
+      return open("town-map", townMapHtml(p));
     case "webcam":
       return open("webcam", `<div class="wc-frame"><span class="wc-rec"><i></i>CAM</span></div>`);
     case "nameplate":
@@ -739,6 +741,13 @@ function hudHtml(h) {
           </div>
           <div class="hb-ticker"><div class="hb-track"><span>${esc(h.ticker || "")}</span><span>${esc(h.ticker || "")}</span></div></div>
         </div>`;
+    case "chapter-card":
+      return `
+        <div class="hud hud-chapter-card">
+          <div class="cc-no">CHAPTER <b>${esc(h.no)}</b></div>
+          <h2 class="cc-title">${esc(h.title)}</h2>
+          ${h.teaser ? `<p class="cc-teaser">${esc(h.teaser)}</p>` : ""}
+        </div>`;
     case "live-bug":
       return `<div class="hud hud-live-bug"><span><i></i>${esc(h.label || "LIVE")}</span><b>FN<em>24</em></b></div>`;
     case "footage":
@@ -794,7 +803,7 @@ function panelHtml(panel, index) {
 /* ------------------------------------------------------------------ */
 export function renderComic(comic, { pageNo = 1, total = 9 } = {}) {
   return `
-    <div class="page-face">
+    <div class="page-face${comic.card ? " is-card" : ""}">
       <header class="comic-head">
         <div class="comic-chapter">${esc(comic.chapterNo)}</div>
         <h1 class="comic-title">${esc(comic.chapterTitle)}</h1>
@@ -871,6 +880,102 @@ export function layoutBubbles(root) {
       bubble.dataset.dir = rel < 34 ? "left" : rel > bw - 34 ? "right" : "down";
     });
   });
+}
+
+/* ------------------------------------------------------------------ */
+/* Closing page: the town map                                          */
+/* ------------------------------------------------------------------ */
+/** A villager's head only, for avatars. */
+export function faceSvg(id, mood = "happy") {
+  return villagerSvg(id, { mood }).replace(/viewBox="[^"]*"/, 'viewBox="18 4 164 164"');
+}
+
+const RESIDENTS = {
+  home: ["maya", "adam", "sara", "karim"],
+  couch: ["nora", "ali", "imane", "salma", "yassine"],
+  atlas: ["omar", "hind", "mehdi"],
+  studio: ["ghita"],
+  hq: ["yhossni", "ataai", "motelti", "mel-hamm", "aamraouy"],
+};
+
+function townMapHtml(p) {
+  const places = p.places || {};
+  const events = p.events || [];
+  const hq = places.hq;
+  const roads = Object.entries(places)
+    .filter(([key]) => key !== "hq" && hq)
+    .map(([, pl]) => `<line x1="${hq.x}" y1="${hq.y}" x2="${pl.x}" y2="${pl.y}" />`)
+    .join("");
+  const arc = (a, b) => {
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    return `M${a.x} ${a.y} Q${(mx - dy * 0.3).toFixed(1)} ${(my + dx * 0.3).toFixed(1)} ${b.x} ${b.y}`;
+  };
+  const links = events
+    .map((e, i) => {
+      const a = places[e.from];
+      const b = places[e.to];
+      return a && b ? `<path class="tm-link k-${e.kind}" style="--i:${i}" pathLength="1" d="${arc(a, b)}" />` : "";
+    })
+    .join("");
+  const buildings = Object.entries(places)
+    .map(
+      ([key, pl]) => `
+        <div class="tm-place tm-${pl.kind}" style="left:${pl.x}%;top:${pl.y}%">
+          <div class="tm-building"><i></i>${pl.kind === "hq" ? "<b>tasted.</b>" : pl.kind === "studio" ? "<b>FN24</b>" : ""}</div>
+          <span class="tm-label">${esc(pl.label)}</span>
+          <div class="tm-residents">${(RESIDENTS[key] || []).map((id) => `<span class="tm-face">${faceSvg(id)}</span>`).join("")}</div>
+        </div>`
+    )
+    .join("");
+  const pulses = events
+    .map((e, i) => {
+      const b = places[e.to];
+      return b ? `<i class="tm-pulse k-${e.kind}" style="--i:${i};left:${b.x}%;top:${b.y}%"></i>` : "";
+    })
+    .join("");
+  const pops = events
+    .map((e, i) => {
+      const a = places[e.from];
+      if (!a) return "";
+      const below = a.y < 40;
+      const left = Math.max(1, Math.min(64, a.x - 17));
+      const pos = below ? `top:${a.y + 9}%` : `bottom:${100 - a.y + 7}%`;
+      const name = CAST[e.who]?.name || e.who;
+      return `
+        <div class="tm-pop k-${e.kind}${below ? " below" : ""}" style="--i:${i};left:${left}%;${pos}">
+          <span class="tm-pop-face">${faceSvg(e.who, e.kind === "order" ? "excited" : "happy")}</span>
+          <span class="tm-pop-text"><b>${esc(name)}</b> ${esc(e.text)}</span>
+          <em>${esc(e.kind)}</em>
+        </div>`;
+    })
+    .join("");
+  const scooters = ["home", "couch", "casa", "nonna"]
+    .filter((k) => places[k] && hq)
+    .map((k, i) => {
+      const pl = places[k];
+      return `<i class="tm-scooter" style="--x1:${hq.x}%;--y1:${hq.y}%;--x2:${pl.x}%;--y2:${pl.y}%;--d:${(i * 1.7).toFixed(1)}s"></i>`;
+    })
+    .join("");
+  return `
+    <div class="tm-ground">
+      <i class="tm-park p1"></i><i class="tm-park p2"></i><i class="tm-park p3"></i>
+      <i class="tm-tree t1"></i><i class="tm-tree t2"></i><i class="tm-tree t3"></i><i class="tm-tree t4"></i><i class="tm-tree t5"></i><i class="tm-tree t6"></i>
+    </div>
+    <svg class="tm-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path class="tm-river" d="M58 -2 C 52 20, 66 34, 60 50 S 54 80, 62 102" />
+      <g class="tm-roads">${roads}</g>
+      <g class="tm-roadlines">${roads}</g>
+      <g class="tm-links">${links}</g>
+    </svg>
+    <span class="tm-bridge-label">THE BRIDGE</span>
+    ${scooters}
+    ${buildings}
+    ${pulses}
+    ${pops}
+    <div class="tm-legend"><span class="k-discover">Discover</span><span class="k-engage">Engage</span><span class="k-connect">Connect</span><span class="k-order">Order</span><span class="k-health">Health</span></div>`;
 }
 
 /* ------------------------------------------------------------------ */

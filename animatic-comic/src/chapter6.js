@@ -1,5 +1,5 @@
 /*
- * Tasted — comic story, chapter 06: The demo (pages 27–29).
+ * Tasted — comic story, chapter 06: The demo (pages 33–35).
  *
  * The broadcast keeps going. The anchor asks for a concrete showcase, and the
  * squirrel (aamraouy) opens their desktop. On Continue the camera zooms

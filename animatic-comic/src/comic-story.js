@@ -2,12 +2,14 @@ import { chapter4 } from "./chapter4.js";
 import { chapter5 } from "./chapter5.js";
 import { chapter6 } from "./chapter6.js";
 import { chapter7 } from "./chapter7.js";
+import { withCards, CLOSING } from "./cards.js";
 
 /*
- * Tasted — comic story, chapters 1–3 (9 pages). Chapter 4 (pages 10–19),
- * chapter 5 (pages 20–26), chapter 6 (pages 27–29, the app demo video) and
- * chapter 7 (pages 30–36) live in chapter4.js … chapter7.js and are appended
- * at the end.
+ * Tasted — comic story, chapters 1–3 (pages 2–12). Chapter 4 (pages 14–23),
+ * chapter 5 (pages 25–31), chapter 6 (pages 33–35, the app demo video) and
+ * chapter 7 (pages 37–43) live in chapter4.js … chapter7.js and are appended
+ * at the end. cards.js adds a title card before every chapter (pages 1, 5, 9,
+ * 13, 24, 32, 36) and the closing page (44).
  *
  * Panel schema (all positions are % of the panel):
  *   scene:   living | fridge | kitchen | night | tasted | death | end | street
@@ -24,7 +26,7 @@ import { chapter7 } from "./chapter7.js";
  *   sfx:     { text, x, y, rot, size, color, kind: pop | stamp, at: start | end, sound }
  * Bubble tails aim at the speaker automatically.
  */
-export const steps = [
+const pages = [
   /* ================================================================ */
   /* CHAPTER 01 — THE COUCH                                            */
   /* ================================================================ */
@@ -529,3 +531,6 @@ export const steps = [
   ...chapter6,
   ...chapter7,
 ];
+
+/* A title card before every chapter, and the closing page at the end. */
+export const steps = [...withCards(pages), CLOSING];

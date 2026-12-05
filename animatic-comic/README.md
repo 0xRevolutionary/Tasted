@@ -1,12 +1,14 @@
-# Tasted — comic story (chapters 1–7)
+# Tasted — comic story (chapters 1–7 + epilogue)
 
-An animated comic-book version of the problem story: a cover and 36 pages.
-Chapter 04, "Breaking news" (pages 10–19), introduces the team
+An animated comic-book version of the problem story: a cover and 44 pages.
+Every chapter opens on a full-page title card ("Chapter 04: Breaking news"),
+and the comic closes on a "Good night" page whose town map loops forever.
+Chapter 04, "Breaking news" (pages 14–23), introduces the team
 and walks through the product loop. Chapter 05, "Behind the scenes" (pages
-20–26), stays on the same broadcast: the anchor interviews the PM about how the
-team ran the project. Chapter 06, "The demo" (pages 27–29), plays the recorded
+25–31), stays on the same broadcast: the anchor interviews the PM about how the
+team ran the project. Chapter 06, "The demo" (pages 33–35), plays the recorded
 app walkthrough on the squirrel's desktop, and chapter 07, "The data" (pages
-30–36), interviews the wolf about the survey. The broadcast never signs off, so it can carry on into
+37–43), interviews the wolf about the survey. The broadcast never signs off, so it can carry on into
 the rest of the presentation. The other presentation folders (`animatic/`, `animatic-story/`)
 are not touched by this one.
 
@@ -31,7 +33,7 @@ filled in (handy when rehearsing).
 | Previous page | **Back** / `←` |
 | Presenter cue | **Cue** / `C` |
 | Jump to any page | click a progress square, or **Pages** / `P` for the page index (`Esc` closes) |
-| Demo video (page 28) | click it or `K` to pause/play · `J` / `L` back/forward 10 s · click a chip to jump |
+| Demo video (page 34) | click it or `K` to pause/play · `J` / `L` back/forward 10 s · click a chip to jump |
 | Restart | **Restart** (last page) / `R` |
 | Voice + sound effects | **Sound off/on** |
 
@@ -58,17 +60,17 @@ playing and the page fills in at once. Press it again to turn the page.
 
 ## Chapter 04 — Breaking news
 
-- **Page 10:** five viewers watch a cooking show, seen from behind the couch.
+- **Page 14:** five viewers watch a cooking show, seen from behind the couch.
   The camera drifts toward the TV, and the news cuts in. Press Continue: the
   camera dives into the TV and comes out in the news studio.
-- **Page 11:** the anchor (Ghita, a gazelle) introduces the five researchers.
-- **Page 12:** file footage of the team cooking Tasted in the lab.
-- **Page 13:** the interview with the tech lead (the monkey): "Not an app. A loop."
-- **Pages 14–18:** one page per step: Discover, Engage, Connect, Order, Health.
+- **Page 15:** the anchor (Ghita, a gazelle) introduces the five researchers.
+- **Page 16:** file footage of the team cooking Tasted in the lab.
+- **Page 17:** the interview with the tech lead (the monkey): "Not an app. A loop."
+- **Pages 18–22:** one page per step: Discover, Engage, Connect, Order, Health.
   The monkey gives a one-line intro, then the member who built that step keeps
   "cooking" it in the lab panel for as long as the presenter talks. Talking
   points are on the cue card (`C`).
-- **Page 19:** "Stay with us": the anchor teases the next segment, and the tech
+- **Page 23:** "Stay with us": the anchor teases the next segment, and the tech
   lead hands over to the PM. No sign-off.
 
 ## Chapter 05 — Behind the scenes
@@ -76,28 +78,28 @@ playing and the page fills in at once. Press it again to turn the page.
 Same format as the tech lead's interview, with the PM (motelti, the leopard).
 The content comes from the v4 defense deck, slides 49–51.
 
-- **Page 20:** the PM joins the anchor: "Five moves. Like the product, it loops."
+- **Page 25:** the PM joins the anchor: "Five moves. Like the product, it loops."
   A kanban board shows the plan.
-- **Pages 21–25:** one page per part of the process, each pausable like
-  pages 14–18:
+- **Pages 26–30:** one page per part of the process, each pausable like
+  pages 18–22:
   - **Split:** by bounded context, one owner per flow, frontend shared.
   - **Rhythm:** weekly sync, Discord every day, blockers triaged the same day.
   - **Review:** a branch per feature, one review before merge, 90+ merges.
   - **Milestones:** foundation, core loop, real-time + health, hardening.
   - **Freeze:** feature freeze, then one clean-stack test.
-- **Page 26:** the interview wraps, "More after the break", and the viewers
+- **Page 31:** the interview wraps, "More after the break", and the viewers
   keep watching.
 
 ## Chapter 06 — The demo
 
-- **Page 27:** the anchor asks for the real app; aamraouy (the squirrel) wakes
+- **Page 33:** the anchor asks for the real app; aamraouy (the squirrel) wakes
   their desktop. Press Continue and the camera dives into the monitor.
-- **Page 28:** the desktop fills the page. The file opens in a window and
+- **Page 34:** the desktop fills the page. The file opens in a window and
   `public/video/tasted-user-flow.mp4` plays (2:29, no sound): sign in, feed,
   search, restaurants, order, my orders, post, chat, health, back to the feed.
   The chips under the video follow along and jump when clicked. The presenter
   webcam sits in the corner. The video stops when you turn the page.
-- **Page 29:** back in the studio: "Does anyone actually want it?" and the
+- **Page 35:** back in the studio: "Does anyone actually want it?" and the
   viewers see "Up next: the proof".
 
 The video stays an MP4 (H.264): a GIF of 2.5 minutes would be many times
@@ -112,19 +114,41 @@ The anchor interviews mel-hamm (the wolf) about the survey
 28 food lovers and 5 food businesses, all consented to anonymous use). Same
 format as the other interviews; figures and talking points are on the cue card.
 
-- **Page 30:** "We asked. 33 people, in nine days."
-- **Page 31 · Discovery:** 22/28 discover food on Instagram, TikTok or food
+- **Page 37:** "We asked. 33 people, in nine days."
+- **Page 38 · Discovery:** 22/28 discover food on Instagram, TikTok or food
   blogs; delivery apps come last (7/28).
-- **Page 32 · Handoff:** last time they wanted a dish seen online, 10 Googled
+- **Page 39 · Handoff:** last time they wanted a dish seen online, 10 Googled
   the restaurant, 7 went there, 5 gave up, 4 used a delivery app.
-- **Page 33 · Features:** ordering from the post is the top feature (17/28
+- **Page 40 · Features:** ordering from the post is the top feature (17/28
   rate it 4–5 out of 5).
-- **Page 34 · Business:** word of mouth for 4 of 5; 3 of 5 can't clearly track
+- **Page 41 · Business:** word of mouth for 4 of 5; 3 of 5 can't clearly track
   posts to orders; interest in an order button and pricing are split.
-- **Page 35 · Verdict:** 18/28 would probably or definitely use Tasted; quotes.
-- **Page 36:** each finding mapped to what Tasted does.
+- **Page 42 · Verdict:** 18/28 would probably or definitely use Tasted; quotes.
+- **Page 43:** each finding mapped to what Tasted does.
 
 It is a pilot survey: present it as directional, not as a market study.
+
+## Title cards
+
+Pages 1, 5, 9, 13, 24, 32 and 36 are full-page chapter cards: "Chapter 0X",
+the title slammed in, a one-line teaser, and that chapter's cast. They live
+in `src/cards.js` (`CARDS`), keyed by each page's `chapter` string, and are
+inserted automatically in front of each chapter's first page.
+
+## Epilogue — Good night (page 44)
+
+- **Broadcast over:** "That's all for tonight. Good night!" and an OFF AIR
+  stamp.
+- **The viewers:** all five, phones out, won over.
+- **Tasted Town · Live:** a top-down map of the whole story world (Maya &
+  Adam's, Nora's couch, Atlas Ramen, Nonna's Table, Casa Sol, the FN24 studio,
+  Tasted HQ, the river and the bridge), with each place's residents. Every
+  3 seconds someone does something on Tasted: their face pops up with what
+  they did, and a line draws to the place it touched (colour = discover,
+  engage, connect, order, health). Delivery dots run along the roads. It
+  loops forever in pure CSS, so leave this page up during the jury's
+  questions. Edit the places and events in `PLACES` / `EVENTS` in
+  `src/cards.js`.
 
 ## Cast
 
@@ -159,9 +183,9 @@ no image files: each panel picks a mood and a pose.
 
 ## Editing pages
 
-`src/comic-story.js` (pages 1–9), `src/chapter4.js` (pages 10–19),
-`src/chapter5.js` (pages 20–26), `src/chapter6.js` (pages 27–29) and
-`src/chapter7.js` (pages 30–36) hold
+`src/comic-story.js` (pages 2–12, chapters 1–3), `src/chapter4.js` (pages 14–23),
+`src/chapter5.js` (pages 25–31), `src/chapter6.js` (pages 33–35),
+`src/chapter7.js` (pages 37–43) and `src/cards.js` (title cards + page 44) hold
 every panel, cast member, phone, bubble, caption and SFX. Every position is a %
 of the panel. The schema is at the top of `comic-story.js`; chapter 4's extras
 (`hud`, `camera`, `script`, `then`, `exit: "tv"`) are documented at the top of

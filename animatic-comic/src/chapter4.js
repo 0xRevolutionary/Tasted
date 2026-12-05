@@ -1,5 +1,5 @@
 /*
- * Tasted — comic story, chapter 04: Breaking news (pages 10–19).
+ * Tasted — comic story, chapter 04: Breaking news (pages 14–23).
  *
  * Same panel schema as comic-story.js, plus:
  *   scene:   tvroom | studio | lab | dossier

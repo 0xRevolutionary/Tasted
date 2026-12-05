@@ -61,46 +61,59 @@ The repo also contains:
   built around the recorded walkthrough `tasted-user-flow.mp4`. Chapter 07 moved
   to pages 30–36, content unchanged. Pages 1–26 are unchanged.
 
-The comic has a **cover + 7 chapters, 36 animated pages**:
+- Pass 7 added a **title card before every chapter** and a closing
+  **Epilogue — Good night** page (`src/cards.js`). Story pages keep their
+  content; their numbers shift (now 44 pages). Numbers in the pass notes
+  above are the numbers at the time.
+
+The comic has a **cover + 7 chapters + epilogue, 44 animated pages**:
 
 | Page | Chapter | Purpose |
 |---:|---|---|
-| 1 | 01 — The Couch | Two couples, Friday 8:10 PM, “What do we eat?” |
-| 2 | 01 — The Couch | Delivery apps show menus, not inspiration |
-| 3 | 01 — The Couch | Instagram inspiration → search → no order → “They died.” |
-| 4 | 02 — The Kitchen | Same Friday, 8:12 PM at Atlas Ramen House |
-| 5 | 02 — The Kitchen | Viral post, manual DMs, 2 orders, 25% commission |
-| 6 | 02 — The Kitchen | 11:58 PM, empty restaurant, “Attention isn’t an order.” |
-| 7 | 03 — The Bridge | The same post inside Tasted: menu item + order |
-| 8 | 03 — The Bridge | The loop: Discover → Engage → Connect → Order |
-| 9 | 03 — The Bridge | They ordered, watched the movie, lived; “From scroll to table.” |
-| 10 | 04 — Breaking news | Five viewers seen from behind; the news cuts in; camera dives into the TV |
-| 11 | 04 — Breaking news | Gazelle anchor (Ghita, Food News 24) + the five researchers, one card each |
-| 12 | 04 — Breaking news | File footage: the team cooking Tasted in the lab |
-| 13 | 04 — Breaking news | Interview with the tech lead (monkey): “Not an app. A loop.” |
-| 14 | 04 — Breaking news | 1 · Discover — lion (yhossni, PO) |
-| 15 | 04 — Breaking news | 2 · Engage — wolf (mel-hamm, social) |
-| 16 | 04 — Breaking news | 3 · Connect — monkey + wolf (ataai, mel-hamm) |
-| 17 | 04 — Breaking news | 4 · Order — squirrel (aamraouy, restaurant) |
-| 18 | 04 — Breaking news | 5 · Health — leopard (motelti, PM) |
-| 19 | 04 — Breaking news | "Stay with us": the tech lead hands over to the PM (no sign-off) |
-| 20 | 05 — Behind the scenes | The anchor interviews the PM (leopard); kanban "the plan" |
-| 21 | 05 — Behind the scenes | 1 · Split — by bounded context, one owner per flow |
-| 22 | 05 — Behind the scenes | 2 · Rhythm — weekly sync, daily Discord, blocker triage |
-| 23 | 05 — Behind the scenes | 3 · Review — branch per feature, one review, 90+ merges |
-| 24 | 05 — Behind the scenes | 4 · Milestones — foundation, core loop, real-time + health, hardening |
-| 25 | 05 — Behind the scenes | 5 · Freeze — feature freeze, clean-stack test |
-| 26 | 05 — Behind the scenes | "More after the break"; the broadcast stays on |
-| 27 | 06 — The demo | "Can we see the real app?" The squirrel wakes their desktop; Continue dives into the monitor |
-| 28 | 06 — The demo | The desktop: the video window opens and the 2:29 walkthrough plays |
-| 29 | 06 — The demo | Back in the studio; "Does anyone want it?"; viewers see "Up next: the proof" |
-| 30 | 07 — The data | The anchor interviews the wolf: 33 answers, 28 lovers + 5 businesses |
-| 31 | 07 — The data | 1 · Discovery — 22/28 on social; delivery apps last |
-| 32 | 07 — The data | 2 · Handoff — 10 Googled, 7 went, 5 gave up, 4 delivery app |
-| 33 | 07 — The data | 3 · Features — order from the post is #1 (17/28) |
-| 34 | 07 — The data | 4 · Business — word of mouth; can't track posts to orders; split interest |
-| 35 | 07 — The data | 5 · Verdict — 18/28 would use Tasted; open answers |
-| 36 | 07 — The data | Need → solution map; the broadcast stays on |
+| 1 | 01 — The Couch | Title card |
+| 2 | 01 — The Couch | Two couples, Friday 8:10 PM, “What do we eat?” |
+| 3 | 01 — The Couch | Delivery apps show menus, not inspiration |
+| 4 | 01 — The Couch | Instagram inspiration → search → no order → “They died.” |
+| 5 | 02 — The Kitchen | Title card |
+| 6 | 02 — The Kitchen | Same Friday, 8:12 PM at Atlas Ramen House |
+| 7 | 02 — The Kitchen | Viral post, manual DMs, 2 orders, 25% commission |
+| 8 | 02 — The Kitchen | 11:58 PM, empty restaurant, “Attention isn’t an order.” |
+| 9 | 03 — The Bridge | Title card |
+| 10 | 03 — The Bridge | The same post inside Tasted: menu item + order |
+| 11 | 03 — The Bridge | The loop: Discover → Engage → Connect → Order |
+| 12 | 03 — The Bridge | They ordered, watched the movie, lived; “From scroll to table.” |
+| 13 | 04 — Breaking news | Title card |
+| 14 | 04 — Breaking news | Five viewers seen from behind; the news cuts in; camera dives into the TV |
+| 15 | 04 — Breaking news | Gazelle anchor (Ghita, Food News 24) + the five researchers, one card each |
+| 16 | 04 — Breaking news | File footage: the team cooking Tasted in the lab |
+| 17 | 04 — Breaking news | Interview with the tech lead (monkey): “Not an app. A loop.” |
+| 18 | 04 — Breaking news | 1 · Discover — lion (yhossni, PO) |
+| 19 | 04 — Breaking news | 2 · Engage — wolf (mel-hamm, social) |
+| 20 | 04 — Breaking news | 3 · Connect — monkey + wolf (ataai, mel-hamm) |
+| 21 | 04 — Breaking news | 4 · Order — squirrel (aamraouy, restaurant) |
+| 22 | 04 — Breaking news | 5 · Health — leopard (motelti, PM) |
+| 23 | 04 — Breaking news | "Stay with us": the tech lead hands over to the PM (no sign-off) |
+| 24 | 05 — Behind the scenes | Title card |
+| 25 | 05 — Behind the scenes | The anchor interviews the PM (leopard); kanban "the plan" |
+| 26 | 05 — Behind the scenes | 1 · Split — by bounded context, one owner per flow |
+| 27 | 05 — Behind the scenes | 2 · Rhythm — weekly sync, daily Discord, blocker triage |
+| 28 | 05 — Behind the scenes | 3 · Review — branch per feature, one review, 90+ merges |
+| 29 | 05 — Behind the scenes | 4 · Milestones — foundation, core loop, real-time + health, hardening |
+| 30 | 05 — Behind the scenes | 5 · Freeze — feature freeze, clean-stack test |
+| 31 | 05 — Behind the scenes | "More after the break"; the broadcast stays on |
+| 32 | 06 — The demo | Title card |
+| 33 | 06 — The demo | "Can we see the real app?" The squirrel wakes their desktop; Continue dives into the monitor |
+| 34 | 06 — The demo | The desktop: the video window opens and the 2:29 walkthrough plays |
+| 35 | 06 — The demo | Back in the studio; "Does anyone want it?"; viewers see "Up next: the proof" |
+| 36 | 07 — The data | Title card |
+| 37 | 07 — The data | The anchor interviews the wolf: 33 answers, 28 lovers + 5 businesses |
+| 38 | 07 — The data | 1 · Discovery — 22/28 on social; delivery apps last |
+| 39 | 07 — The data | 2 · Handoff — 10 Googled, 7 went, 5 gave up, 4 delivery app |
+| 40 | 07 — The data | 3 · Features — order from the post is #1 (17/28) |
+| 41 | 07 — The data | 4 · Business — word of mouth; can't track posts to orders; split interest |
+| 42 | 07 — The data | 5 · Verdict — 18/28 would use Tasted; open answers |
+| 43 | 07 — The data | Need → solution map; the broadcast stays on |
+| 44 | Epilogue — Good night | OFF AIR; happy viewers; Tasted Town map loops forever (Q&A background) |
 
 Contact sheet: `animatic-comic/contact-sheet.png`
 
@@ -145,11 +158,12 @@ animatic-comic/
 ├── index.html                 # stage, book container, comic controls, cue card
 ├── src/
 │   ├── main.js                # page flow, 3D page turn, keys, ?page= deep link
-│   ├── comic-story.js         # pages 1–9 (source of truth, schema at top), then chapter 4
-│   ├── chapter4.js            # pages 10–19: breaking news, team, the five-step loop
-│   ├── chapter5.js            # pages 20–26: the PM interview, how the team worked
-│   ├── chapter6.js            # pages 27–29: the app demo (video on the squirrel's desktop)
-│   ├── chapter7.js            # pages 30–36: the survey interview
+│   ├── comic-story.js         # chapters 1–3 (schema at top); assembles all steps
+│   ├── cards.js               # chapter title cards + the closing page (town map loop)
+│   ├── chapter4.js            # pages 14–23: breaking news, team, the five-step loop
+│   ├── chapter5.js            # pages 25–31: the PM interview, how the team worked
+│   ├── chapter6.js            # pages 33–35: the app demo (video on the squirrel's desktop)
+│   ├── chapter7.js            # pages 37–43: the survey interview
 │   ├── comic.js               # cover + page renderer, scenery/props/phones, timeline, bubble tails
 │   ├── villagers.js           # cast generator: species, moods, poses, held items, ghosts
 │   ├── voice.js               # Animalese-style blips per speaker + synthesized SFX
@@ -234,7 +248,7 @@ Still open:
   state, e.g. the TV cutting to the news; also applied on instant/finish).
 - **TV zoom transition** (`main.js`): a step with `exit: "tv"` dives into its
   `.bigtv-screen` (pan + zoom, static burst) instead of turning the page.
-- **Presenting pages 14–18**: each page plays the monkey's one-line intro, then
+- **Presenting pages 18–22** (pages 14–18 when written): each page plays the monkey's one-line intro, then
   holds while the lab panel keeps looping, so the real tech lead can talk as
   long as needed. Talking points are on the cue card (`C`).
 
@@ -282,6 +296,20 @@ Still open:
 - To swap the recording: replace the MP4 and poster, then retime
   `DEMO_CHAPTERS`.
 
+## 6f. What pass 7 added (title cards + epilogue)
+
+- `withCards()` in `cards.js` inserts a card before the first page of each
+  chapter (keyed by the `chapter` string). A card is a one-panel page with
+  `comic.card: true` (hides the page header) and the `chapter-card` HUD
+  (number badge, slammed title, teaser), plus that chapter's cast.
+- `CLOSING` (page 44, layout `closing`: two small panels left, the map
+  right). The `town-map` prop renders places, residents' faces (`faceSvg`),
+  roads radiating from Tasted HQ, the river and the bridge, delivery dots,
+  and one pop-up + drawn link + pulse per event. The loop is CSS only:
+  `--cycle` 30 s, `--slot` 3 s, event `i` starts at `i × 3 s`; the keyframe
+  percentages assume about ten events.
+- Slimmer progress squares (44 pages).
+
 ## 7. Improvement priorities (next pass)
 
 1. Rehearse on the real presentation machine at full screen. Adjust the pacing
@@ -296,55 +324,55 @@ Still open:
 Use `src/comic-story.js` for exact copy and panel data. The intent below is what
 must survive an edit.
 
-### Page 1 — The Couch
+### Page 2 — The Couch
 Establish Maya & Adam hosting, Sara & Karim arriving, a movie night, and the
 question. The fridge is empty, the phones are out, nobody has an answer.
 Panel A is the wide couch shot. Panel B is the fridge. Panel C is the group with
 phones.
 
-### Page 2 — The Apps
+### Page 3 — The Apps
 The delivery apps show the same menus and no inspiration. Adam & Maya on one
 phone; Sara & Karim on another; the group scrolls and still cannot decide.
 The phones should be legible but not cover the characters’ faces.
 
-### Page 3 — Friction + death
+### Page 4 — Friction + death
 Maya sees the ramen on social; Sara asks where to order; Adam finds it is not on
 delivery. The death panel is the punchline: months later, they never agreed,
 never ordered, never watched the movie, **they died**. Keep it darkly funny, no
 gore.
 
-### Page 4 — The Kitchen
+### Page 6 — The Kitchen
 Omar and Hind plate the new dish; the post lands; the same DM from Sara arrives
 at Mehdi’s phone. The cross-cut is the point: the consumer and provider see the
 same failed handoff.
 
-### Page 5 — Manual chaos
+### Page 7 — Manual chaos
 Mehdi handles DMs and calls by hand; Omar has two orders; the invoice shows 25%
 commission. The line is “We made people hungry. We didn’t make it easy to eat.”
 
-### Page 6 — 11:58 PM
+### Page 8 — 11:58 PM
 Omar alone in the empty restaurant. The close-up carries the emotional low
 point. “Attention isn’t an order.”
 
-### Page 7 — The Bridge
+### Page 10 — The Bridge
 The same post inside Tasted: the post is anchored to the menu item, the order
 button is in the feed, Maya taps, Omar sees the request. “Finally.”
 
-### Page 8 — The Loop
+### Page 11 — The Loop
 Discover, Engage, Connect, Order. Each panel should show the action, not just a
 label. Keep the four captions short.
 
-### Page 9 — The Ending
+### Page 12 — The Ending
 The same four friends, same Friday, now with dinner and a movie. “They ordered.
 They watched the movie.” Close on “From scroll to table.” and the loop chips.
 
-### Pages 20–26 — Chapter 05, Behind the scenes
+### Pages 25–31 — Chapter 05, Behind the scenes
 The same broadcast. The anchor interviews the PM (leopard) about how the team
 managed the work, in the same format as the tech lead: one pausable page per
 part of the process (split, rhythm, review, milestones, freeze). Keep the PM's
 lines short; the real PM talks over the footage. Page 26 goes to a break.
 
-### Pages 10–19 — Chapter 04, Breaking news
+### Pages 14–23 — Chapter 04, Breaking news
 New arc. Over the shoulder of five viewers, the TV is the focal point; the
 news interrupts, and the camera zooms into the TV (keep this transition). The
 gazelle anchor presents the five researchers (the team, one animal each), lab

@@ -82,7 +82,7 @@ function updateChrome() {
     stepCount.textContent = "Cover";
     cueKicker.textContent = "Tasted Comics · Issue 01";
     cueTitle.textContent = "What should we eat?";
-    cueText.textContent = "The couch, the kitchen, the bridge, the breaking news, behind the scenes, the demo, the data. Each page pauses for you. Press P to jump to any page.";
+    cueText.textContent = "The couch, the kitchen, the bridge, the breaking news, behind the scenes, the demo, the data, good night. Each page pauses for you; the last one loops for the Q&A. Press P to jump to any page.";
   } else {
     const step = steps[current];
     stepCount.textContent = `Page ${String(current + 1).padStart(2, "0")} / ${String(steps.length).padStart(2, "0")}`;

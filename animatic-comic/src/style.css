@@ -6015,3 +6015,480 @@ button {
   background: radial-gradient(circle at 50% 50%, #fff, #cfdcff 55%, #3355ff);
   opacity: 0;
 }
+
+/* ==================================================================
+   Chapter title cards
+   ================================================================== */
+.page-face.is-card .comic-head {
+  display: none;
+}
+
+.hud-chapter-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 7%;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 30%, rgba(10, 17, 51, 0.55), rgba(10, 17, 51, 0) 62%);
+}
+
+.cc-no {
+  padding: 8px 26px 2px;
+  font-family: var(--display);
+  font-size: 54px;
+  letter-spacing: 4px;
+  color: #fff;
+  background: var(--blue);
+  border: 5px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 6px 6px 0 var(--ink);
+  transform: rotate(-3deg);
+}
+
+.cc-no b {
+  font-weight: 400;
+  color: var(--yellow);
+}
+
+.cc-title {
+  margin: 18px 0 0;
+  font-family: var(--display);
+  font-size: 200px;
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: var(--yellow);
+  -webkit-text-stroke: 6px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 10px 12px 0 var(--ink);
+}
+
+.cc-teaser {
+  margin: 22px 0 0;
+  padding: 10px 30px 4px;
+  font-family: var(--body);
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 5px 5px 0 var(--ink);
+  transform: rotate(1deg);
+}
+
+.cpanel.in .cc-no { animation: cc-drop 0.45s 0.25s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.cpanel.in .cc-title { animation: cc-slam 0.5s 0.45s cubic-bezier(0.5, 0, 0.8, 0.4) both; }
+.cpanel.in .cc-teaser { animation: cc-drop 0.45s 1.05s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+
+@keyframes cc-drop {
+  from { opacity: 0; translate: 0 -40px; }
+}
+
+@keyframes cc-slam {
+  from { opacity: 0; scale: 2.2; }
+}
+
+/* ==================================================================
+   Closing page: good night + the town map loop
+   ================================================================== */
+.comic-grid.layout-closing {
+  grid-template-columns: 1fr 1.62fr;
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas: "a c" "b c";
+}
+
+.layout-closing .cpanel-a .hud-broadcast .hb-headline { font-size: 26px; }
+.layout-closing .cpanel-a .hud-broadcast .hb-kicker { font-size: 20px; }
+
+.prop-town-map {
+  inset: 0;
+  --cycle: 30s;
+  --slot: 3s;
+  overflow: hidden;
+}
+
+.tm-ground {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(rgba(10, 17, 51, 0.06) 2px, transparent 2.5px) 0 0 / 22px 22px,
+    linear-gradient(160deg, #cfe8c4, #b9dcae);
+}
+
+.tm-park {
+  border-radius: 40%;
+  background: #a3d39a;
+  border: 3px dashed rgba(10, 17, 51, 0.15);
+}
+
+.tm-park.p1 { left: 2%; top: 38%; width: 26%; height: 18%; }
+.tm-park.p2 { left: 68%; top: 30%; width: 22%; height: 12%; }
+.tm-park.p3 { left: 30%; top: 60%; width: 18%; height: 14%; }
+
+.tm-tree {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #8fd08a, #4f9e5c);
+  border: 3px solid rgba(10, 17, 51, 0.5);
+}
+
+.tm-tree.t1 { left: 6%; top: 42%; }
+.tm-tree.t2 { left: 14%; top: 47%; }
+.tm-tree.t3 { left: 22%; top: 41%; }
+.tm-tree.t4 { left: 74%; top: 33%; }
+.tm-tree.t5 { left: 36%; top: 64%; }
+.tm-tree.t6 { left: 90%; top: 70%; }
+
+.tm-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tm-svg * {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+
+.tm-river {
+  stroke: #7fa2ff;
+  stroke-width: 54px;
+  stroke-linecap: round;
+}
+
+.tm-roads line {
+  stroke: #f4eee6;
+  stroke-width: 30px;
+  stroke-linecap: round;
+}
+
+.tm-roads {
+  filter: drop-shadow(0 0 0 var(--ink));
+}
+
+.tm-roadlines line {
+  stroke: rgba(10, 17, 51, 0.25);
+  stroke-width: 3px;
+  stroke-dasharray: 10 12;
+}
+
+.tm-bridge-label {
+  position: absolute;
+  left: 61%;
+  top: 41%;
+  padding: 2px 8px 0;
+  font-family: var(--display);
+  font-size: 18px;
+  letter-spacing: 1px;
+  color: #fff;
+  background: var(--ink);
+  border-radius: 4px;
+  transform: rotate(-6deg);
+}
+
+/* Buildings */
+.tm-place {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  transform: translate(-50%, -38px);
+}
+
+.tm-building {
+  position: relative;
+  width: 88px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border: 4px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 5px 5px 0 rgba(10, 17, 51, 0.35);
+}
+
+.tm-house .tm-building {
+  background:
+    linear-gradient(90deg, transparent 47%, rgba(10, 17, 51, 0.35) 47% 53%, transparent 53%),
+    repeating-linear-gradient(0deg, #d9825b 0 8px, #c56f4a 8px 11px);
+}
+
+.tm-food .tm-building {
+  background:
+    linear-gradient(180deg, transparent 70%, #f4eee6 70%),
+    repeating-linear-gradient(90deg, #e0453a 0 12px, #fff 12px 24px);
+}
+
+.tm-studio .tm-building {
+  background: var(--navy-2);
+}
+
+.tm-hq .tm-building {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 52%, var(--blue-2) 53%);
+  box-shadow: 0 0 0 10px rgba(51, 85, 255, 0.2), 5px 5px 0 rgba(10, 17, 51, 0.35);
+}
+
+.tm-building b {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 400;
+  color: #fff;
+}
+
+.tm-hq .tm-building b {
+  font-family: var(--body);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.tm-studio .tm-building b::after {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.tm-label {
+  padding: 2px 8px 0;
+  font-family: var(--body);
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+}
+
+.tm-residents {
+  display: flex;
+}
+
+.tm-face {
+  width: 38px;
+  height: 38px;
+  margin-left: -8px;
+  overflow: hidden;
+  background: var(--light);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+}
+
+.tm-face:first-child {
+  margin-left: 0;
+}
+
+.tm-face svg,
+.tm-pop-face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cpanel.live .tm-face {
+  animation: tm-bob 2.4s ease-in-out infinite;
+}
+
+.cpanel.live .tm-face:nth-child(2n) { animation-delay: 0.6s; }
+.cpanel.live .tm-face:nth-child(3n) { animation-delay: 1.2s; }
+
+@keyframes tm-bob {
+  50% { translate: 0 -4px; }
+}
+
+/* Delivery scooters running along the roads */
+.tm-scooter {
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 3px solid var(--ink);
+  left: var(--x1);
+  top: var(--y1);
+}
+
+.cpanel.live .tm-scooter {
+  animation: tm-scoot 6.8s var(--d) ease-in-out infinite alternate;
+}
+
+@keyframes tm-scoot {
+  from { left: var(--x1); top: var(--y1); }
+  to { left: var(--x2); top: var(--y2); }
+}
+
+/* Activity colours */
+.k-discover { --k: var(--blue-2); }
+.k-engage { --k: var(--terra); }
+.k-connect { --k: var(--gold); }
+.k-order { --k: var(--red); }
+.k-health { --k: #5bae7e; }
+
+/* The loop: one event every --slot, each drawn from its actor to its target */
+.tm-svg .tm-link {
+  vector-effect: none;
+  stroke: var(--k);
+  stroke-width: 0.7;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.tm-pulse {
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border: 5px solid var(--k);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.tm-pop {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 34%;
+  padding: 8px 12px 8px 8px;
+  background: #fff;
+  border: 4px solid var(--ink);
+  border-left: 10px solid var(--k);
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 rgba(10, 17, 51, 0.45);
+  opacity: 0;
+  transform-origin: 30% 100%;
+}
+
+.tm-pop.below {
+  transform-origin: 30% 0%;
+}
+
+.tm-pop-face {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  background: var(--light);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+}
+
+.tm-pop-text {
+  font-family: var(--body);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.tm-pop-text b {
+  font-weight: 700;
+}
+
+.tm-pop em {
+  position: absolute;
+  right: 10px;
+  top: -14px;
+  padding: 1px 8px 0;
+  font-family: var(--display);
+  font-size: 15px;
+  font-style: normal;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--k);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+}
+
+.cpanel.live .tm-link,
+.cpanel.live .tm-pulse,
+.cpanel.live .tm-pop {
+  animation-duration: var(--cycle);
+  animation-delay: calc(var(--i) * var(--slot));
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+  animation-fill-mode: backwards;
+}
+
+.cpanel.live .tm-link { animation-name: tm-link; }
+.cpanel.live .tm-pulse { animation-name: tm-pulse; }
+.cpanel.live .tm-pop { animation-name: tm-pop; }
+
+/* Percentages assume ~10 events: each shows for ~3.7 s of a 30 s cycle */
+@keyframes tm-pop {
+  0% { opacity: 0; scale: 0.4; }
+  1.4% { opacity: 1; scale: 1.06; }
+  2.2% { opacity: 1; scale: 1; }
+  11% { opacity: 1; scale: 1; }
+  12.4%, 100% { opacity: 0; scale: 0.9; }
+}
+
+@keyframes tm-link {
+  0% { opacity: 0; stroke-dashoffset: 1; }
+  0.4% { opacity: 1; stroke-dashoffset: 1; }
+  4% { opacity: 1; stroke-dashoffset: 0; }
+  11% { opacity: 1; stroke-dashoffset: 0; }
+  12.4%, 100% { opacity: 0; stroke-dashoffset: 0; }
+}
+
+@keyframes tm-pulse {
+  0%, 3.6% { opacity: 0; scale: 0.4; }
+  4% { opacity: 1; scale: 0.6; }
+  9% { opacity: 0; scale: 2.6; }
+  100% { opacity: 0; }
+}
+
+.tm-legend {
+  position: absolute;
+  left: 50%;
+  bottom: 2.5%;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  padding: 6px 10px;
+  background: rgba(10, 17, 51, 0.8);
+  border-radius: 999px;
+  transform: translateX(-50%);
+}
+
+.tm-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 8px 0;
+  font-family: var(--display);
+  font-size: 18px;
+  letter-spacing: 1px;
+  color: #fff;
+}
+
+.tm-legend span::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--k);
+}
+
+/* 44 pages: slimmer progress squares */
+.progress .pip { width: 14px; }
+.progress { gap: 3px; }
+.progress .pip.gap { margin-left: 8px; }
