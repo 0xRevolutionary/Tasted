@@ -1,0 +1,1820 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Tasted — the animated case study</title>
+    <meta
+      name="description"
+      content="Tasted: a social food platform built as six cooperating Django services. An animated technical case study."
+    />
+    <link rel="icon" type="image/svg+xml" href="assets/tasted-light.svg" />
+    <link rel="stylesheet" href="deck.css" />
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="i-arrow" viewBox="0 0 24 24">
+          <path d="M4 12h15M13 5l7 7-7 7" />
+        </symbol>
+        <symbol id="i-arrow-left" viewBox="0 0 24 24">
+          <path d="M20 12H5M11 5l-7 7 7 7" />
+        </symbol>
+        <symbol id="i-heart" viewBox="0 0 24 24">
+          <path
+            d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"
+          />
+        </symbol>
+        <symbol id="i-comment" viewBox="0 0 24 24">
+          <path d="M4 5.5h16v11H9l-5 4v-15Z" />
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 24 24">
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="m15.5 15.5 4.5 4.5" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+          <path d="m4 12.5 5 5L20 6" />
+        </symbol>
+        <symbol id="i-star" viewBox="0 0 24 24">
+          <path d="m12 2 3 6.4 7 .9-5.1 4.9 1.3 7L12 17.8 5.8 21.2l1.3-7L2 9.3l7-.9L12 2Z" />
+        </symbol>
+        <symbol id="i-route" viewBox="0 0 24 24">
+          <circle cx="5" cy="6" r="2.5" />
+          <circle cx="19" cy="18" r="2.5" />
+          <path d="M7.5 6H15a4 4 0 0 1 0 8H9a4 4 0 0 0 0 8h7.5" />
+        </symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24">
+          <rect x="4" y="10" width="16" height="11" rx="2" />
+          <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+        </symbol>
+        <symbol id="i-db" viewBox="0 0 24 24">
+          <ellipse cx="12" cy="5" rx="8" ry="3" />
+          <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+        </symbol>
+        <symbol id="i-plate" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="5" />
+        </symbol>
+        <symbol id="i-spark" viewBox="0 0 24 24">
+          <path d="M12 2v20M2 12h20" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <div class="atmosphere" aria-hidden="true">
+      <span class="atmosphere__glow atmosphere__glow--a"></span>
+      <span class="atmosphere__glow atmosphere__glow--b"></span>
+      <span class="atmosphere__grid"></span>
+      <span class="atmosphere__noise"></span>
+    </div>
+
+    <div class="progress" aria-hidden="true">
+      <span class="progress__fill" data-progress></span>
+    </div>
+
+    <header class="masthead">
+      <button class="wordmark" data-nav="0" aria-label="Back to the opening">
+        <span class="wordmark__mark" aria-hidden="true"><i></i></span>
+        <span class="wordmark__text">Tasted</span>
+        <span class="wordmark__sup">/ case study</span>
+      </button>
+
+      <div class="masthead__chapter" aria-live="polite">
+        <span class="masthead__label">ft_transcendence · 42</span>
+        <span class="masthead__rule"></span>
+        <span class="masthead__title" data-chapter-label>Overture</span>
+      </div>
+
+      <div class="masthead__actions">
+        <button class="chrome-btn" id="overviewBtn" type="button" aria-label="Open slide overview">
+          <span class="chrome-btn__key">O</span>
+          <span>Overview</span>
+        </button>
+        <button class="chrome-icon" id="fullscreenBtn" type="button" aria-label="Toggle fullscreen">
+          <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="deck" id="deck">
+      <!-- ══════════════════════════════════════════════════ 00 · OVERTURE -->
+      <section
+        class="slide slide--intro is-active"
+        id="intro"
+        data-index="00"
+        data-kicker="Overture"
+        data-title="A social food platform"
+        data-summary="The animated opening: one platform that folds discovery, reviews, chat, orders and health into a single loop."
+        data-controller="intro"
+        aria-label="Introduction"
+      >
+        <div class="intro">
+          <div class="intro__copy">
+            <div class="intro__meta" data-reveal style="--i: 0">
+              <span>42 · ft_transcendence</span>
+              <i></i>
+              <span>Casablanca · 2026</span>
+            </div>
+
+            <h1 class="intro__word" aria-label="Tasted">
+              <span class="intro__word-inner">
+                <span data-reveal style="--i: 1">Tasted</span><em data-reveal style="--i: 2">.</em>
+              </span>
+            </h1>
+
+            <p class="intro__line" data-reveal style="--i: 3">
+              Every table has a story.<br />
+              <em>Now the story is orderable.</em>
+            </p>
+
+            <p class="intro__sub" data-reveal style="--i: 4">
+              A photo becomes a review. A review becomes a discovery. A discovery becomes dinner.
+              One social loop, powered by six cooperating Django services, one gateway and a live
+              search index.
+            </p>
+
+            <div class="intro__actions" data-reveal style="--i: 5">
+              <button class="btn btn--saffron" data-next type="button">
+                Take a seat <span class="btn__arrow">→</span>
+              </button>
+              <button class="btn btn--quiet" data-replay-intro type="button">
+                Replay the opening <span class="btn__small">↻</span>
+              </button>
+            </div>
+
+            <div class="intro__stats" data-reveal style="--i: 6">
+              <div><strong>06</strong><span>business services</span></div>
+              <div><strong>05</strong><span>isolated databases</span></div>
+              <div><strong>16</strong><span>points claimed</span></div>
+              <div><strong>1</strong><span>command to ship</span></div>
+            </div>
+          </div>
+
+          <div class="intro__visual" aria-hidden="true">
+            <div class="plate">
+              <div class="plate__orbit plate__orbit--outer"></div>
+              <div class="plate__orbit plate__orbit--inner"></div>
+              <div class="plate__ticks"></div>
+              <figure class="plate__photo">
+                <img src="assets/platter.jpg" alt="" />
+              </figure>
+              <span class="plate__caption">TABLE 04 <i></i> SERVICE 20:42</span>
+            </div>
+
+            <figure class="float-card float-card--photo">
+              <img src="assets/table.jpg" alt="" />
+              <figcaption>
+                <span>@saraeats</span>
+                <span class="mini-stars">★★★★★</span>
+              </figcaption>
+            </figure>
+
+            <div class="float-card float-card--menu">
+              <span class="mini-label">MENU / TONIGHT</span>
+              <div class="menu-row"><span>Miso ramen</span><b>14</b></div>
+              <div class="menu-row"><span>Matcha croissant</span><b>4.5</b></div>
+              <div class="menu-row menu-row--dim"><span>Yuzu spritz</span><b>7</b></div>
+            </div>
+
+            <div class="float-card float-card--chat">
+              <span class="chat-avatar">K</span>
+              <p>the ramen here. <em>trust me.</em></p>
+              <span class="chat-typing"><i></i><i></i><i></i></span>
+            </div>
+
+            <div class="float-card float-card--like">
+              <svg class="icon"><use href="#i-heart" /></svg>
+              <div><strong>238</strong><span>people want this</span></div>
+            </div>
+
+            <div class="float-card float-card--order">
+              <span class="mini-label">ORDER #T-042</span>
+              <strong>pending</strong>
+              <span class="order-pulse"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="intro__ticker" aria-hidden="true">
+          <div class="intro__ticker-track">
+            <span>DISCOVER THE DISH</span><i>✦</i><span>FOLLOW THE TASTE</span><i>✦</i>
+            <span>ORDER THE TABLE</span><i>✦</i><span>TRACK THE HABIT</span><i>✦</i>
+            <span>DISCOVER THE DISH</span><i>✦</i><span>FOLLOW THE TASTE</span><i>✦</i>
+            <span>ORDER THE TABLE</span><i>✦</i><span>TRACK THE HABIT</span><i>✦</i>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════ 01 · THE LOOP -->
+      <section
+        class="slide"
+        id="loop"
+        data-index="01"
+        data-kicker="Product"
+        data-title="The loop"
+        data-summary="Five product moments, five real API calls: capture, share, discover, order, track."
+        data-controller="loop"
+        aria-label="The product loop"
+      >
+        <div class="slide__inner">
+          <header class="slide__head">
+            <div class="slide__title-block">
+              <p class="eyebrow" data-reveal style="--i: 0">
+                <span class="eyebrow__num">01</span> Product · the loop
+              </p>
+              <h2 class="slide__title" data-reveal style="--i: 1">
+                One loop.<br /><em>Five habits.</em>
+              </h2>
+            </div>
+            <p class="lede" data-reveal style="--i: 2">
+              Tasted closes the distance between seeing a dish and tasting it. Every moment below is
+              a real API call — not a mock. Click a stage to step through the product.
+            </p>
+          </header>
+
+          <div class="loop">
+            <div class="loop__rail" role="tablist" aria-label="Product stages" data-loop-rail>
+              <button class="loop__tab is-on" role="tab" aria-selected="true" data-stage="capture">
+                <span class="loop__num">01</span>
+                <span class="loop__name">Capture</span>
+                <span class="loop__desc">photo · rating · place</span>
+              </button>
+              <button class="loop__tab" role="tab" aria-selected="false" data-stage="share">
+                <span class="loop__num">02</span>
+                <span class="loop__name">Share</span>
+                <span class="loop__desc">likes · comments · cache</span>
+              </button>
+              <button class="loop__tab" role="tab" aria-selected="false" data-stage="discover">
+                <span class="loop__num">03</span>
+                <span class="loop__name">Discover</span>
+                <span class="loop__desc">people · posts · dishes</span>
+              </button>
+              <button class="loop__tab" role="tab" aria-selected="false" data-stage="order">
+                <span class="loop__num">04</span>
+                <span class="loop__name">Order</span>
+                <span class="loop__desc">menu · ticket · board</span>
+              </button>
+              <button class="loop__tab" role="tab" aria-selected="false" data-stage="track">
+                <span class="loop__num">05</span>
+                <span class="loop__name">Track</span>
+                <span class="loop__desc">targets · diary · progress</span>
+              </button>
+            </div>
+
+            <div class="loop__main">
+              <div class="loop__visual">
+                <div class="browser" aria-hidden="true">
+                  <div class="browser__bar">
+                    <span class="browser__dots"><i></i><i></i><i></i></span>
+                    <span class="browser__url">
+                      <svg class="icon icon--lock"><use href="#i-lock" /></svg>
+                      localhost:8443/<b data-loop-path>feed</b>
+                    </span>
+                    <span class="browser__live"><i></i> live</span>
+                  </div>
+
+                  <div class="browser__viewport">
+                    <div class="screen is-on" data-screen="capture">
+                      <div class="composer">
+                        <div class="composer__img">
+                          <img src="assets/table.jpg" alt="" />
+                          <span class="composer__tag">new post</span>
+                        </div>
+                        <div class="composer__body">
+                          <div class="composer__user">
+                            <span class="avatar avatar--sara">S</span>
+                            <div><b>saraeats</b><span>table 04 · tonight</span></div>
+                          </div>
+                          <div class="rating" aria-label="5 out of 5">
+                            <svg class="icon"><use href="#i-star" /></svg><svg class="icon"><use href="#i-star" /></svg><svg class="icon"><use href="#i-star" /></svg><svg class="icon"><use href="#i-star" /></svg><svg class="icon"><use href="#i-star" /></svg>
+                            <span>5.0</span>
+                          </div>
+                          <p class="composer__caption">Tonkotsu ramen. Twelve-hour broth, no notes.</p>
+                          <div class="composer__place">◉ Menzo Ramen · Miso ramen · $14.00</div>
+                          <div class="composer__setting">
+                            <span>Visibility</span><b>Everyone · friends can order</b>
+                          </div>
+                          <div class="composer__setting">
+                            <span>Add to diary</span><b>Yes · 1,512 kcal today</b>
+                          </div>
+                          <div class="composer__hint">✓ Photo, rating and restaurant are required.</div>
+                          <span class="ui-btn ui-btn--brand">Publish post</span>
+                        </div>
+                      </div>
+                      <div class="screen__note">rating required for food lovers · optional dish link</div>
+                    </div>
+
+                    <div class="screen" data-screen="share">
+                      <div class="feed">
+                        <article class="feed-card">
+                          <div class="feed-card__head">
+                            <span class="avatar avatar--sara">S</span>
+                            <div><b>saraeats</b><span>@ Menzo Ramen · 2h</span></div>
+                            <span class="feed-card__more">•••</span>
+                          </div>
+                          <div class="feed-card__photo">
+                            <img src="assets/table.jpg" alt="" />
+                            <span class="feed-card__rating">★ 5.0</span>
+                          </div>
+                          <p class="feed-card__caption">Tonkotsu ramen. Twelve-hour broth, no notes.</p>
+                          <div class="feed-card__actions">
+                            <span class="is-liked"><svg class="icon"><use href="#i-heart" /></svg> 238</span>
+                            <span><svg class="icon"><use href="#i-comment" /></svg> 14</span>
+                            <span class="feed-card__order">Order this dish →</span>
+                          </div>
+                        </article>
+                        <div class="feed-toast">
+                          <span class="avatar avatar--kenji">K</span>
+                          <div><b>kenji</b> liked your post <span class="feed-toast__dot"></span></div>
+                        </div>
+                      </div>
+                      <div class="screen__note">counts arrive with the feed · detail cache invalidated on write</div>
+                    </div>
+
+                    <div class="screen" data-screen="discover">
+                      <div class="discover">
+                        <div class="discover__search">
+                          <svg class="icon"><use href="#i-search" /></svg>
+                          <span>matcha</span><i class="caret"></i>
+                        </div>
+                        <div class="discover__filters"><b>ALL</b><span>POSTS</span><span>PEOPLE</span><span>DISHES</span></div>
+                        <div class="discover__list">
+                          <div class="discover__row">
+                            <span class="type-pip type-pip--post">POST</span>
+                            <div><b>Matcha croissant, still warm</b><span>@saraeats · Sakura Bar · ★ 4.8</span></div>
+                          </div>
+                          <div class="discover__row">
+                            <span class="type-pip type-pip--user">USER</span>
+                            <div><b>matcha.mila</b><span>pastry hunter · 1.2k followers</span></div>
+                          </div>
+                          <div class="discover__row">
+                            <span class="type-pip type-pip--dish">DISH</span>
+                            <div><b>Ceremonial matcha croissant</b><span>Sakura Bar · $4.50 · v</span></div>
+                          </div>
+                        </div>
+                        <div class="discover__pager"><span>1</span><span>2</span><span>3</span><em>27 results</em></div>
+                      </div>
+                      <div class="screen__note">one query · three entity types · per-type ordering</div>
+                    </div>
+
+                    <div class="screen" data-screen="order">
+                      <div class="order">
+                        <div class="order__dish">
+                          <img src="assets/platter.jpg" alt="" />
+                          <div><span class="mini-label">MENZO RAMEN</span><b>Miso ramen</b><span>$14.00 · 18 min</span></div>
+                        </div>
+                        <div class="order__line"><span>1 × Miso ramen</span><b>$14.00</b></div>
+                        <div class="order__line"><span>1 × Yuzu spritz</span><b>$7.00</b></div>
+                        <div class="order__total"><span>Total</span><b>$21.00</b></div>
+                        <span class="ui-btn ui-btn--brand">Place order</span>
+                        <div class="order__ticket">
+                          <span>ORDER #T-042</span><b>pending</b>
+                        </div>
+                      </div>
+                      <div class="screen__note">order references uuid · restaurant validates dish ownership</div>
+                    </div>
+
+                    <div class="screen" data-screen="track">
+                      <div class="track">
+                        <div class="track__ring" style="--pct: 67">
+                          <span><b>1,512</b><em>of 2,256 kcal</em></span>
+                        </div>
+                        <div class="track__info">
+                          <span class="mini-label">TODAY · SAT 05 DEC</span>
+                          <b>1,512 kcal</b>
+                          <span>744 remaining · 96 g protein</span>
+                          <div class="macro"><i style="--w: 83%; --c: var(--sage)"></i><span>P 96 g</span></div>
+                          <div class="macro"><i style="--w: 60%; --c: var(--sky)"></i><span>C 174 g</span></div>
+                          <div class="macro"><i style="--w: 69%; --c: var(--saffron)"></i><span>F 48 g</span></div>
+                        </div>
+                      </div>
+                      <div class="screen__note">targets calculated server-side · day resolved in your timezone</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="loop__caption">
+                  <span class="loop__caption-index" data-loop-index>01 / 05</span>
+                  <p data-loop-caption>A rating is required from food lovers. Businesses publish unrated posts and cannot review themselves.</p>
+                </div>
+              </div>
+
+              <aside class="loop__aside">
+                <div class="aside__head">
+                  <span class="live-dot"></span>
+                  <span>live request · <b data-console-stage>capture</b></span>
+                  <button class="replay-btn" type="button" data-loop-replay>auto ↻</button>
+                </div>
+                <div class="console" data-console="loop"></div>
+                <div class="tag-row" aria-label="Technical details">
+                  <span># cross-service validation</span>
+                  <span># uuid references</span>
+                  <span># query invalidation</span>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════ 02 · THE EDGE -->
+      <section
+        class="slide"
+        id="edge"
+        data-index="02"
+        data-kicker="Edge"
+        data-title="One door"
+        data-summary="Browser → TLS → nginx → service. Rate limits, WebSocket upgrades and media caching at the edge."
+        data-controller="edge"
+        aria-label="The gateway"
+      >
+        <div class="slide__inner">
+          <header class="slide__head">
+            <div class="slide__title-block">
+              <p class="eyebrow" data-reveal style="--i: 0">
+                <span class="eyebrow__num">02</span> Edge · the gateway
+              </p>
+              <h2 class="slide__title" data-reveal style="--i: 1">
+                One door.<br /><em>Nothing leaks.</em>
+              </h2>
+            </div>
+            <p class="lede" data-reveal style="--i: 2">
+              The browser never meets a service directly. nginx terminates TLS, throttles each IP,
+              upgrades the chat socket, caches media and routes by path. Internal HTTP stays inside
+              the Docker network.
+            </p>
+          </header>
+
+          <div class="edge">
+            <div class="edge__stage">
+              <div class="route-tabs" role="tablist" aria-label="Request types" data-route-tabs>
+                <button class="route-tab is-on" role="tab" aria-selected="true" data-route="search">
+                  <span class="route-tab__dot"></span> Search
+                  <em>GET</em>
+                </button>
+                <button class="route-tab" role="tab" aria-selected="false" data-route="ws">
+                  <span class="route-tab__dot"></span> Chat socket
+                  <em>WS</em>
+                </button>
+                <button class="route-tab" role="tab" aria-selected="false" data-route="upload">
+                  <span class="route-tab__dot"></span> Upload
+                  <em>POST</em>
+                </button>
+                <button class="route-tab" role="tab" aria-selected="false" data-route="throttle">
+                  <span class="route-tab__dot"></span> Throttled
+                  <em>429</em>
+                </button>
+              </div>
+
+              <div class="topology" data-topology data-route="search">
+                <svg viewBox="0 0 760 470" role="img" aria-label="Browser connects through nginx to six services">
+                  <defs>
+                    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                      <path d="M0 0 10 5 0 10z" fill="currentColor" />
+                    </marker>
+                    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+                      <feGaussianBlur stdDeviation="4" result="blur" />
+                      <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                    </filter>
+                  </defs>
+
+                  <g class="topo-browser">
+                    <rect x="14" y="176" width="124" height="118" rx="14" />
+                    <circle cx="28" cy="191" r="3" /><circle cx="38" cy="191" r="3" /><circle cx="48" cy="191" r="3" />
+                    <text x="28" y="220" class="topo-title">BROWSER</text>
+                    <text x="28" y="240" class="topo-sub">localhost:8443</text>
+                    <text x="28" y="258" class="topo-sub">one origin</text>
+                    <text x="28" y="278" class="topo-mono">https · wss</text>
+                  </g>
+
+                  <g class="topo-nginx">
+                    <rect x="206" y="132" width="186" height="206" rx="20" />
+                    <path class="topo-lock" d="M222 160h9v7h-9zM224 160v-3a3 3 0 0 1 6 0v3" />
+                    <text x="240" y="170" class="topo-mono topo-mono--dim">TLS terminator</text>
+                    <text x="222" y="212" class="topo-nginx-title">nginx</text>
+                    <text x="222" y="234" class="topo-sub">:8443 · gateway</text>
+                    <g class="topo-chip"><rect x="222" y="252" width="72" height="24" rx="12" /><text x="232" y="268">20 r/s</text></g>
+                    <g class="topo-chip"><rect x="300" y="252" width="72" height="24" rx="12" /><text x="310" y="268">upgrade</text></g>
+                    <g class="topo-chip"><rect x="222" y="284" width="150" height="24" rx="12" /><text x="232" y="300">path routing · /api/*</text></g>
+                    <text x="222" y="326" class="topo-mono topo-mono--dim">internal DNS · 127.0.0.11</text>
+                  </g>
+
+                  <g class="topo-service" data-service="frontend">
+                    <rect x="520" y="18" width="218" height="40" rx="10" />
+                    <circle cx="537" cy="38" r="4" />
+                    <text x="551" y="36" class="topo-svc">frontend</text><text x="551" y="50" class="topo-port">:80 · react build</text>
+                  </g>
+                  <g class="topo-service" data-service="search">
+                    <rect x="520" y="70" width="218" height="40" rx="10" />
+                    <circle cx="537" cy="90" r="4" />
+                    <text x="551" y="88" class="topo-svc">discovery</text><text x="551" y="102" class="topo-port">:11000 · search</text>
+                  </g>
+                  <g class="topo-service" data-service="users">
+                    <rect x="520" y="122" width="218" height="40" rx="10" />
+                    <circle cx="537" cy="142" r="4" />
+                    <text x="551" y="140" class="topo-svc">user-management</text><text x="551" y="154" class="topo-port">:8000 · jwt · follows</text>
+                  </g>
+                  <g class="topo-service" data-service="resto">
+                    <rect x="520" y="174" width="218" height="40" rx="10" />
+                    <circle cx="537" cy="194" r="4" />
+                    <text x="551" y="192" class="topo-svc">resto-management</text><text x="551" y="206" class="topo-port">:9000 · menus · orders</text>
+                  </g>
+                  <g class="topo-service" data-service="social">
+                    <rect x="520" y="226" width="218" height="40" rx="10" />
+                    <circle cx="537" cy="246" r="4" />
+                    <text x="551" y="244" class="topo-svc">social-service</text><text x="551" y="258" class="topo-port">:10000 · feed · ws</text>
+                  </g>
+                  <g class="topo-service" data-service="health">
+                    <rect x="520" y="278" width="218" height="40" rx="10" />
+                    <circle cx="537" cy="298" r="4" />
+                    <text x="551" y="296" class="topo-svc">healthcare</text><text x="551" y="310" class="topo-port">:12000 · public api</text>
+                  </g>
+                  <g class="topo-service" data-service="upload">
+                    <rect x="520" y="330" width="218" height="40" rx="10" />
+                    <circle cx="537" cy="350" r="4" />
+                    <text x="551" y="348" class="topo-svc">upload</text><text x="551" y="362" class="topo-port">:8888 · avatars · images</text>
+                  </g>
+
+                  <g class="topo-volume">
+                    <rect x="520" y="394" width="218" height="40" rx="10" />
+                    <text x="538" y="418" class="topo-mono topo-mono--dim">/media → shared volume · 30d cache</text>
+                  </g>
+
+                  <g class="topo-paths">
+                    <path id="route-search" d="M138 235 H206 M392 235 C450 235 468 90 520 90" />
+                    <path id="route-ws" d="M138 235 H206 M392 235 H520" />
+                    <path id="route-upload" d="M138 235 H206 M392 235 C460 235 462 350 520 350" />
+                    <path id="route-throttle" d="M138 235 H206" />
+                  </g>
+
+                  <circle class="packet" id="edgePacket" r="4" filter="url(#glow)" />
+                  <g class="topo-response" id="edgeResponse">
+                    <rect x="232" y="348" width="132" height="24" rx="5" />
+                    <text x="298" y="363" text-anchor="middle" class="topo-mono">200 OK · 18 ms</text>
+                  </g>
+                </svg>
+              </div>
+
+              <div class="edge__facts">
+                <span><b>TLS</b> terminated once</span>
+                <span><b>20 r/s</b> per IP · burst 30</span>
+                <span><b>3600 s</b> websocket read</span>
+                <span><b>30 d</b> media cache</span>
+              </div>
+            </div>
+
+            <aside class="edge__aside">
+              <div class="aside__head">
+                <span class="live-dot"></span>
+                <span>wire · <b data-route-label>search request</b></span>
+                <button class="replay-btn" type="button" data-edge-replay>fire ↻</button>
+              </div>
+              <div class="console" data-console="edge"></div>
+              <div class="code-note">
+                <span class="code-note__label">nginx.conf</span>
+                <code>limit_req_zone $binary_remote_addr zone=per_ip:10m rate=20r/s;</code>
+                <code>proxy_read_timeout 3600s;</code>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════ 03 · IDENTITY -->
+      <section
+        class="slide"
+        id="identity"
+        data-index="03"
+        data-kicker="Identity"
+        data-title="Signed once"
+        data-summary="One JWT contract trusted by six services, with a single-flight refresh that survives concurrent 401s and sockets."
+        data-controller="identity"
+        aria-label="Authentication and tokens"
+      >
+        <div class="slide__inner">
+          <header class="slide__head">
+            <div class="slide__title-block">
+              <p class="eyebrow" data-reveal style="--i: 0">
+                <span class="eyebrow__num">03</span> Identity · tokens
+              </p>
+              <h2 class="slide__title" data-reveal style="--i: 1">
+                Signed once.<br /><em>Trusted by six.</em>
+              </h2>
+            </div>
+            <p class="lede" data-reveal style="--i: 2">
+              One service issues the token; every service can verify it with the shared signing
+              key. There is no user table outside user-management — just a five-minute access
+              token, a rotating refresh, and a queue that collapses concurrent 401s into one call.
+            </p>
+          </header>
+
+          <div class="identity">
+            <div class="identity__stage">
+              <div class="id-topology" aria-hidden="true">
+                <div class="id-node id-node--browser">
+                  <span class="id-node__label">BROWSER</span>
+                  <strong>one session</strong>
+                  <em>cookies · memory</em>
+                </div>
+                <span class="id-link"><i></i></span>
+                <div class="id-token" data-token>
+                  <div class="id-token__head">
+                    <span>ACCESS · JWT</span>
+                    <b data-token-state>VALID</b>
+                  </div>
+                  <div class="id-token__claims">
+                    <span><i>sub</i><b>0b7d…4e</b></span>
+                    <span><i>role</i><b>food_lover</b></span>
+                    <span><i>exp</i><b>+05:00</b></span>
+                    <span><i>jti</i><b>9fc2…</b></span>
+                  </div>
+                  <div class="id-token__meter"><i data-token-meter></i></div>
+                  <div class="id-token__signature">HS256 · shared signing key</div>
+                </div>
+                <span class="id-link"><i></i></span>
+                <div class="id-services">
+                  <span>user</span><span>social</span><span>resto</span><span>search</span><span>health</span><span>upload</span>
+                </div>
+              </div>
+
+              <div class="id-drill" data-id-drill data-phase="1">
+                <div class="id-drill__head">
+                  <span class="mini-label">EXPIRY DRILL · THREE CONCURRENT REQUESTS</span>
+                  <span class="id-phase" data-phase-label>01 · healthy session</span>
+                </div>
+                <div class="id-lanes">
+                  <div class="id-lane">
+                    <span class="id-lane__verb">GET</span><code>/api/social/posts/?user_id=me</code>
+                    <span class="id-status id-status--ok" data-status>200</span>
+                  </div>
+                  <div class="id-lane">
+                    <span class="id-lane__verb">POST</span><code>/api/social/posts/8f21…/like/</code>
+                    <span class="id-status id-status--ok" data-status>200</span>
+                  </div>
+                  <div class="id-lane">
+                    <span class="id-lane__verb id-lane__verb--ws">WS</span><code>/ws/chat/4c0a…/</code>
+                    <span class="id-status id-status--ok" data-status>200</span>
+                  </div>
+                </div>
+
+                <div class="id-gate">
+                  <div class="id-gate__line"></div>
+                  <div class="id-gate__node">
+                    <span class="gate-spinner"></span>
+                    <b>single-flight refresh</b>
+                    <em>one promise · every waiter replays</em>
+                  </div>
+                  <div class="id-gate__line"></div>
+                </div>
+
+                <div class="id-steps" aria-hidden="true">
+                  <span class="is-on" data-id-step="1">01 · session live</span>
+                  <span data-id-step="2">02 · access expires</span>
+                  <span data-id-step="3">03 · one refresh</span>
+                  <span data-id-step="4">04 · queued calls replay</span>
+                </div>
+
+                <div class="id-notes">
+                  <div>
+                    <b>WHY QUEUE</b>
+                    <span>A 401 is recoverable. Only a rejected refresh ends the session.</span>
+                  </div>
+                  <div>
+                    <b>WHY SINGLE</b>
+                    <span>Three tabs and a socket share one in-flight promise.</span>
+                  </div>
+                  <div>
+                    <b>STORAGE</b>
+                    <span>HttpOnly cookies. JavaScript never reads the refresh token.</span>
+                  </div>
+                  <div>
+                    <b>CLAIMS</b>
+                    <span><code>user_id</code> + <code>role</code> verified from the signature.</span>
+                  </div>
+                </div>
+
+                <p class="id-caption" data-id-caption>
+                  The socket handshake uses the same refresh path: it reconnects with a fresh access
+                  token instead of dropping the conversation.
+                </p>
+              </div>
+            </div>
+
+            <aside class="identity__aside">
+              <div class="aside__head">
+                <span class="live-dot"></span>
+                <span>auth wire · <b data-identity-label>refresh</b></span>
+                <button class="replay-btn" type="button" data-identity-replay>drill ↻</button>
+              </div>
+              <div class="console" data-console="identity"></div>
+              <div class="tag-row">
+                <span># cookie storage</span>
+                <span># refresh rotation</span>
+                <span># role claim gates</span>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════ 04 · SOCIAL -->
+      <section
+        class="slide"
+        id="social"
+        data-index="04"
+        data-kicker="Services"
+        data-title="Social & realtime"
+        data-summary="Posts validated across services, likes made unique by the database, and chat delivered over authenticated WebSockets."
+        data-controller="social"
+        aria-label="Social service and realtime chat"
+      >
+        <div class="slide__inner">
+          <header class="slide__head">
+            <div class="slide__title-block">
+              <p class="eyebrow" data-reveal style="--i: 0">
+                <span class="eyebrow__num">04</span> Services · social + realtime
+              </p>
+              <h2 class="slide__title" data-reveal style="--i: 1">
+                A feed that survives<br /><em>the network.</em>
+              </h2>
+            </div>
+            <p class="lede" data-reveal style="--i: 2">
+              Writes are small and validated before they commit. Reads arrive pre-annotated. Chat
+              is persisted before it is broadcast, and a dropped socket backs off from one second to
+              thirty instead of spamming reconnects.
+            </p>
+          </header>
+
+          <div class="social">
+            <div class="social__stage">
+              <div class="pipeline" aria-label="Post write pipeline">
+                <div class="pipeline__node">
+                  <span class="pipeline__step">01</span>
+                  <b>upload</b><em>image_url</em>
+                </div>
+                <span class="pipeline__arrow">→</span>
+                <div class="pipeline__node">
+                  <span class="pipeline__step">02</span>
+                  <b>validate</b><em>resto + dish</em>
+                </div>
+                <span class="pipeline__arrow">→</span>
+                <div class="pipeline__node">
+                  <span class="pipeline__step">03</span>
+                  <b>insert</b><em>social_db</em>
+                </div>
+                <span class="pipeline__arrow">→</span>
+                <div class="pipeline__node">
+                  <span class="pipeline__step">04</span>
+                  <b>annotate</b><em>counts + liked</em>
+                </div>
+                <div class="pipeline__badge">503 if resto is down · no half-written post</div>
+              </div>
+
+              <div class="chat-app">
+                <div class="chat-app__head">
+                  <span class="avatar avatar--kenji">K</span>
+                  <div><b>kenji</b><span><i class="online-dot"></i> online · socket open</span></div>
+                  <span class="chat-app__meta">WS · 23 ms</span>
+                </div>
+                <div class="chat-app__body">
+                  <div class="chat-date">TODAY · 20:41</div>
+                  <div class="msg-row msg-row--them" style="--d: 0ms">
+                    <span class="avatar avatar--kenji">K</span>
+                    <div class="bubble">
+                      <p>that croissant from Sakura? still thinking about it.</p>
+                      <span>20:41</span>
+                    </div>
+                  </div>
+                  <div class="msg-row msg-row--me" style="--d: 250ms">
+                    <div class="bubble bubble--me">
+                      <p>me too. posted it — you can order it from the post now.</p>
+                      <span>20:42 ✓✓</span>
+                    </div>
+                  </div>
+                  <div class="msg-row msg-row--them" style="--d: 500ms">
+                    <span class="avatar avatar--kenji">K</span>
+                    <div class="bubble">
+                      <div class="bubble__attachment">
+                        <img src="assets/platter.jpg" alt="" />
+                        <span>saved for later</span>
+                      </div>
+                      <span>20:42</span>
+                    </div>
+                  </div>
+                  <div class="msg-row msg-row--me" style="--d: 750ms">
+                    <div class="bubble bubble--me">
+                      <p>sakura bar, 11th. 8pm?</p>
+                      <span>20:43 ✓✓</span>
+                    </div>
+                  </div>
+                  <div class="msg-row msg-row--them msg-row--typing" style="--d: 1000ms">
+                    <span class="avatar avatar--kenji">K</span>
+                    <div class="bubble bubble--typing"><i></i><i></i><i></i></div>
+                  </div>
+                </div>
+                <div class="chat-app__composer">
+                  <span>write something…</span>
+                  <span class="chat-app__send">↑</span>
+                </div>
+              </div>
+
+              <div class="social__annotations">
+                <div class="annotation"><b>unique(post, user_id)</b><span>double likes cannot exist</span></div>
+                <div class="annotation"><b>Count · Exists</b><span>one feed query, no N+1</span></div>
+                <div class="annotation"><b>Q(user1) | Q(user2)</b><span>participants only</span></div>
+              </div>
+            </div>
+
+            <aside class="social__aside">
+              <div class="aside__head">
+                <span class="live-dot"></span>
+                <span>social api · <b data-social-label>create post</b></span>
+                <button class="replay-btn" type="button" data-social-replay>replay ↻</button>
+              </div>
+              <div class="console" data-console="social"></div>
+              <div class="delivery">
+                <div class="delivery__head">
+                  <span class="mini-label">MESSAGE DELIVERY</span>
+                  <em>durable before fan-out</em>
+                </div>
+                <div class="delivery__flow">
+                  <span>persist</span><i>→</i><span>on_commit</span><i>→</i><span>group_send</span><i>→</i><span>clients</span>
+                </div>
+              </div>
+              <div class="backoff">
+                <div class="backoff__head">
+                  <span>socket reconnect ladder</span><em>1s → 30s cap</em>
+                </div>
+                <div class="backoff__bars">
+                  <i style="--h: 12%"></i><i style="--h: 22%"></i><i style="--h: 38%"></i>
+                  <i style="--h: 58%"></i><i style="--h: 80%"></i><i style="--h: 100%"></i>
+                </div>
+                <div class="backoff__labels"><span>1s</span><span>2s</span><span>4s</span><span>8s</span><span>16s</span><span>30s</span></div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════ 05 · MARKET -->
+      <section
+        class="slide"
+        id="orders"
+        data-index="05"
+        data-kicker="Services"
+        data-title="Marketplace"
+        data-summary="Business roles, menu ownership and order tickets enforced across service boundaries."
+        data-controller="orders"
+        aria-label="Restaurants and orders"
+      >
+        <div class="slide__inner">
+          <header class="slide__head">
+            <div class="slide__title-block">
+              <p class="eyebrow" data-reveal style="--i: 0">
+                <span class="eyebrow__num">05</span> Services · restaurant + orders
+              </p>
+              <h2 class="slide__title" data-reveal style="--i: 1">
+                A restaurant is a role,<br /><em>not a table.</em>
+              </h2>
+            </div>
+            <p class="lede" data-reveal style="--i: 2">
+              One business owns one restaurant. A menu item belongs to exactly one restaurant. An
+              order references both by UUID, and every boundary is checked on the server — not in
+              the interface.
+            </p>
+          </header>
+
+          <div class="orders">
+            <div class="orders__stage">
+              <div class="market-role">
+                <span class="market-role__chip is-on">food_business</span>
+                <span class="market-role__chip">food_lover</span>
+                <span class="market-role__note">role gates create menu · place order · view board</span>
+              </div>
+
+              <div class="market" data-market>
+                <div class="market__col market__col--business">
+                  <span class="mini-label">01 · BUSINESS</span>
+                  <div class="resto-card">
+                    <div class="resto-card__head">
+                      <span class="resto-mark">M</span>
+                      <div><b>Menzo Ramen</b><span>Casablanca · open</span></div>
+                      <span class="badge badge--sage">owner</span>
+                    </div>
+                    <div class="resto-card__meta"><span>4.8 ★</span><span>1 menu</span><span>3 pending</span></div>
+                    <p class="resto-card__desc">A twelve-seat ramen counter in the old medina. Broth starts at 06:00.</p>
+                    <div class="resto-card__rows">
+                      <div><span>address</span><b>12 Rue des Orangers</b></div>
+                      <div><span>hours</span><b>12:00 — 23:30</b></div>
+                      <div><span>price</span><b>$$ · ramen</b></div>
+                      <div><span>timezone</span><b>Africa/Casablanca</b></div>
+                      <div><span>contact</span><b>+212 5 22 00 14 42</b></div>
+                      <div><span>cuisine</span><b>Japanese · ramen</b></div>
+                      <div><span>created</span><b>05 Dec 2026</b></div>
+                    </div>
+                    <div class="resto-card__tags"><span>ramen</span><span>japanese</span><span>late night</span></div>
+                    <div class="resto-card__id">business_user_id · unique</div>
+                  </div>
+                  <div class="market__rule">one restaurant per business · ownership enforced</div>
+                </div>
+
+                <span class="market__arrow">
+                  <i></i>
+                  <svg class="icon"><use href="#i-arrow" /></svg>
+                </span>
+
+                <div class="market__col market__col--menu">
+                  <span class="mini-label">02 · MENU</span>
+                  <div class="menu-card">
+                    <div class="menu-card__cats"><b>Mains</b><span>Drinks</span><span>Sweet</span></div>
+                    <div class="menu-card__item">
+                      <img src="assets/platter.jpg" alt="" />
+                      <div><b>Miso ramen</b><span>$14.00 · available</span></div>
+                      <button class="mini-add" type="button" data-order-add>add</button>
+                    </div>
+                    <div class="menu-card__item">
+                      <img src="assets/table.jpg" alt="" />
+                      <div><b>Yuzu spritz</b><span>$7.00 · available</span></div>
+                      <button class="mini-add" type="button">add</button>
+                    </div>
+                    <div class="menu-card__item">
+                      <img src="assets/platter.jpg" alt="" />
+                      <div><b>Gyoza — six pieces</b><span>$8.50 · available</span></div>
+                      <button class="mini-add" type="button">add</button>
+                    </div>
+                    <div class="menu-card__item">
+                      <img src="assets/table.jpg" alt="" />
+                      <div><b>Matcha soft serve</b><span>$5.00 · available</span></div>
+                      <button class="mini-add" type="button">add</button>
+                    </div>
+                    <div class="menu-card__item">
+                      <img src="assets/platter.jpg" alt="" />
+                      <div><b>Tantanmen, sesame</b><span>$15.00 · sold out</span></div>
+                      <button class="mini-add" type="button">add</button>
+                    </div>
+                    <div class="menu-card__item">
+                      <img src="assets/table.jpg" alt="" />
+                      <div><b>Cold brew, yuzu</b><span>$4.50 · available</span></div>
+                      <button class="mini-add" type="button">add</button>
+                    </div>
+                    <div class="menu-card__foot">unique (name, restaurant_id) · decimal(10,4)</div>
+                  </div>
+                  <div class="market__rule">dish must belong to the resto</div>
+                </div>
+
+                <span class="market__arrow market__arrow--2">
+                  <i></i>
+                  <svg class="icon"><use href="#i-arrow" /></svg>
+                </span>
+
+                <div class="market__col market__col--board">
+                  <span class="mini-label">03 · ORDER BOARD</span>
+                  <div class="board-card" data-board>
+                    <div class="board-card__empty" data-board-empty>
+                      <span>no pending tickets</span>
+                      <button class="mini-add" type="button" data-order-add>place order</button>
+                    </div>
+                    <div class="ticket" data-ticket>
+                      <div class="ticket__top">
+                        <span>#T-042</span>
+                        <span class="badge badge--saffron">pending</span>
+                      </div>
+                      <b>Miso ramen</b>
+                      <span>@saraeats · $14.00 · 20:42</span>
+                      <div class="ticket__ids">
+                        <i>user · 0b7d…</i><i>item · c92b…</i><i>resto · a1e4…</i>
+                      </div>
+                      <div class="ticket__actions">
+                        <span>complete →</span>
+                        <em>deletes row</em>
+                      </div>
+                    </div>
+                    <div class="ticket ticket--mini">
+                      <div class="ticket__top"><span>#T-041</span><span class="badge badge--saffron">pending</span></div>
+                      <b>Yuzu spritz</b>
+                      <span>@kenji · $7.00 · 20:39</span>
+                    </div>
+                    <div class="ticket ticket--mini">
+                      <div class="ticket__top"><span>#T-040</span><span class="badge badge--saffron">pending</span></div>
+                      <b>Gyoza — six pieces</b>
+                      <span>@noor.eats · $8.50 · 20:37</span>
+                    </div>
+                    <div class="board-card__foot">
+                      <span>scoped to this restaurant</span>
+                      <em>completion deletes the row · documented edge</em>
+                    </div>
+                  </div>
+                  <div class="market__rule">only the owning resto sees the board</div>
+                </div>
+              </div>
+
+              <div class="orders__callout">
+                <span class="callout-index">CROSS-SERVICE CONTRACT</span>
+                <p>
+                  Social validates restaurant ownership and dish membership over HTTP before a
+                  review exists. Orders validate dish → restaurant again. UUIDs are references, not
+                  foreign keys across databases.
+                </p>
+                <button class="replay-btn" type="button" data-orders-replay>send order ↻</button>
+              </div>
+            </div>
+
+            <aside class="orders__aside">
+              <div class="aside__head">
+                <span class="live-dot"></span>
+                <span>resto api · <b data-orders-label>place order</b></span>
+                <span class="order-live" data-order-status>idle</span>
+              </div>
+              <div class="console" data-console="orders"></div>
+              <div class="order-facts">
+                <div class="order-facts__head">
+                  <span class="mini-label">SERVER-SIDE INTEGRITY</span>
+                  <em>before the row exists</em>
+                </div>
+                <div class="order-fact"><i>01</i><span>role must be <code>food_lover</code></span><b>403</b></div>
+                <div class="order-fact"><i>02</i><span>dish.restaurant_id == resto_id</span><b>400</b></div>
+                <div class="order-fact"><i>03</i><span>restaurant exists and owns the menu</span><b>404</b></div>
+              </div>
+              <div class="tag-row">
+                <span># decimal(10,4) prices</span>
+                <span># uuid refs</span>
+                <span># role checks server-side</span>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════ 06 · DISCOVERY -->
+      <section
+        class="slide"
+        id="discovery"
+        data-index="06"
+        data-kicker="Data"
+        data-title="Discovery"
+        data-summary="A rebuildable, denormalised search read-model fed by a snapshot worker every ten seconds — with live filtering, ordering and pagination."
+        data-controller="search"
+        aria-label="Discovery search and index sync"
+      >
+        <div class="slide__inner">
+          <header class="slide__head slide__head--compact">
+            <div class="slide__title-block">
+              <p class="eyebrow" data-reveal style="--i: 0">
+                <span class="eyebrow__num">06</span> Data · discovery
+              </p>
+              <h2 class="slide__title" data-reveal style="--i: 1">
+                The index is a read model.<br /><em>The truth stays home.</em>
+              </h2>
+            </div>
+            <p class="lede" data-reveal style="--i: 2">
+              A worker snapshots users, dishes and posts, diffs them field by field, and rebuilds a
+              searchable projection. Losing the index is not data loss: rerun the sync.
+            </p>
+          </header>
+
+          <div class="discovery">
+            <div class="sync-pipeline" data-sync>
+              <div class="sync-pipeline__sources">
+                <span class="source-chip source-chip--users">users</span>
+                <span class="source-chip source-chip--menu">menu_items</span>
+                <span class="source-chip source-chip--posts">posts</span>
+              </div>
+              <span class="sync-pipeline__flow"><i></i></span>
+              <div class="sync-pipeline__worker">
+                <span class="mini-label">SYNC WORKER · EVERY 10 S</span>
+                <b>full snapshot → field diff</b>
+                <div class="sync-counts">
+                  <span>seen <b data-sync-seen>126</b></span>
+                  <span class="c">+ <b data-sync-created>3</b></span>
+                  <span class="u">~ <b data-sync-updated>12</b></span>
+                  <span class="d">− <b data-sync-deleted>1</b></span>
+                </div>
+              </div>
+              <span class="sync-pipeline__flow"><i></i></span>
+              <div class="sync-pipeline__model">
+                <span class="mini-label">READ MODEL</span>
+                <b>post · user · menu_item documents</b>
+                <span>unique source_id · searchable_text</span>
+              </div>
+              <span class="sync-pipeline__flow"><i></i></span>
+              <div class="sync-pipeline__api">
+                <span class="mini-label">SEARCH API</span>
+                <b>/api/search/</b>
+                <span>type · ordering · page</span>
+              </div>
+              <button class="sync-run" type="button" data-sync-run>run sync ↻</button>
+            </div>
+
+            <div class="search-grid">
+              <div class="search-box">
+                <div class="search-box__head">
+                  <span class="mini-label">LIVE SEARCH · LOCAL DEMO</span>
+                  <span class="search-box__latency">18 ms <i></i></span>
+                </div>
+                <label class="search-input">
+                  <svg class="icon"><use href="#i-search" /></svg>
+                  <input
+                    type="text"
+                    value="matcha"
+                    placeholder="search people, posts, dishes…"
+                    data-search-input
+                    aria-label="Search demo query"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <span class="keycap">↵</span>
+                </label>
+
+                <div class="search-filters" role="tablist" aria-label="Search entity type" data-search-filters>
+                  <button class="is-on" role="tab" aria-selected="true" data-filter="all">All <em data-count="all">6</em></button>
+                  <button role="tab" aria-selected="false" data-filter="posts">Posts <em data-count="posts">2</em></button>
+                  <button role="tab" aria-selected="false" data-filter="users">People <em data-count="users">2</em></button>
+                  <button role="tab" aria-selected="false" data-filter="menu_items">Dishes <em data-count="menu_items">2</em></button>
+                </div>
+
+                <div class="search-results" data-search-results aria-live="polite"></div>
+
+                <div class="search-box__foot">
+                  <div class="search-chips" data-search-chips>
+                    <button type="button" data-q="ramen">ramen</button>
+                    <button type="button" data-q="matcha">matcha</button>
+                    <button type="button" data-q="croissant">croissant</button>
+                    <button type="button" data-q="sara">sara</button>
+                    <button type="button" data-q="casablanca">casablanca</button>
+                  </div>
+                  <span class="search-page"><b>1</b><span>2</span><span>3</span><em data-search-total>27 results</em></span>
+                </div>
+              </div>
+
+              <aside class="search-aside">
+                <div class="aside__head">
+                  <span class="live-dot"></span>
+                  <span>search api · <b>GET</b></span>
+                  <button class="replay-btn" type="button" data-search-replay>refresh ↻</button>
+                </div>
+                <div class="console console--search" data-console="search"></div>
+                <div class="search-aside__note">
+                  <b>Query plan</b>
+                  <span>icontains over searchable_text · page ≤ 100 · unrated posts sort last</span>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════ 07 · HEALTH/API -->
+      <section
+        class="slide"
+        id="health"
+        data-index="07"
+        data-kicker="Public API"
+        data-title="Health"
+        data-summary="A guarded health calculator with timezone-aware days, plus a six-operation public API protected by API keys and edge rate limits."
+        data-controller="health"
+        aria-label="Healthcare service and public API"
+      >
+        <div class="slide__inner">
+          <header class="slide__head">
+            <div class="slide__title-block">
+              <p class="eyebrow" data-reveal style="--i: 0">
+                <span class="eyebrow__num">07</span> Public API · healthcare
+              </p>
+              <h2 class="slide__title" data-reveal style="--i: 1">
+                Math with<br /><em>guardrails.</em>
+              </h2>
+            </div>
+            <p class="lede" data-reveal style="--i: 2">
+              The health service owns its calculations — BMR, activity multiplier, a 7,700 kcal/kg
+              goal slope, safe clamps, macros — so the frontend never duplicates a health rule. The
+              same service exposes six operations through a keyed public API.
+            </p>
+          </header>
+
+          <div class="health">
+            <div class="health__stage">
+              <div class="health-card">
+                <div class="health-card__head">
+                  <span class="mini-label">SAT 05 DEC · CASABLANCA</span>
+                  <span class="badge badge--sage">on target</span>
+                </div>
+                <div class="health-card__body">
+                  <div class="cal-ring" data-cal-ring style="--pct: 0">
+                    <div class="cal-ring__inner">
+                      <b data-health-kcal>0</b>
+                      <span>of 2,256 kcal</span>
+                      <em data-health-left>2,256 left</em>
+                    </div>
+                  </div>
+                  <div class="health-stats">
+                    <div class="health-stat"><span>protein</span><b data-macro="protein">0 g</b><i style="--w: 83%; --c: var(--sage)"></i></div>
+                    <div class="health-stat"><span>carbs</span><b data-macro="carbs">0 g</b><i style="--w: 60%; --c: var(--sky)"></i></div>
+                    <div class="health-stat"><span>fat</span><b data-macro="fat">0 g</b><i style="--w: 69%; --c: var(--saffron)"></i></div>
+                  </div>
+                </div>
+                <div class="weight-strip">
+                  <div><span class="mini-label">WEIGHT GOAL</span><b>−4.1 kg</b><span>84 days · 68% there</span></div>
+                  <svg class="spark" viewBox="0 0 280 64" preserveAspectRatio="none" aria-hidden="true">
+                    <path class="spark__grid" d="M0 16H280M0 32H280M0 48H280" />
+                    <path class="spark__line" d="M4 22 C40 20 55 30 80 28 S126 38 156 34 S204 42 230 39 S260 46 276 42" />
+                    <circle class="spark__dot" cx="276" cy="42" r="3.5" />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="formula">
+                <div class="formula__head">
+                  <span>BERECHNUNG / TARGETS</span>
+                  <span class="badge badge--quiet">server-side</span>
+                </div>
+                <div class="formula__row is-on">
+                  <span>01</span><b>BMR</b>
+                  <code>10(72) + 6.25(178) − 5(28) + 5</code>
+                  <em data-formula-bmr>1,698</em>
+                </div>
+                <div class="formula__row">
+                  <span>02</span><b>TDEE</b>
+                  <code>1,698 × 1.55 activity</code>
+                  <em>2,632</em>
+                </div>
+                <div class="formula__row">
+                  <span>03</span><b>goal slope</b>
+                  <code>−4.1 kg × 7,700 / 84 days</code>
+                  <em>−376</em>
+                </div>
+                <div class="formula__row">
+                  <span>04</span><b>target</b>
+                  <code>2,632 − 376 → clamp 1,200 … 4,000</code>
+                  <em>2,256</em>
+                </div>
+                <div class="formula__row">
+                  <span>05</span><b>macros</b>
+                  <code>protein 1.6 g/kg → fat 28% → carbs rest</code>
+                  <em>115 / 70 / 288</em>
+                </div>
+                <div class="formula__row">
+                  <span>06</span><b>day</b>
+                  <code>Africa/Casablanca · selected date</code>
+                  <em>05 DEC</em>
+                </div>
+                <p class="formula__note">
+                  Empty profile, missing weight and invalid ranges return explicit errors, never
+                  guesses. Targets are persisted per user per day.
+                </p>
+              </div>
+            </div>
+
+            <aside class="health__aside">
+              <div class="aside__head">
+                <span class="live-dot"></span>
+                <span>public api · <b data-health-label>external dashboard</b></span>
+                <button class="replay-btn" type="button" data-health-replay>replay ↻</button>
+              </div>
+              <div class="console" data-console="health"></div>
+
+              <div class="endpoint-grid" aria-label="Public API endpoints">
+                <span><em>GET</em> /external/profile</span>
+                <span><em>PUT</em> /external/profile</span>
+                <span><em>POST</em> /targets/recalculate</span>
+                <span><em>GET</em> /external/dashboard</span>
+                <span><em>GET</em> /external/progress</span>
+                <span><em>DEL</em> /external/me</span>
+              </div>
+              <div class="api-key-flow">
+                <span class="api-key-flow__chip">X-API-Key</span>
+                <i>→</i>
+                <span>user-management</span>
+                <i>→</i>
+                <span>user UUID</span>
+                <em>internal key · 3 s timeout</em>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════ 08 · PLATFORM -->
+      <section
+        class="slide"
+        id="platform"
+        data-index="08"
+        data-kicker="Platform"
+        data-title="Ship it"
+        data-summary="Ten containers, five isolated Postgres databases, health-gated startup and a deterministic one-command rebuild."
+        data-controller="platform"
+        aria-label="Infrastructure and deployment"
+      >
+        <div class="slide__inner">
+          <header class="slide__head">
+            <div class="slide__title-block">
+              <p class="eyebrow" data-reveal style="--i: 0">
+                <span class="eyebrow__num">08</span> Platform · deployment
+              </p>
+              <h2 class="slide__title" data-reveal style="--i: 1">
+                One command.<br /><em>Zero drift.</em>
+              </h2>
+            </div>
+            <p class="lede" data-reveal style="--i: 2">
+              Compose builds the whole kitchen. Healthchecks gate startup; one Postgres instance
+              hosts five databases with separate roles; media survives in a shared volume. Tear it
+              down and rebuild — the result is the same.
+            </p>
+          </header>
+
+          <div class="platform">
+            <div class="terminal" data-terminal>
+              <div class="terminal__bar">
+                <span><i></i><i></i><i></i></span>
+                <b>tasted / compose</b>
+                <button class="replay-btn" type="button" data-terminal-replay>run ↻</button>
+              </div>
+              <div class="terminal__body">
+                <div class="t-line t-line--cmd">
+                  <span class="t-prompt">$</span>
+                  <span data-terminal-cmd>docker compose up --build -d</span>
+                  <i class="t-caret"></i>
+                </div>
+                <div class="t-line t-line--note" data-tline="1">[+] Running 10/10</div>
+                <div class="t-line t-line--ok" data-tline="2"><span>✔</span> network tasted_default <em>created</em></div>
+                <div class="t-line t-line--ok" data-tline="3"><span>✔</span> container tasted-db-1 <em>healthy · 5.1s</em></div>
+                <div class="t-line t-line--ok" data-tline="4"><span>✔</span> user-management <em>healthy · 12.4s</em></div>
+                <div class="t-line t-line--ok" data-tline="5"><span>✔</span> resto-management <em>healthy · 18.7s</em></div>
+                <div class="t-line t-line--ok" data-tline="6"><span>✔</span> social-service <em>healthy · 16.2s</em></div>
+                <div class="t-line t-line--ok" data-tline="7"><span>✔</span> discovery-service <em>healthy · 9.8s</em></div>
+                <div class="t-line t-line--ok" data-tline="8"><span>✔</span> healthcare-service <em>healthy · 14.1s</em></div>
+                <div class="t-line t-line--ok" data-tline="9"><span>✔</span> upload · frontend · discovery-sync <em>started</em></div>
+                <div class="t-line t-line--ok" data-tline="10"><span>✔</span> nginx <em>started · :8443</em></div>
+                <div class="t-line t-line--url" data-tline="11">→ https://localhost:8443 <span>accept the self-signed cert once</span></div>
+                <div class="t-line t-line--cmd2" data-tline="12">
+                  <span class="t-prompt">$</span> curl -sk https://localhost:8443/api/search/?q=ramen <span class="t-pipe">| jq '.results.posts.pagination'</span>
+                </div>
+                <div class="t-line t-line--json" data-tline="13">
+                  { "page": 1, "page_size": 10, "total_items": 3, "total_pages": 1, "has_next": false }
+                </div>
+                <div class="t-line t-line--note" data-tline="14"># db gate → service health → gateway · no service port is published</div>
+                <div class="t-line t-line--cmd2" data-tline="15">
+                  <span class="t-prompt">$</span> docker compose restart social-service
+                </div>
+                <div class="t-line t-line--ok" data-tline="16">
+                  <span>✔</span> social-service <em>restarted in 2.4 s</em>
+                </div>
+                <div class="t-line t-line--note" data-tline="17"># sockets reconnect with 1→30 s backoff · feeds refetch on focus</div>
+                <div class="t-cursor"></div>
+              </div>
+              <div class="terminal__foot">
+                <span><b>19 s</b> cold start</span>
+                <span><b>1</b> compose file</span>
+                <span><b>0</b> manual steps</span>
+              </div>
+            </div>
+
+            <div class="compose-map">
+              <div class="compose-map__head">
+                <span class="mini-label">COMPOSE TOPOLOGY</span>
+                <span class="compose-map__legend"><i class="is-healthy"></i> healthy <i class="is-up"></i> up</span>
+              </div>
+
+              <div class="compose-group">
+                <span class="compose-group__label">edge</span>
+                <div class="compose-row"><span class="compose-row__dot is-healthy"></span><b>nginx</b><span>8080 · 8443</span><em>tls · rate limit</em></div>
+                <div class="compose-row"><span class="compose-row__dot is-up"></span><b>frontend</b><span>:80</span><em>react build</em></div>
+              </div>
+
+              <div class="compose-group">
+                <span class="compose-group__label">services</span>
+                <div class="compose-row"><span class="compose-row__dot is-healthy"></span><b>users</b><span>:8000</span><em>jwt · follows</em></div>
+                <div class="compose-row"><span class="compose-row__dot is-healthy"></span><b>resto</b><span>:9000</span><em>menus · orders</em></div>
+                <div class="compose-row"><span class="compose-row__dot is-healthy"></span><b>social</b><span>:10000</span><em>feed · ws</em></div>
+                <div class="compose-row"><span class="compose-row__dot is-healthy"></span><b>discovery</b><span>:11000</span><em>search</em></div>
+                <div class="compose-row"><span class="compose-row__dot is-healthy"></span><b>healthcare</b><span>:12000</span><em>health</em></div>
+                <div class="compose-row"><span class="compose-row__dot is-up"></span><b>upload</b><span>:8888</span><em>media</em></div>
+                <div class="compose-row"><span class="compose-row__dot is-up"></span><b>discovery-sync</b><span>—</span><em>loop every 10s</em></div>
+              </div>
+
+              <div class="compose-group">
+                <span class="compose-group__label">data</span>
+                <div class="compose-row"><span class="compose-row__dot is-healthy"></span><b>postgres 16</b><span>:5432</span><em>5 dbs · 5 roles</em></div>
+                <div class="compose-row"><span class="compose-row__dot is-up"></span><b>media_data</b><span>volume</span><em>shared · ro in nginx</em></div>
+              </div>
+
+              <div class="compose-map__dbs">
+                <span class="mini-label">FIVE ISOLATED DATABASES</span>
+                <div>
+                  <span>users_db</span><span>resto_db</span><span>social_db</span>
+                  <span>discovery_db</span><span>healthcare_db</span>
+                </div>
+              </div>
+              <div class="compose-map__snippet">
+                <code>depends_on: db: condition: service_healthy</code>
+                <code>restart: unless-stopped</code>
+                <code>resolver 127.0.0.11 valid=10s</code>
+              </div>
+            </div>
+          </div>
+
+          <div class="platform__strip">
+            <div><b>10</b><span>containers</span></div>
+            <div><b>5</b><span>postgres databases</span></div>
+            <div><b>1</b><span>shared media volume</span></div>
+            <div><b>1</b><span>nginx gateway</span></div>
+            <div><b>0</b><span>exposed service ports</span></div>
+            <p>Failures are designed for: expired token → refresh, dead socket → backoff, stale index → resync, bad upload → 400 + rollback.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════ 09 · CRAFT -->
+      <section
+        class="slide"
+        id="craft"
+        data-index="09"
+        data-kicker="Craft"
+        data-title="The invisible parts"
+        data-summary="Design tokens, typed client state, cache invalidation, four-browser verification — plus the honest next course."
+        data-controller="craft"
+        aria-label="Frontend craft and quality"
+      >
+        <div class="slide__inner">
+          <header class="slide__head">
+            <div class="slide__title-block">
+              <p class="eyebrow" data-reveal style="--i: 0">
+                <span class="eyebrow__num">09</span> Craft · frontend
+              </p>
+              <h2 class="slide__title" data-reveal style="--i: 1">
+                The invisible parts<br /><em>are the product.</em>
+              </h2>
+            </div>
+            <p class="lede" data-reveal style="--i: 2">
+              Semantic tokens instead of hex values. One typed API client with a single-flight
+              refresh. Cache invalidation that survives rapid likes and comments. And four browsers
+              tested through the same core flows.
+            </p>
+          </header>
+
+          <div class="craft">
+            <div class="craft__col craft__col--design">
+              <div class="craft__head">
+                <span class="mini-label">01 · DESIGN SYSTEM</span>
+                <span class="badge badge--quiet">FDS tokens</span>
+              </div>
+              <div class="token-grid" aria-hidden="true">
+                <i style="--c: var(--saffron)"></i><i style="--c: var(--tomato)"></i>
+                <i style="--c: var(--sage)"></i><i style="--c: var(--sky)"></i>
+                <i style="--c: var(--lav)"></i><i style="--c: var(--cream)"></i>
+                <i style="--c: #7a5c3d"></i><i style="--c: #2c2822"></i>
+                <i style="--c: #8bbbc9"></i><i style="--c: #e9d7b7"></i>
+              </div>
+              <div class="token-lines">
+                <span><i style="--c: var(--saffron)"></i>--ds-color-brand-500</span>
+                <span><i style="--c: var(--cream)"></i>--ds-color-content-primary</span>
+                <span><i style="--c: var(--line)"></i>--ds-color-border-primary</span>
+                <span><i style="--c: var(--sage)"></i>--ds-color-bg-positive</span>
+                <span><i style="--c: var(--sky)"></i>--ds-color-bg-info</span>
+              </div>
+              <div class="type-specimen">
+                <span class="type-specimen__serif">Aa</span>
+                <div><b>Instrument Serif</b><span>display · 70 / 56 / 38 px</span></div>
+                <span class="type-specimen__mono">MONO</span>
+              </div>
+              <div class="components">
+                <span class="comp-btn">Button</span>
+                <span class="comp-input">Input</span>
+                <span class="comp-card">Card</span>
+                <span class="comp-skeleton"></span>
+                <span class="comp-avatar">S</span>
+                <span class="comp-chip">EmptyState</span>
+              </div>
+              <div class="design-scales">
+                <div>
+                  <span class="mini-label">SPACING · 4 / 8 / 16 / 24 / 32</span>
+                  <div class="space-bars"><i style="--w: 8%"></i><i style="--w: 18%"></i><i style="--w: 36%"></i><i style="--w: 58%"></i><i style="--w: 82%"></i></div>
+                </div>
+                <div class="radius-samples">
+                  <span class="mini-label">RADIUS</span>
+                  <i>4</i><i>8</i><i>18</i><i>∞</i>
+                </div>
+              </div>
+              <div class="component-preview">
+                <div class="cp-card">
+                  <span class="cp-avatar">S</span>
+                  <div><b>saraeats</b><span>star rating · saved to feed</span></div>
+                  <span class="cp-like">♥ 238</span>
+                </div>
+                <div class="cp-row">
+                  <span class="cp-button">Reserve a table</span>
+                  <span class="cp-skeleton"></span>
+                </div>
+              </div>
+              <div class="a11y-note">
+                <span class="mini-label">ACCESSIBILITY</span>
+                <div><span>focus rings</span><span>reduced motion</span><span>semantic buttons</span></div>
+              </div>
+              <p class="craft__footnote">10+ reusable components · semantic tokens, never raw hex in product code</p>
+            </div>
+
+            <div class="craft__col craft__col--state">
+              <div class="craft__head">
+                <span class="mini-label">02 · CLIENT STATE</span>
+                <span class="badge badge--quiet">TanStack Query</span>
+              </div>
+              <div class="cache-flow" aria-hidden="true">
+                <div class="cache-node"><span>MUTATION</span><b>like +1</b></div>
+                <i></i>
+                <div class="cache-node cache-node--accent"><span>INVALIDATE</span><b>postKeys</b></div>
+                <i></i>
+                <div class="cache-node"><span>REFETCH</span><b>feed + detail</b></div>
+                <i></i>
+                <div class="cache-node"><span>CACHE</span><b>fresh UI</b></div>
+              </div>
+              <div class="cache-pulse"><i></i><span>mutation → invalidate → refetch → paint</span></div>
+              <div class="cache-code">
+                <div><span>posts.all</span><em>feed + profile lists</em></div>
+                <div><span>posts.detail(id)</span><em>post page</em></div>
+                <div><span>comments.post(id)</span><em>comment thread</em></div>
+                <div><span>healthKeys.all</span><em>dashboard + diary</em></div>
+              </div>
+              <div class="cache-rules">
+                <span><b>One writer</b> per cache slice; mutations invalidate the narrow key.</span>
+                <span><b>One refresh</b> shared by HTTP and the socket handshake.</span>
+                <span><b>One fallback</b>: poll every 5 s only while the socket is down.</span>
+              </div>
+              <div class="cache-checks">
+                <div><span>rapid like ×2</span><b>get_or_create → one row</b></div>
+                <div><span>logout during refresh</span><b>session guard → null</b></div>
+                <div><span>socket down → poll</span><b>5 s fallback → recover</b></div>
+              </div>
+              <div class="cache-stats">
+                <div><b>30 s</b><span>default staleTime</span></div>
+                <div><b>25 s</b><span>presence poll</span></div>
+                <div><b>5 s</b><span>chat fallback poll</span></div>
+                <div><b>15 s</b><span>HTTP timeout</span></div>
+              </div>
+              <p class="craft__footnote">Optimistic counts, server-confirmed truth · WebSocket and HTTP share one refresh</p>
+            </div>
+
+            <div class="craft__col craft__col--proof">
+              <div class="craft__head">
+                <span class="mini-label">03 · PROOF</span>
+                <span class="badge badge--quiet">manual matrix</span>
+              </div>
+              <ul class="browser-list">
+                <li><span class="browser-mark">C</span><b>Google Chrome</b><span>primary target</span><svg class="icon"><use href="#i-check" /></svg></li>
+                <li><span class="browser-mark">B</span><b>Brave</b><span>same core flows</span><svg class="icon"><use href="#i-check" /></svg></li>
+                <li><span class="browser-mark">F</span><b>Firefox</b><span>same core flows</span><svg class="icon"><use href="#i-check" /></svg></li>
+                <li><span class="browser-mark">E</span><b>Microsoft Edge</b><span>same core flows</span><svg class="icon"><use href="#i-check" /></svg></li>
+              </ul>
+              <div class="flows-grid">
+                <span>register · login</span>
+                <span>feed · post</span>
+                <span>like · comment</span>
+                <span>profile · avatar</span>
+                <span>friends · chat</span>
+                <span>search</span>
+                <span>restaurant · menu</span>
+                <span>orders</span>
+                <span>health · API docs</span>
+                <span>legal pages</span>
+              </div>
+              <div class="proof-note">
+                <span><b>22</b> merge commits reviewed</span>
+                <span><b>5</b> contributors</span>
+                <span><b>0</b> browser-specific hacks</span>
+              </div>
+              <div class="test-commands">
+                <span class="mini-label">LOCAL VERIFICATION</span>
+                <code>$ npm run typecheck</code>
+                <code>$ npm run lint</code>
+                <code>$ npm run test:messaging</code>
+                <code>$ npm run build</code>
+              </div>
+              <div class="proof-callout">
+                <span class="mini-label">RELEASE GATE</span>
+                <p>Every flow re-run against a clean compose volume, with two accounts for chat and orders.</p>
+              </div>
+              <div class="next-course">
+                <span class="mini-label">NEXT COURSE · KNOWN EDGES</span>
+                <div class="next-course__chips">
+                  <span>notification centre</span>
+                  <span>order history on completion</span>
+                  <span>editable preference metadata</span>
+                  <span>backend test suite</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════ 10 · FINALE -->
+      <section
+        class="slide slide--finale"
+        id="finale"
+        data-index="10"
+        data-kicker="Scorecard"
+        data-title="16 points · one table"
+        data-summary="Six majors, four minors, five people. The closing scorecard and the one command behind it."
+        data-controller="finale"
+        aria-label="Scorecard and team"
+      >
+        <div class="slide__inner finale">
+          <header class="finale__head">
+            <p class="eyebrow" data-reveal style="--i: 0">
+              <span class="eyebrow__num">10</span> Final service · the scorecard
+            </p>
+            <h2 class="slide__title" data-reveal style="--i: 1">
+              16 points. Five people.<br /><em>One table.</em>
+            </h2>
+          </header>
+
+          <div class="finale__grid">
+            <div class="score">
+              <div class="score__ring" data-score-ring style="--pct: 0">
+                <div class="score__inner">
+                  <b data-score>0</b>
+                  <span>/ 16 points</span>
+                  <em>14 minimum · 16 claimed</em>
+                </div>
+              </div>
+              <div class="score__breakdown">
+                <div><b>6 ×</b><span>major modules</span><em>2 pts each</em></div>
+                <div><b>4 ×</b><span>minor modules</span><em>1 pt each</em></div>
+              </div>
+              <div class="modules">
+                <span class="module module--major">Full-stack framework <em>2</em></span>
+                <span class="module module--major">WebSockets <em>2</em></span>
+                <span class="module module--major">User interaction <em>2</em></span>
+                <span class="module module--major">Public API + key <em>2</em></span>
+                <span class="module module--major">User management <em>2</em></span>
+                <span class="module module--major">Microservices <em>2</em></span>
+                <span class="module">ORM <em>1</em></span>
+                <span class="module">Advanced search <em>1</em></span>
+                <span class="module">Design system <em>1</em></span>
+                <span class="module">Four browsers <em>1</em></span>
+              </div>
+              <div class="score__epilogue">
+                <span class="mini-label">THE POINT</span>
+                <p>Not a pile of modules —<br /><em>one loop that happens to be sixteen points.</em></p>
+                <span class="score__seal">42 · ft_transcendence · Casablanca 2026</span>
+              </div>
+            </div>
+
+            <div class="finale__right">
+              <div class="team">
+                <span class="mini-label">THE TABLE · 42 CURRICULUM</span>
+                <div class="team-grid">
+                  <div class="teammate"><span class="avatar avatar--sara">Y</span><b>yhossni</b><em>PO · frontend · discovery</em></div>
+                  <div class="teammate"><span class="avatar avatar--kenji">A</span><b>ataai</b><em>tech lead · identity · infra</em></div>
+                  <div class="teammate"><span class="avatar avatar--mila">M</span><b>motelti</b><em>PM · healthcare · auth UI</em></div>
+                  <div class="teammate"><span class="avatar avatar--lee">M</span><b>mel-hamm</b><em>social · messaging</em></div>
+                  <div class="teammate"><span class="avatar avatar--noor">A</span><b>aamraouy</b><em>restaurant · orders</em></div>
+                  <div class="teammate teammate--meta">
+                    <span class="avatar avatar--table">42</span><b>the table</b><em>five people · one repo</em>
+                  </div>
+                </div>
+              </div>
+
+              <div class="finale__proof">
+                <div><b>10</b><span>containers · one compose</span></div>
+                <div><b>5</b><span>isolated databases</span></div>
+                <div><b>4</b><span>browsers verified</span></div>
+                <div><b>1</b><span>command to rebuild</span></div>
+              </div>
+
+              <div class="finale__cta">
+                <div class="finale__word">
+                  <span>Tasted</span><em>.</em>
+                </div>
+                <p>Good food is shared. Good software should be too.</p>
+                <div class="finale__commands">
+                  <code><span>$</span> docker compose up --build -d</code>
+                  <code><span>↗</span> https://localhost:8443</code>
+                </div>
+                <div class="finale__actions">
+                  <button class="btn btn--saffron" type="button" data-restart>Replay from the opening <span class="btn__arrow">↺</span></button>
+                  <button class="btn btn--quiet" type="button" id="overviewBtn2">Open the menu <span class="btn__small">O</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finale__ticker" aria-hidden="true">
+            <div class="finale__ticker-track">
+              <span>DJANGO</span><i>·</i><span>REACT 19</span><i>·</i><span>POSTGRES 16</span><i>·</i>
+              <span>CHANNELS</span><i>·</i><span>NGINX</span><i>·</i><span>DOCKER COMPOSE</span><i>·</i>
+              <span>TANSTACK QUERY</span><i>·</i><span>TAILWIND 4</span><i>·</i>
+              <span>DJANGO</span><i>·</i><span>REACT 19</span><i>·</i><span>POSTGRES 16</span><i>·</i>
+              <span>CHANNELS</span><i>·</i><span>NGINX</span><i>·</i><span>DOCKER COMPOSE</span><i>·</i>
+              <span>TANSTACK QUERY</span><i>·</i><span>TAILWIND 4</span><i>·</i>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="dock">
+      <div class="dock__nav">
+        <button class="dock__btn" type="button" data-prev aria-label="Previous slide">
+          <svg class="icon"><use href="#i-arrow-left" /></svg>
+        </button>
+        <div class="dock__count"><b data-current>01</b><span>/ 11</span></div>
+        <button class="dock__btn dock__btn--next" type="button" data-next aria-label="Next slide">
+          <svg class="icon"><use href="#i-arrow" /></svg>
+        </button>
+      </div>
+      <div class="dock__meta">
+        <span class="dock__kicker" data-dock-kicker>OVERTURE</span>
+        <span class="dock__separator"></span>
+        <span class="dock__title" data-dock-title>A social food platform</span>
+      </div>
+      <div class="dock__hint">
+        <span class="keycap">←</span><span class="keycap">→</span> move
+rrow">↺</span></button>
+                  <button class="btn btn--quiet" type="button" id="overviewBtn2">Open the menu <span class="btn__small">O</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="finale__ticker" aria-hidden="true">
+            <div class="finale__ticker-track">
+              <span>DJANGO</span><i>·</i><span>REACT 19</span><i>·</i><span>POSTGRES 16</span><i>·</i>
+              <span>CHANNELS</span><i>·</i><span>NGINX</span><i>·</i><span>DOCKER COMPOSE</span><i>·</i>
+              <span>TANSTACK QUERY</span><i>·</i><span>TAILWIND 4</span><i>·</i>
+              <span>DJANGO</span><i>·</i><span>REACT 19</span><i>·</i><span>POSTGRES 16</span><i>·</i>
+              <span>CHANNELS</span><i>·</i><span>NGINX</span><i>·</i><span>DOCKER COMPOSE</span><i>·</i>
+              <span>TANSTACK QUERY</span><i>·</i><span>TAILWIND 4</span><i>·</i>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="dock">
+      <div class="dock__nav">
+        <button class="dock__btn" type="button" data-prev aria-label="Previous slide">
+          <svg class="icon"><use href="#i-arrow-left" /></svg>
+        </button>
+        <div class="dock__count"><b data-current>01</b><span>/ 11</span></div>
+        <button class="dock__btn dock__btn--next" type="button" data-next aria-label="Next slide">
+          <svg class="icon"><use href="#i-arrow" /></svg>
+        </button>
+      </div>
+      <div class="dock__meta">
+        <span class="dock__kicker" data-dock-kicker>OVERTURE</span>
+        <span class="dock__separator"></span>
+        <span class="dock__title" data-dock-title>A social food platform</span>
+      </div>
+      <div class="dock__hint">
+        <span class="keycap">←</span><span class="keycap">→</span> move
+        <span class="dock__hint-sep">·</span>
+        <span class="keycap">O</span> menu
+        <span class="dock__hint-sep">·</span>
+        <span class="keycap">F</span> fullscreen
+      </div>
+    </footer>
+
+    <div class="overview" id="overview" hidden>
+      <div class="overview__panel" role="dialog" aria-modal="true" aria-labelledby="overviewTitle">
+        <div class="overview__head">
+          <div>
+            <p class="eyebrow">THE MENU · 11 SERVICES</p>
+            <h2 id="overviewTitle">Choose a course.</h2>
+          </div>
+          <button class="chrome-icon" type="button" data-close-overview aria-label="Close overview">
+            <span aria-hidden="true">✕</span>
+          </button>
+        </div>
+        <div class="overview__grid" data-overview-grid></div>
+        <div class="overview__foot">
+          <span>Use ← → to move · O to open this menu · Esc to close</span>
+          <button class="btn btn--quiet" type="button" data-close-overview>Back to the table</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="help" id="help" hidden>
+      <div class="help__panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <p class="eyebrow">SERVICE NOTES</p>
+        <h2 id="helpTitle">Navigation</h2>
+        <dl>
+          <div><dt><span class="keycap">←</span><span class="keycap">→</span><span class="keycap">space</span></dt><dd>move between courses</dd></div>
+          <div><dt><span class="keycap">O</span></dt><dd>open the slide menu</dd></div>
+          <div><dt><span class="keycap">F</span></dt><dd>toggle fullscreen</dd></div>
+          <div><dt><span class="keycap">R</span></dt><dd>replay the current slide</dd></div>
+          <div><dt><span class="keycap">Home</span></dt><dd>back to the opening</dd></div>
+        </dl>
+        <p class="help__note">
+          Interactive moments: the five product stages, the gateway routes, the expiry drill, the
+          search box, the order ticket and the terminal.
+        </p>
+        <button class="btn btn--quiet" type="button" data-close-help>Close</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="deck.js"></script>
+                  
