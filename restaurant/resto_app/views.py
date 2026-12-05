@@ -135,7 +135,8 @@ class createMenuItem(APIView):
         serializer = serialize_items(data=request.data)
         serializer.is_valid(raise_exception=True)
         menu_instance=serializer.save(restaurant_id=restos.id)
-        menu_instance.available = True;
+        menu_instance.status = True;
+        menu_instance.save()
         return Response({'created-menuItem-id':menu_instance.id}, status=200)
 
 class updateMenuItem(APIView):
