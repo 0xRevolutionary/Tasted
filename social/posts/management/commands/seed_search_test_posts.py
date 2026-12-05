@@ -1,4 +1,4 @@
-"""Seed ten posts per demo user for manual testing of the Search page."""
+"""Seed four presentation posts per demo user for clean screenshots."""
 
 import json
 import uuid
@@ -17,12 +17,12 @@ RESTAURANTS_URL = "http://resto-management:9000/api/restaurant/s/"
 MENU_ITEMS_URL = "http://resto-management:9000/api/restaurant/internal/menu-items"
 
 DEMO_USERNAMES = (
-    "tasted_lover_1",
-    "tasted_lover_2",
-    "tasted_lover_3",
-    "tasted_biz_1",
-    "tasted_biz_2",
-    "tasted_biz_3",
+    "maya_eats",
+    "salma_sweets",
+    "adam_bites",
+    "karim_bistro",
+    "omar_atlas",
+    "yasmine_sweets",
 )
 
 DEMO_RESTAURANT_NAMES = (
@@ -32,16 +32,16 @@ DEMO_RESTAURANT_NAMES = (
 )
 
 FOOD_LOVER_CAPTIONS = (
-    "Tasted {menu} at {restaurant}: rich, comforting, and worth the trip.",
+    "The {menu} at {restaurant} is the reason I keep coming back.",
+    "A quiet lunch, a bowl of {menu}, and a very happy food lover.",
+    "If you are near {restaurant}, order the {menu}. Thank me later.",
+    "First visit to {restaurant}, first order: {menu}. Already planning the next one.",
+    "The {menu} at {restaurant}: simple, fresh, and exactly right.",
+    "Weekend plan: {menu} at {restaurant}. Bring an appetite.",
     "The {menu} at {restaurant} is my new comfort order.",
     "Lunch at {restaurant}: {menu}, a window seat, and no regrets.",
-    "I keep coming back to {restaurant} for the {menu}.",
-    "A quiet evening, a bowl of {menu}, and a very happy food lover.",
-    "Weekend plan: {menu} at {restaurant}. Bring an appetite.",
-    "The {menu} at {restaurant} is simple, fresh, and exactly right.",
-    "First visit to {restaurant}, first order: {menu}. Already planning the next one.",
-    "If you are near {restaurant}, order the {menu}. Thank me later.",
     "My {menu} review: crisp edges, generous portion, and a great sauce.",
+    "Tasted {menu} at {restaurant}: rich, comforting, and worth the trip.",
 )
 
 FOOD_BUSINESS_CAPTIONS = (
@@ -130,7 +130,7 @@ def _fetch_menu_items():
 
 
 class Command(BaseCommand):
-    help = "Create or update ten posts per demo user."
+    help = "Create or update four presentation posts per demo user."
 
     def handle(self, *args, **options):
         users = _fetch_users()
@@ -160,7 +160,7 @@ class Command(BaseCommand):
             else:
                 user_restaurants = restaurants
 
-            for post_index in range(10):
+            for post_index in range(4):
                 restaurant = user_restaurants[post_index % len(user_restaurants)]
                 restaurant_id = str(restaurant["id"])
                 menu_items = menu_items_by_restaurant.get(restaurant_id, [])
@@ -182,7 +182,7 @@ class Command(BaseCommand):
                     uuid.NAMESPACE_URL,
                     f"tasted-demo-post:{username}:{post_index}",
                 )
-                published_at = now - timedelta(hours=user_index * 10 + post_index)
+                published_at = now - timedelta(hours=user_index + post_index * len(DEMO_USERNAMES))
 
                 _, created = Post.objects.update_or_create(
                     id=post_id,
@@ -191,12 +191,9 @@ class Command(BaseCommand):
                         "post_type": user["role"],
                         "restaurant_id": restaurant["id"],
                         "menu_item_id": menu_item["id"],
-                        "rating": None if is_business else (post_index % 5) + 1,
+                        "rating": None if is_business else 4 + (post_index % 2),
                         "caption": caption,
-                        "photo_url": (
-                            "https://picsum.photos/seed/"
-                            f"tasted-{username}-{post_index}/800/800"
-                        ),
+                        "photo_url": menu_item["photo_url"],
                     },
                 )
                 Post.objects.filter(id=post_id).update(created_at=published_at)
@@ -208,7 +205,7 @@ class Command(BaseCommand):
 
             self.stdout.write(
                 self.style.SUCCESS(
-                    f"{username}: 10 posts ({'business' if is_business else 'lover'})"
+                    f"{username}: 4 posts ({'business' if is_business else 'lover'})"
                 )
             )
 

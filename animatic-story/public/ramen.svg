@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 700" width="700" height="700">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0" stop-color="#F8E8D4"/>
+      <stop offset="1" stop-color="#E8CDB1"/>
+    </radialGradient>
+    <radialGradient id="broth" cx="45%" cy="40%" r="65%">
+      <stop offset="0" stop-color="#E89A3C"/>
+      <stop offset="1" stop-color="#C56B20"/>
+    </radialGradient>
+    <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EFE3D5"/>
+    </linearGradient>
+  </defs>
+  <rect width="700" height="700" fill="url(#bg)"/>
+  <circle cx="350" cy="360" r="245" fill="#0A1133" opacity="0.12"/>
+  <circle cx="350" cy="345" r="240" fill="url(#bowl)"/>
+  <circle cx="350" cy="345" r="205" fill="#D8C3AD"/>
+  <circle cx="350" cy="345" r="193" fill="url(#broth)"/>
+
+  <!-- noodles -->
+  <g stroke="#F6D36B" stroke-width="12" fill="none" stroke-linecap="round" opacity="0.95">
+    <path d="M210 320 C260 270 330 280 360 330 C390 380 460 390 500 340"/>
+    <path d="M220 380 C270 330 340 340 370 390 C400 440 470 440 505 390"/>
+    <path d="M250 430 C300 380 370 390 400 430 C430 470 480 470 505 430"/>
+    <path d="M235 280 C285 240 355 250 390 290"/>
+  </g>
+
+  <!-- egg -->
+  <ellipse cx="455" cy="280" rx="62" ry="48" fill="#FFF8EC" transform="rotate(-15 455 280)"/>
+  <ellipse cx="455" cy="280" rx="30" ry="24" fill="#F2A33A" transform="rotate(-15 455 280)"/>
+  <ellipse cx="448" cy="273" rx="10" ry="7" fill="#FFC46B" opacity="0.8"/>
+
+  <!-- chashu -->
+  <g transform="rotate(18 250 300)">
+    <ellipse cx="250" cy="300" rx="72" ry="42" fill="#C77B63"/>
+    <ellipse cx="250" cy="300" rx="52" ry="28" fill="#E8A38C"/>
+    <path d="M220 300 C240 286 266 286 284 300" stroke="#B76550" stroke-width="7" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- nori -->
+  <g transform="rotate(-18 300 460)">
+    <rect x="250" y="410" width="100" height="95" rx="8" fill="#173D2E"/>
+    <rect x="262" y="422" width="76" height="70" rx="4" fill="#1F4D3A"/>
+    <path d="M276 440 L324 440 M276 456 L316 456 M276 472 L324 472" stroke="#2F6B51" stroke-width="4" opacity="0.7"/>
+  </g>
+
+  <!-- scallions -->
+  <g fill="#5FAE6A">
+    <circle cx="330" cy="245" r="13"/><circle cx="358" cy="232" r="11"/><circle cx="382" cy="250" r="12"/>
+    <circle cx="300" cy="390" r="11"/><circle cx="520" cy="340" r="12"/><circle cx="500" cy="370" r="10"/>
+    <circle cx="280" cy="360" r="9"/><circle cx="405" cy="420" r="10"/>
+  </g>
+  <g fill="#8ED39A">
+    <circle cx="330" cy="245" r="6"/><circle cx="358" cy="232" r="5"/><circle cx="382" cy="250" r="6"/>
+    <circle cx="300" cy="390" r="5"/><circle cx="520" cy="340" r="6"/><circle cx="500" cy="370" r="5"/>
+  </g>
+
+  <!-- chili oil -->
+  <g fill="#B5441F" opacity="0.75">
+    <circle cx="420" cy="390" r="7"/><circle cx="445" cy="410" r="5"/><circle cx="390" cy="430" r="6"/>
+    <circle cx="470" cy="365" r="4"/><circle cx="330" cy="290" r="4"/>
+  </g>
+
+  <!-- chopsticks -->
+  <g transform="rotate(-28 540 300)" stroke="#5B3A24" stroke-width="12" stroke-linecap="round">
+    <path d="M430 180 L660 250"/>
+    <path d="M438 205 L665 270"/>
+  </g>
+
+  <!-- bowl rim highlight -->
+  <path d="M155 330 C190 190 510 190 545 330" stroke="#FFFFFF" stroke-width="10" fill="none" opacity="0.55" stroke-linecap="round"/>
+</svg>

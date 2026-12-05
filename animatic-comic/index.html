@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tasted — comic story</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="viewport">
+      <div id="stage">
+        <canvas id="scene" width="1920" height="1080"></canvas>
+
+        <header class="topbar">
+          <div class="brand-block">
+            <div class="brand">Tasted</div>
+            <div class="chapter" id="chapter-label">01 · Identity</div>
+          </div>
+          <div class="top-actions">
+            <div class="animatic-label">Comic story</div>
+            <button class="ghost-btn" id="voice-toggle" type="button">Voice off</button>
+            <button class="ghost-btn" id="cue-toggle" type="button">Cue</button>
+          </div>
+        </header>
+
+        <div class="character-labels">
+          <div class="person-label" id="label-maya">
+            <span class="dot dot-warm"></span>
+            <span><strong>Maya</strong> · Food lover</span>
+          </div>
+          <div class="person-label" id="label-omar">
+            <span class="dot dot-cool"></span>
+            <span><strong>Omar</strong> · Atlas Ramen House</span>
+          </div>
+        </div>
+
+        <div id="bubble-layer"></div>
+        <div id="overlay-layer"></div>
+        <div id="fx-layer">
+          <div class="flight-ticket" id="flight-ticket">
+            <div class="ft-kicker">ORDER</div>
+            <div class="ft-title">Spicy Miso Ramen</div>
+            <div class="ft-meta">Atlas Ramen House · #1042</div>
+            <div class="ft-dash"></div>
+            <div class="ft-foot">1 item · $14.00</div>
+          </div>
+        </div>
+
+        <section class="phone" id="phone">
+          <div class="phone-notch"></div>
+          <div class="phone-screen" id="screen"></div>
+        </section>
+
+        <aside class="cue-card" id="cue-card" aria-hidden="true">
+          <div class="cue-kicker" id="cue-kicker">01 · Identity</div>
+          <div class="cue-title" id="cue-title">Maya opens Tasted</div>
+          <p class="cue-text" id="cue-text"></p>
+          <div class="cue-hint">Press C to hide the cue</div>
+        </aside>
+
+        <footer class="controls">
+          <div class="control-left">
+            <span class="step-count" id="step-count">01 / 12</span>
+            <span class="key-hint">Space / →</span>
+          </div>
+          <div class="progress" id="progress"></div>
+          <div class="control-right">
+            <button class="ghost-btn" id="back" type="button">Back</button>
+            <button class="primary-btn" id="next" type="button">
+              Continue <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </footer>
+
+        <div class="intro" id="intro">
+          <div class="intro-copy">
+            <div class="intro-brand">Tasted</div>
+            <h1>What should<br />we eat?</h1>
+            <p class="intro-sub">
+              A comic-book story of the gap between wanting to eat and actually
+              ordering. Three chapters. Each page pauses for the presenter.
+            </p>
+            <button class="primary-btn intro-btn" id="start" type="button">
+              Start the walkthrough <span aria-hidden="true">→</span>
+            </button>
+            <div class="intro-hint">Space / → to advance · C for the presenter cue</div>
+          </div>
+          <div class="intro-art">
+            <div class="intro-cast">
+              <img src="/characters/maya.svg" alt="" />
+              <img src="/characters/adam.svg" alt="" />
+              <img src="/characters/sara.svg" alt="" />
+              <img src="/characters/karim.svg" alt="" />
+            </div>
+            <div class="intro-art-caption">Friday. 8:10 PM. The couch.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -7,16 +7,16 @@ from django.utils import timezone
 
 from app.models import User
 
-DEMO_PASSWORD = "***REMOVED***"
+DEMO_PASSWORD = "TastedDemo123!"
 
 DEMO_USERS = (
     {
         "id": uuid.UUID("11111111-1111-4111-8111-111111111111"),
-        "username": "tasted_lover_1",
-        "email": "tasted_lover_1@tasted.test",
+        "username": "maya_eats",
+        "email": "maya@tasted.test",
         "role": "food_lover",
         "bio": "Ramen hunter, weekend baker, and always looking for the next hidden gem.",
-        "avatar_url": "https://i.pravatar.cc/150?img=11",
+        "avatar_url": "/presentation/avatars/maya.jpg",
         "follower_count": 128,
         "cuisine": ["japanese", "italian", "moroccan"],
         "language": ["en", "fr"],
@@ -24,11 +24,11 @@ DEMO_USERS = (
     },
     {
         "id": uuid.UUID("22222222-2222-4222-8222-222222222222"),
-        "username": "tasted_lover_2",
-        "email": "tasted_lover_2@tasted.test",
+        "username": "salma_sweets",
+        "email": "salma@tasted.test",
         "role": "food_lover",
         "bio": "Pastry person. I rate every dessert I meet.",
-        "avatar_url": "https://i.pravatar.cc/150?img=25",
+        "avatar_url": "/presentation/avatars/salma.jpg",
         "follower_count": 342,
         "cuisine": ["french", "desserts", "coffee"],
         "language": ["en", "ar"],
@@ -36,11 +36,11 @@ DEMO_USERS = (
     },
     {
         "id": uuid.UUID("33333333-3333-4333-8333-333333333333"),
-        "username": "tasted_lover_3",
-        "email": "tasted_lover_3@tasted.test",
+        "username": "adam_bites",
+        "email": "adam@tasted.test",
         "role": "food_lover",
         "bio": "Street-food enthusiast documenting Casablanca one bite at a time.",
-        "avatar_url": "https://i.pravatar.cc/150?img=32",
+        "avatar_url": "/presentation/avatars/adam.jpg",
         "follower_count": 87,
         "cuisine": ["moroccan", "street food", "seafood"],
         "language": ["en", "fr", "ar"],
@@ -48,11 +48,11 @@ DEMO_USERS = (
     },
     {
         "id": uuid.UUID("44444444-4444-4444-8444-444444444444"),
-        "username": "tasted_biz_1",
-        "email": "tasted_biz_1@tasted.test",
+        "username": "karim_bistro",
+        "email": "karim@tasted.test",
         "role": "food_business",
         "bio": "Tasted Bistro — seasonal plates and a very serious burger.",
-        "avatar_url": "https://i.pravatar.cc/150?img=45",
+        "avatar_url": "/presentation/avatars/karim.jpg",
         "follower_count": 512,
         "cuisine": ["modern european", "burgers"],
         "language": ["en", "fr"],
@@ -60,11 +60,11 @@ DEMO_USERS = (
     },
     {
         "id": uuid.UUID("55555555-5555-4555-8555-555555555555"),
-        "username": "tasted_biz_2",
-        "email": "tasted_biz_2@tasted.test",
+        "username": "omar_atlas",
+        "email": "omar@tasted.test",
         "role": "food_business",
         "bio": "Atlas Ramen House — slow broth, handmade noodles, no shortcuts.",
-        "avatar_url": "https://i.pravatar.cc/150?img=52",
+        "avatar_url": "/presentation/avatars/omar.jpg",
         "follower_count": 764,
         "cuisine": ["japanese", "ramen"],
         "language": ["en", "ja"],
@@ -72,11 +72,11 @@ DEMO_USERS = (
     },
     {
         "id": uuid.UUID("66666666-6666-4666-8666-666666666666"),
-        "username": "tasted_biz_3",
-        "email": "tasted_biz_3@tasted.test",
+        "username": "yasmine_sweets",
+        "email": "yasmine@tasted.test",
         "role": "food_business",
         "bio": "Casablanca Sweets — pastries, mint tea, and a rotating cake counter.",
-        "avatar_url": "https://i.pravatar.cc/150?img=60",
+        "avatar_url": "/presentation/avatars/yasmine.jpg",
         "follower_count": 433,
         "cuisine": ["pastry", "moroccan", "desserts"],
         "language": ["en", "fr", "ar"],
@@ -108,6 +108,7 @@ class Command(BaseCommand):
                     "bio": demo_user["bio"],
                     "avatar_url": demo_user["avatar_url"],
                     "follower_count": demo_user["follower_count"],
+                    "apiKey": f"presentation-{demo_user['id']}",
                     "cuisine": demo_user["cuisine"],
                     "language": demo_user["language"],
                     "price_range": demo_user["price_range"],
