@@ -1,74 +1,98 @@
 # Tasted — comic story (chapters 1–3)
 
-A new animated comic-book version of the problem story. It keeps the existing
-`animatic/` and `animatic-story/` versions untouched and uses a new toy-like
-character style that mixes Animal Crossing proportions with the Tasted palette.
-
-Each page is an animated comic panel. Speech bubbles type letter-by-letter like
-Animal Crossing dialogue; the **Voice** button enables a placeholder blip so the
-timing is ready for the real Animalese samples later.
+An animated comic-book version of the problem story: a cover and 9 pages, in
+three chapters. The other presentation folders (`animatic/`, `animatic-story/`)
+are not touched by this one.
 
 ## Run
 
 ```bash
 cd animatic-comic
 npm install
-npm run dev
+npm run dev -- --port 5175
 ```
 
-The stage is 1920×1080 and scales to the browser window.
+Open `http://127.0.0.1:5175`. The stage is 1920×1080 and scales to the window.
+Use `?page=4` to jump to a page, and add `&instant=1` to show it already
+filled in (handy when rehearsing).
 
 ## Controls
 
 | Action | Control |
 | --- | --- |
-| Start | **Start the walkthrough** |
+| Open the comic | **Open the comic** on the cover / `Space` |
 | Next page | **Continue** / `Space` / `Enter` / `→` |
 | Previous page | **Back** / `←` |
 | Presenter cue | **Cue** / `C` |
-| Restart | **Restart** / `R` |
-| Animalese placeholder | **Voice off/on** |
+| Restart | **Restart** (last page) / `R` |
+| Voice + sound effects | **Sound off/on** |
 
-If you press Continue while a bubble is still typing, the first click completes
-the text; the next click advances.
+Each page plays itself in reading order. Press Continue while it is still
+playing and the page fills in at once. Press it again to turn the page.
 
-## Chapters
+## What happens on a page
 
-### Chapter 1 — The Couch
-Two couples, Maya & Adam and Sara & Karim, try to plan a chill night in:
-movie, food, no decisions. Delivery apps show menus, not inspiration. Instagram
-shows a ramen reel, but there is no order path. They never agree, never order,
-never watch the movie. The final panel is the comic “they died” punchline.
+- **Page turn**: the old page lifts off the left spine and flips over in 3D.
+  Back flips the previous page in again, already filled in.
+- **Chapter title slam** on the first page of each chapter.
+- **Panels open one at a time** with a diagonal wipe and a camera push-in. The
+  panel being read lifts up a little.
+- **The cast pops in** (squash and stretch). Characters blink, breathe and
+  gesture (wave, cheer, shrug, point).
+- **Phones slide up**. Their rows come in one by one, feeds scroll, view counts
+  tick up, hearts pop, and the order button gets tapped and turns into
+  "Request sent".
+- **SFX** (`PING!`, `SCROLL`, `TAP!`) burst in. Stamps (`THEY DIED.`,
+  `THEY LIVED.`) slam down and shake the page.
+- **Captions and speech bubbles type letter by letter**. The speaker's mouth
+  moves and they bounce while talking. Bubble tails aim at the speaker by
+  themselves, and DM bubbles point at the phone.
 
-### Chapter 2 — The Kitchen
-The same Friday, 8:12 PM at Atlas Ramen House. Omar and Hind post the new dish.
-The post gets 40.2k views and 3.1k likes. Sara’s DM arrives, but the restaurant is
-not on the delivery app. Mehdi answers messages by hand. The queue gets two
-orders, the aggregator takes 25%, and nobody owns the customer.
+## Cast
 
-### Chapter 3 — The Bridge
-The same post inside Tasted: the post is anchored to the menu item, the order
-button is in the feed, Maya taps, and Omar sees the request. The loop closes:
-Discover → Engage → Connect → Order.
+Original cozy animal characters, drawn as SVG by `src/villagers.js`. There are
+no image files: each panel picks a mood and a pose.
 
-## Visual system
+| Character | Animal | Role |
+| --- | --- | --- |
+| Maya | cat | food lover, the one who finds the dish |
+| Adam | dog | "You pick." |
+| Sara | rabbit | sends the DM |
+| Karim | koala | popcorn, glasses |
+| Omar | bear | owner of Atlas Ramen House |
+| Hind | sheep | chef |
+| Mehdi | mouse | answers the DMs |
 
-- New toy-like SVG characters in `public/characters/` — soft gradients, rounded
-  proportions, no ink outlines. Distinct from the comic inspiration.
-- Bold comic panels, halftone texture, yellow caption boxes, speech bubbles and
-  sound effects.
-- `Bangers` for comic display type and `Baloo 2` for dialogue.
-- Comic pages are HTML/CSS; the app screenshots are not used in these three
-  chapters. The ramen image is reused as the dish prop.
+- **Moods:** `neutral happy excited frustrated bored tired sad surprised dead determined`
+- **Poses:** `idle phone hold shrug point wave cheer sprawl hip`
+- **Extras:** `fx: question | exclaim | heart | sweat | tear | vein | zzz`, `hold: phone | bowl | popcorn`
 
-## Animalese timing
+`node scripts/export-characters.mjs [mood] [pose]` writes standalone SVGs to
+`public/characters/`, for use in slides.
 
-`src/voice.js` has a placeholder triangle-wave blip fired per visible character.
-Replace `playAnimalese()` with the real Animalese samples later; the typewriter
-already calls it on every character, so the timing is in place.
+## Editing pages
 
-## Note
+`src/comic-story.js` is the single source of truth: panels, cast, phones,
+bubbles, captions and SFX. Every position is a % of the panel. The schema is at
+the top of that file.
 
-This is a validation cut of the first three chapters, not the final full
-presentation. The earlier `animatic/` (full defense) and `animatic-story/`
-(visual story) remain available.
+## Sound
+
+`src/voice.js`:
+
+- `playAnimalese(char, speaker)` plays an Animalese-style blip for each letter
+  (vowel formants, with each speaker's pitch from the cast sheet). Swap the body
+  for real samples later. The typewriter already calls it per letter.
+- `playSfx(name)` plays synthesized effects: page, pop, ping, thud, whoosh,
+  tap, tada, sad. It uses no audio files.
+
+## Contact sheet
+
+With the dev server running:
+
+```bash
+node scripts/capture.mjs http://127.0.0.1:5175
+```
+
+This writes one PNG per page to `captures/` (ignored by git), rebuilds
+`contact-sheet.png`, and fails if the page logged console errors.

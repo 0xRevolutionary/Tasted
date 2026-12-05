@@ -37,14 +37,14 @@ The repo also contains:
 
 ## 2. Current status
 
-- Branch: `docs/defense-presentation`
-- Last commit: `c77cf6b` — `feat: add animated defense presentations and comic story`
-- The branch has been pushed to `origin/docs/defense-presentation`.
-- Create a new branch for improvements, for example:
-  `feat/comic-polish`.
-- Do not amend or force-push the existing commit.
+- Branch: `feat/comic-polish` (made from `docs/defense-presentation` at `fed36f4`).
+- Pass 2, the "comic polish" pass, is done: new cast, page turns, animated
+  panels, typed captions and bubbles, comic controls and cover. See §6.
+- The story copy is unchanged. Small additions: Maya's "Best Friday ever." and
+  the "THEY LIVED." stamp on page 9, and the closing narration moved from a
+  bubble into a caption.
 
-The current comic version has **3 chapters, 9 animated pages**:
+The comic has a **cover + 3 chapters, 9 animated pages**:
 
 | Page | Chapter | Purpose |
 |---:|---|---|
@@ -82,12 +82,12 @@ Controls:
 
 | Action | Control |
 |---|---|
-| Start | Start button |
+| Start | **Open the comic** on the cover |
 | Next page | `Continue` / `Space` / `Enter` / `→` |
 | Previous page | `Back` / `←` |
 | Presenter cue | `Cue` / `C` |
-| Restart | `Restart` / `R` |
-| Voice placeholder | `Voice off/on` |
+| Restart | `Restart` (last page) / `R` |
+| Voice + SFX | `Sound off/on` |
 
 If you press Continue while a bubble is typing, the first click completes the
 text; the next click advances.
@@ -98,106 +98,78 @@ text; the next click advances.
 
 ```text
 animatic-comic/
-├── index.html                 # shell, controls, intro, cue panel
+├── index.html                 # stage, book container, comic controls, cue card
 ├── src/
-│   ├── main.js                # scene/step controller, comic branch, typing skip
-│   ├── comic-story.js         # 9 pages of comic data (source of truth for content)
-│   ├── comic.js               # page renderer, panels, phones, typewriter
-│   ├── voice.js               # placeholder Animalese blip + voice toggle
-│   ├── panels.js              # legacy mock panels from the earlier story version
-│   ├── overlays.js            # legacy overlay renderer from the earlier version
-│   └── style.css              # all comic/panel/character/intro styling
+│   ├── main.js                # page flow, 3D page turn, keys, ?page= deep link
+│   ├── comic-story.js         # 9 pages of comic data (source of truth, schema at top)
+│   ├── comic.js               # cover + page renderer, scenery/props/phones, timeline, bubble tails
+│   ├── villagers.js           # cast generator: species, moods, poses, held items, ghosts
+│   ├── voice.js               # Animalese-style blips per speaker + synthesized SFX
+│   └── style.css              # book, panels, scenery, props, phones, bubbles, controls
+├── scripts/
+│   ├── capture.mjs            # screenshots every page + rebuilds contact-sheet.png
+│   └── export-characters.mjs  # writes public/characters/*.svg from villagers.js
 ├── public/
-│   ├── characters/            # maya, adam, sara, karim, omar, hind, mehdi SVGs
+│   ├── characters/            # exported SVGs (not used by the page itself)
 │   ├── fonts/                 # Bangers + Baloo 2
 │   └── app/ramen.jpg          # dish photo prop
 ├── contact-sheet.png
 └── README.md
 ```
 
-`panels.js` and `overlays.js` are leftover from `animatic-story/`. The comic
-pages do not use them. They are still imported by `main.js`; you can remove the
-dead paths if simplifying the shell, but do not break the existing controls.
+The leftover `panels.js` and `overlays.js` and the three.js stage are gone.
 
 ---
 
 ## 5. Visual direction
 
-The current version is a **2D toy-like comic**:
-
-- New rounded characters, soft gradients, no black ink outlines.
-- Animal Crossing proportions: large head, small body, dot eyes, simple smile.
-- Tasted palette: navy, blue, cream, terracotta, light blue.
-- Comic pages: bold borders, halftone, yellow caption boxes, Bangers display type,
-  Baloo 2 dialogue.
-
-Do **not** copy the character designs or exact dialogue from
-`comic inspiration/`. The inspiration is for panel rhythm and comic language
-only.
-
-The long-term direction could be actual 3D characters inside the panels, but the
-current 2D cut is intentionally fast and readable. If you introduce 3D, keep the
-same cast, story and page structure.
+- **Cast:** original cozy animal characters with chibi proportions: huge round
+  head, tiny body, dot eyes with highlights, blush. Soft fills with a
+  same-hue outline, no black ink. They are drawn as SVG from parts, so every
+  panel picks a mood and a pose. They are not copied from any game or from
+  `comic inspiration/`.
+- **Tasted palette:** navy, blue, cream, terracotta, light blue, with yellow
+  for captions and red for alerts and stamps.
+- **Comic language:** a paper page with a spine, thick panel borders with
+  offset shadows, halftone scenery, yellow caption boxes, name-tagged speech
+  bubbles, Bangers SFX and stamps, focus bursts, speed lines, rain.
 
 ---
 
-## 6. Known weaknesses to improve
+## 6. What pass 2 changed (and what is left)
 
-These are the main reasons the current cut is a validation version, not a final
-presentation.
+Done:
+- **Characters:** 7 distinct species and silhouettes, 10 moods, 9 poses, held
+  phone/bowl/popcorn. Lying "dead" bodies with X eyes, plus ghosts with halos
+  rising out of them. Blinking, breathing, wave/cheer/shrug/point loops, and
+  mouth flaps while talking.
+- **Composition:** reworked every page. Phones sit beside the characters (not
+  over faces), and phone text scales with the phone (container queries).
+  Fixed page 1C, 2, 5C, 7C and 9B. The death panel is a real scene: couch,
+  cobwebs, calendar, TV "Still deciding…".
+- **Animation:** 3D page turns, chapter title slam, panels revealed in reading
+  order (wipe + push-in), cast pop-in, phone slide-in and screen animations,
+  SFX bursts, stamp slam with page shake, typed captions and bubbles with
+  auto-aimed tails.
+- **Audio:** per-speaker Animalese-style placeholder and synthesized SFX
+  (page, pop, ping, thud, tap, tada, sad, whoosh), behind the Sound toggle.
+- **Shell:** comic cover, comic buttons, panel-style progress pips, chapter gaps.
+- **Performance:** idle motion runs on composited HTML wrappers, not inside
+  the SVGs. No blend modes, and no animated backgrounds.
 
-### Character art
-- Faces are very similar; expressions are limited to one smile.
-- Poses are static; no arms holding phones, no pointing, no slumped “dead” pose.
-- The “they died” panel uses grayscale/tilted smiling characters; it reads as a
-  joke but not strongly as a comic death panel.
-- Clothing and silhouettes are simple; the cast could be more distinct.
-
-### Panel composition
-- Several panels are sparse or crowded:
-  - Page 1 panel C has only two characters and lots of empty space.
-  - Page 2 phones cover characters; the phone content is small.
-  - Page 5 panel C was crowded; phone and Omar overlap.
-  - Page 7 panel C crops Omar; page 8 panels feel empty.
-  - Page 9 right panel is mostly empty.
-- Phone text is 8–10 px inside the prop; readable at full size but not ideal.
-- Some speech bubbles cover faces or extend awkwardly.
-
-### Animation
-- Animation is limited to panel clip-in, character bob, and typewriter.
-- No panel-to-panel camera moves, page turns, or comic SFX.
-- No character gestures beyond a small bob.
-- No sound effects (ping, scroll, sigh), only placeholder voice blips.
-
-### Animalese
-- The typewriter calls `playAnimalese()` per character, but the current sound is a
-  synthesized triangle-wave placeholder.
-- Replace with the real Animalese samples when the user provides them.
-- Keep the per-character timing and punctuation pauses.
-
-### Shell / presentation
-- Controls are still the app-style bottom bar, not comic-styled.
-- Intro characters are small and partly washed by the gradient.
-- No responsive/mobile layout beyond scaling the 1920×1080 stage.
-- No video export.
+Still open:
+- Real Animalese samples (replace the body of `playAnimalese`).
+- Video export (MP4). The capture script only makes stills.
+- Optional: 3D characters, if the 2D cut is ever replaced.
 
 ---
 
-## 7. Improvement priorities
+## 7. Improvement priorities (next pass)
 
-Suggested order:
-
-1. **Character art and expressions.** Give each character a distinct silhouette,
-   one or two poses, and expressions for neutral, happy, frustrated, dead.
-2. **Panel composition.** Fix crops and overlaps; use the panel space
-   intentionally. More action, fewer empty areas.
-3. **Animation.** Add panel wipes/page transitions, character gestures, phone
-   screen slide-ins, SFX text pops.
-4. **Animalese audio.** Integrate real samples or a better placeholder; keep the
-   voice toggle and per-character hook.
-5. **Comic shell.** Make Continue/Back/Cue/Voice feel like part of the comic
-   (caption boxes or comic buttons), not an app toolbar.
-6. **Export.** Optional: render pages to MP4 or a PDF contact sheet.
+1. Rehearse on the real presentation machine at full screen. Adjust the pacing
+   in `animateComic` (type speed, pauses) if pages feel long.
+2. Plug in real Animalese samples.
+3. Optional MP4 export: record `?page=N` runs with Playwright video.
 
 ---
 
@@ -252,62 +224,53 @@ They watched the movie.” Close on “From scroll to table.” and the loop chi
 
 ## 9. Data schema
 
-A comic page in `src/comic-story.js`:
+Full schema at the top of `src/comic-story.js`. Summary:
 
 ```js
 {
-  id: "page-id",
-  chapter: "01 · The couch",
-  title: "Page title for the presenter cue",
-  cue: "Presenter prompt",
-  scene: "comic",
+  id, chapter, title, cue,
   comic: {
-    chapterNo: "CHAPTER 01",
-    chapterTitle: "THE COUCH",
-    pageCaption: "FRIDAY. 8:10 PM.",
+    chapterNo: "CHAPTER 01", chapterTitle: "THE COUCH", pageCaption: "FRIDAY. 8:10 PM.",
     layout: "hero" | "grid3" | "top3bottom" | "grid4" | "wide",
-    panels: [
-      {
-        area: "a",
-        tone: "warm" | "cool" | "kitchen" | "dark" | "blue",
-        chars: [
-          { id: "maya", left: 4, height: 78, flip: false, dead: false }
-        ],
-        phone: { type: "delivery", left: 55, bottom: 4 },
-        bubbles: [
-          { who: "Maya", side: "left", top: 5, text: "What do we eat?" }
-        ],
-        caption: { text: "FOUR FRIENDS. ONE QUESTION.", pos: "bottom" },
-        sfx: { text: "SCROLL", left: 62, top: 34 },
-        prop: "couch" | "fridge" | "death" | "ramen" | "rail" | "empty" | "loop"
-      }
-    ]
-  }
+    panels: [{
+      area: "a", tone: "warm" | "dusk" | "cool" | "kitchen" | "dark" | "blue",
+      scene: "living" | "fridge" | "kitchen" | "night" | "tasted" | "death" | "end",
+      fx: "burst" | "speed" | "glow" | "rain" | "vignette",
+      props: [...], front: [...],              // couch, tv, lamp, fridge, ramen, rail, chairs, …
+      chars: [{ id: "maya", x: 4, h: 58, bottom: 6, mood: "happy", pose: "phone", fx: "question" }],
+      ghosts: [{ id, x, h, bottom }],
+      phone: { type: "tasted-post", x: 46, top: 3, w: 50, rot: 3 },
+      bubbles: [{ who: "Maya", x: 3, y: 4, w: 42, text: "I found it.", kind: "speech" | "phone" }],
+      caption: { text, pos: "top" | "bottom", x, w },
+      sfx: [{ text: "PING!", x, y, rot, size, color, kind: "pop" | "stamp", at: "start" | "end", sound }],
+    }],
+  },
 }
 ```
+
+All positions are % of the panel. Characters are 2:3 boxes, so the face sits
+at roughly 26–70% of the box height.
 
 Character IDs: `maya`, `adam`, `sara`, `karim`, `omar`, `hind`, `mehdi`.
 
 Phone types: `delivery`, `delivery-two`, `social`, `tag`, `search`,
-`analytics`, `dm`, `invoice`, `tasted-post`, `tasted-order`, `queue`, `chat`.
+`analytics`, `dm`, `dm-flood`, `invoice`, `tasted-post`, `tasted-tap`,
+`tasted-order`, `tasted-engage`, `queue`, `chat`.
 
 ---
 
 ## 10. Technical notes
 
-- Plain Vite + JavaScript + HTML/CSS + GSAP. No React.
+- Plain Vite + JavaScript + HTML/CSS + GSAP. No React, no three.js.
 - The stage is fixed at 1920×1080 and scaled by `resize()` in `main.js`.
-- `comic.js` renders the page and runs the typewriter. `animateComic()` returns
-  `{ finish, isTyping, cancel }`.
-- `main.js` handles the `scene: "comic"` branch, hides the 3D/phone stage, and
-  shows the comic page in `#overlay-layer`.
-- The `Continue` button is enabled during typing so the first click can finish
-  the text; `nextStep()` checks `comicController.isTyping()`.
-- `voice.js` exposes `setVoiceEnabled`, `isVoiceEnabled`, `playAnimalese`.
-  Replace the placeholder blip with real samples later.
-- Fonts are local in `public/fonts`; do not rely on Google Fonts at runtime.
-- `npm run build` must pass.
-- No console errors should be introduced.
+- `animateComic(root)` returns `{ finish, isTyping, cancel }`. `finish()`
+  kills every tween it started and moves the page to its final state.
+- `layoutBubbles(page)` runs after a page is in the DOM, to aim the tails.
+- The page turn uses `#book` perspective, with `.page-face` and `.page-back`
+  both set to `backface-visibility: hidden`.
+- Fonts are local in `public/fonts`.
+- In dev, `window.__comic` exposes `goToStep`, `nextStep`, `finish` and
+  `steps`. The capture script uses it.
 
 ---
 
@@ -342,16 +305,11 @@ Before handing back:
 
 ---
 
-## 13. Suggested first pass for Claude
+## 13. Suggested next steps for Claude
 
-1. Open `contact-sheet.png` and the nine pages.
-2. Fix the worst panel compositions first: page 1C, page 2 phones, page 5C,
-   page 7C, page 9B.
-3. Add expressions/poses to the characters, especially:
-   - frustrated/indecisive for chapter 1,
-   - tired/hopeful for chapter 2,
-   - relieved/happy for chapter 3,
-   - a proper “dead” pose for page 3.
-4. Add one or two panel transitions and character gestures.
-5. Improve phone prop legibility.
-6. Re-run the build and capture a new contact sheet.
+1. Run `npm run dev -- --port 5175` and `node scripts/capture.mjs` to see the
+   current state.
+2. Make content changes in `src/comic-story.js`, and add new expressions or
+   poses in `src/villagers.js` (`eyes`, `mouth`, `POSES`).
+3. After any layout change, re-run the capture script and check that no faces
+   are cropped and no bubbles overlap.
