@@ -24,6 +24,7 @@ import { withCards, CLOSING } from "./cards.js";
  *   bubbles: { who, x, y, w, text, kind: speech | phone, tail: auto | left | right | none }
  *   caption / captions: { text, pos: top | bottom, x, w }
  *   sfx:     { text, x, y, rot, size, color, kind: pop | stamp, at: start | end, sound }
+ *   manual:  true  — hold this panel until the presenter presses Continue/Space
  * Bubble tails aim at the speaker automatically.
  */
 const pages = [
@@ -194,6 +195,7 @@ const pages = [
           area: "d",
           tone: "dark",
           scene: "death",
+          manual: true,
           props: [
             { type: "couch", x: 3, w: 56 },
             { type: "tv", x: 62, y: 22, w: 14, text: "Still deciding…" },

@@ -40,6 +40,11 @@ filled in (handy when rehearsing).
 Each page plays itself in reading order. Press Continue while it is still
 playing and the page fills in at once. Press it again to turn the page.
 
+**Page 4 holds its punchline.** The first three panels fill in automatically;
+then the page waits. The death panel and its `THEY DIED.` stamp play only when
+you press Continue, so you can time the reveal with the talk. Press Continue
+again to turn to Chapter 2.
+
 ## What happens on a page
 
 - **Page turn**: the old page lifts off the left spine and flips over in 3D.

@@ -294,6 +294,10 @@ function nextStep() {
     return;
   }
   if (turning) return;
+  if (comicController?.hasPendingManual()) {
+    comicController.revealManual();
+    return;
+  }
   if (comicController?.isTyping()) {
     comicController.finish();
     return;
@@ -401,5 +405,11 @@ document.fonts.ready.then(() => {
 updateChrome();
 
 if (import.meta.env.DEV) {
-  window.__comic = { goToStep, nextStep, steps, finish: () => comicController?.finish() };
+  window.__comic = {
+    goToStep,
+    nextStep,
+    steps,
+    finish: () => comicController?.finish(),
+    revealManual: () => comicController?.revealManual(),
+  };
 }

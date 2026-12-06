@@ -777,8 +777,9 @@ function panelHtml(panel, index) {
         .join("")
     : "";
   const cam = panel.camera ? ` data-cam='${esc(JSON.stringify(panel.camera))}'` : "";
+  const manual = panel.manual ? ' data-manual="true"' : "";
   return `
-    <section class="cpanel pre cpanel-${panel.area} tone-${panel.tone || "warm"}${scripted ? " scripted" : ""}" data-index="${index}"${cam}>
+    <section class="cpanel pre cpanel-${panel.area} tone-${panel.tone || "warm"}${scripted ? " scripted" : ""}" data-index="${index}"${manual}${cam}>
       <div class="cpanel-cam">
         ${sceneHtml(panel.scene)}
         ${fxHtml(panel.fx)}
@@ -1060,10 +1061,14 @@ export function mediaControl(root, action) {
 /**
  * Plays a page in reading order: each panel wipes in, its cast pops up,
  * phones slide in, SFX burst, then captions and bubbles type out while the
- * speaker talks. Returns { finish, isTyping, cancel }.
+ * speaker talks. A panel marked `manual` is held back until `revealManual()`
+ * is called (the next Continue/Space). Returns
+ * { finish, isTyping, hasPendingManual, revealManual, cancel }.
  */
 export function animateComic(root, { onDone, onChar, onSfx, instant = false, delay = 0 } = {}) {
   const panels = [...root.querySelectorAll(".cpanel")];
+  const manualPanel = panels.find((panel) => panel.dataset.manual === "true") || null;
+  const autoPanels = panels.filter((panel) => panel !== manualPanel);
   const typed = [...root.querySelectorAll(".ctext-typed")];
   typed.forEach((el) => {
     el.textContent = "";
@@ -1072,10 +1077,13 @@ export function animateComic(root, { onDone, onChar, onSfx, instant = false, del
 
   let cancelled = false;
   let done = false;
+  let autoComplete = !manualPanel;
+  let manualRevealed = false;
   let timers = [];
   const touched = new Set();
 
   const stopped = () => cancelled || done;
+  const hiddenManual = (el) => Boolean(el.closest("[data-manual]")) && !manualRevealed;
   const wait = (ms) => new Promise((resolve) => timers.push(setTimeout(resolve, ms)));
   const tween = (el, from, to) => {
     touched.add(el);
@@ -1097,20 +1105,35 @@ export function animateComic(root, { onDone, onChar, onSfx, instant = false, del
   };
 
   const settle = () => {
-    root.querySelectorAll(".pre").forEach(show);
+    root.querySelectorAll(".pre").forEach((el) => {
+      if (hiddenManual(el)) return;
+      show(el);
+    });
     root.querySelectorAll(".talking").forEach((el) => el.classList.remove("talking"));
     root.querySelectorAll(".is-active").forEach((el) => el.classList.remove("is-active"));
-    root.querySelectorAll(".cpanel").forEach((el) => el.classList.add("live"));
-    root.querySelectorAll(".cphone").forEach((el) => el.classList.add("live"));
+    root.querySelectorAll(".cpanel").forEach((el) => {
+      if (hiddenManual(el)) return;
+      el.classList.add("live");
+    });
+    root.querySelectorAll(".cphone").forEach((el) => {
+      if (hiddenManual(el)) return;
+      el.classList.add("live");
+    });
     typed.forEach((el) => {
+      if (hiddenManual(el)) return;
       el.textContent = el.dataset.text || "";
       el.closest(".ctext")?.classList.add("complete");
     });
     root.querySelectorAll("[data-count]").forEach((el) => {
+      if (hiddenManual(el)) return;
       el.textContent = `${el.dataset.count}${el.dataset.suffix || ""}`;
     });
-    root.querySelectorAll("[data-then]").forEach(trigger);
+    root.querySelectorAll("[data-then]").forEach((el) => {
+      if (hiddenManual(el)) return;
+      trigger(el);
+    });
     root.querySelectorAll(".cpanel[data-cam]").forEach((panel) => {
+      if (hiddenManual(panel)) return;
       const cam = panel.querySelector(".cpanel-cam");
       if (gsap.isTweening(cam)) return; // still drifting at the natural end: let it finish
       const { to, origin = "50% 50%" } = JSON.parse(panel.dataset.cam);
@@ -1120,6 +1143,7 @@ export function animateComic(root, { onDone, onChar, onSfx, instant = false, del
 
   const finish = () => {
     if (done) return;
+    autoComplete = true;
     done = true;
     timers.forEach(clearTimeout);
     timers = [];
@@ -1128,7 +1152,7 @@ export function animateComic(root, { onDone, onChar, onSfx, instant = false, del
       if (el instanceof Element) gsap.set(el, { clearProps: "transform,opacity,clipPath,visibility" });
     });
     settle();
-    onDone?.();
+    if (!manualPanel || manualRevealed) onDone?.();
   };
 
   const cancel = () => {
@@ -1140,10 +1164,18 @@ export function animateComic(root, { onDone, onChar, onSfx, instant = false, del
   };
 
   if (instant) {
+    autoComplete = true;
+    manualRevealed = true;
     done = true;
     settle();
     onDone?.();
-    return { finish: () => {}, isTyping: () => false, cancel };
+    return {
+      finish: () => {},
+      isTyping: () => false,
+      hasPendingManual: () => false,
+      revealManual: () => false,
+      cancel,
+    };
   }
 
   const typeInto = async (el, speaker) => {
@@ -1324,18 +1356,38 @@ export function animateComic(root, { onDone, onChar, onSfx, instant = false, del
     await wait(index < panels.length - 1 ? 280 : 0);
   };
 
-  (async () => {
-    if (delay) await wait(delay);
-    for (let i = 0; i < panels.length; i += 1) {
-      if (stopped()) return;
-      await playPanel(panels[i], i);
-    }
-    if (!stopped()) {
+  const revealManual = () => {
+    if (!manualPanel || manualRevealed || !autoComplete) return false;
+    manualRevealed = true;
+    done = false;
+    playPanel(manualPanel, panels.indexOf(manualPanel)).then(() => {
+      if (cancelled) return;
       settle();
       done = true;
       onDone?.();
+    });
+    return true;
+  };
+
+  (async () => {
+    if (delay) await wait(delay);
+    for (let i = 0; i < autoPanels.length; i += 1) {
+      if (stopped()) return;
+      await playPanel(autoPanels[i], i);
+    }
+    if (!stopped()) {
+      autoComplete = true;
+      settle();
+      done = true;
+      if (!manualPanel) onDone?.();
     }
   })();
 
-  return { finish, isTyping: () => !done, cancel };
+  return {
+    finish,
+    isTyping: () => !done,
+    hasPendingManual: () => Boolean(manualPanel) && autoComplete && !manualRevealed,
+    revealManual,
+    cancel,
+  };
 }
