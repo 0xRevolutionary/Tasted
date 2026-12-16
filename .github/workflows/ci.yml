@@ -1,0 +1,113 @@
+name: Tasted CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Lint
+        run: npm run lint
+
+      - name: Check Types
+        run: npm run typecheck
+  
+      - name: Test messaging
+        run: npm run test:messaging
+      
+      - name: Build frontend
+        run: npm run build
+  Backend:
+    name: Backend (${{ matrix.service }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: users
+            database: users_db
+            database_user: user_management
+          
+          - service: social
+            database: social_db
+            database_user: social_manager
+          
+          - service: restaurant
+            database: resto_db
+            database_user: resto_manager
+
+          - service: discovery
+            database: discovery_db
+            database_user: discovery_manager
+
+    defaults:
+      run:
+        working-directory: ${{ matrix.service }}
+    
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ${{ matrix.database_user }}
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ${{ matrix.database }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ${{ matrix.database_user }} -d ${{ matrix.database }}"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    
+    env:
+      DJANGO_SECRET_KEY: ci-only-django-secret
+      JWT_SECRET_KEY: ci-only-jwt-signing-key-at-least-32-characters
+      INTERNAL_API_KEY: ci-only-internal-api-key
+      DB_HOST: localhost
+      DB_PORT: '5432'
+      USER_MANAGEMENT_PASSWORD: postgres
+      SOCIAL_MANAGEMENT_PASSWORD: postgres
+      RESTO_MANAGEMENT_PASSWORD: postgres
+      DISCOVERY_MANAGEMENT_PASSWORD: postgres
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Check Django configuration
+        run: python manage.py check
+      
+      - name: Check for missing migrations
+        run: python manage.py makemigrations --check --dry-run
+      
+      - name: Apply migrations
+        run: python manage.py migrate --noinput
+
+      - name: Run tests for ${{ matrix.service }} service
+        run: python manage.py test --noinput --verbosity=2
