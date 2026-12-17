@@ -1,0 +1,61 @@
+name: Tasted CD
+
+on:
+    workflow_run:
+        workflows: ["Tasted CI"]
+        types:
+            - completed
+        branches:
+            - main
+jobs:
+    build-and-push:
+        if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: write
+
+        steps:
+            - name: Checkout tested commit
+              uses: actions/checkout@v6
+              with:
+                  ref: ${{ github.event.workflow_run.head_sha }}
+
+            - name: Login to GHCR
+              uses: docker/login-action@v4
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Build and push Docker image
+              uses: docker/build-push-action@v7
+              with:
+                  context: ./${{ matrix.service }}
+                  push: true
+                  tags: ghcr.io/0xrevolutionary/tasted-${{ matrix.service }}:${{ github.event.workflow_run.head_sha }}
+        strategy:
+            fail-fast: false
+            matrix:
+                service:
+                    - frontend
+                    - users
+                    - restaurant
+                    - social
+                    - discovery
+                    - healthcare
+                    - upload
+    
+        name: Build and push ${{ matrix.service }}
+
+    deploy:
+        needs: build-and-push
+        runs-on: ubuntu-latest
+
+        concurrency:
+            group: production-deployment
+            cancel-in-progress: false
+
+        steps:
+            - name: Deploy application
+              run: echo "Ready to deploy"
